@@ -28,11 +28,15 @@ window.BT = window.BT || { Screens: {} };
     win:    { t: [[784, 0.1, "triangle", 0.12], [988, 0.1, "triangle", 0.12], [1319, 0.22, "triangle", 0.12]] },
     lose:   { t: [[440, 0.16, "triangle", 0.1], [349, 0.16, "triangle", 0.1], [262, 0.3, "triangle", 0.1]] },
     letter: { t: [[1319, 0.07, "sine", 0.1], [1568, 0.07, "sine", 0.1], [2093, 0.07, "sine", 0.1], [2637, 0.2, "sine", 0.08]] },
-    heart:  { t: [[880, 0.08, "sine", 0.1, 1320], [1320, 0.12, "sine", 0.08]] }
+    heart:  { t: [[880, 0.08, "sine", 0.1, 1320], [1320, 0.12, "sine", 0.08]] },
+    // Mùa 3 · Xe cá viên chiên: thả viên vào dầu, lắc rổ kim loại, chiên xèo xèo
+    fryDrop:   { n: { dur: 0.4, type: "highpass", freq: 3200, q: 0.6, vol: 0.11 }, t: [[200, 0.07, "sine", 0.09, 90]], pool: true },
+    fryShake:  { n: { dur: 0.07, type: "bandpass", freq: 4200, q: 4, vol: 0.16 }, t: [[2600, 0.03, "square", 0.022], [3100, 0.03, "square", 0.018]], pool: true },
+    frySizzle: { n: { dur: 1.2, type: "highpass", freq: 3600, q: 0.4, vol: 0.09 } }
   };
 
   // ---------- Nhạc nền: 4 ô nhịp × 8 nốt móc đơn, hợp âm mỗi ô nhịp ----------
-  const C = [60, 64, 67], G = [55, 59, 62], Am = [57, 60, 64], F = [53, 57, 60], Em = [52, 55, 59];
+  const C = [60, 64, 67], G = [55, 59, 62], Am = [57, 60, 64], F = [53, 57, 60], Em = [52, 55, 59], Dm = [50, 53, 57];
   const _ = null;
   const MUSIC = {
     menu: { bpm: 92, lead: "triangle", vol: 0.05, chords: [C, Am, F, G],
@@ -41,6 +45,9 @@ window.BT = window.BT || { Screens: {} };
       melody: [76, 76, _, 79, _, 76, 72, _, 74, _, 79, _, 77, 76, 74, _, 72, _, 76, _, 81, 79, 76, _, 77, _, 76, _, 74, 72, 74, _] },
     rain: { bpm: 76, lead: "sine", vol: 0.06, chords: [Am, F, C, G], rain: true,
       melody: [76, _, _, _, 72, _, _, _, 77, _, _, 76, _, _, 72, _, 76, _, _, _, 79, _, _, _, 74, _, _, 71, _, _, _, _] },
+    // Mùa 3: xe chiên đầu hẻm buổi tối, giai điệu ngũ cung vui tai
+    chien: { bpm: 112, lead: "triangle", vol: 0.05, chords: [Am, Dm, F, G],
+      melody: [69, _, 72, 74, _, 72, 69, _, 67, _, 69, _, 72, _, _, _, 65, _, 69, 72, _, 74, 72, _, 71, _, 67, _, 69, _, _, _] },
     ending: { bpm: 72, lead: "triangle", vol: 0.06, chords: [F, G, Em, Am],
       melody: [77, _, 76, _, 77, _, 81, _, 79, _, _, 77, 76, _, 74, _, 76, _, 79, _, 83, _, 81, 79, 81, _, _, _, 76, _, _, _] }
   };
@@ -155,6 +162,9 @@ window.BT = window.BT || { Screens: {} };
         }
       } catch (e) { /* bỏ qua lỗi âm thanh, game vẫn chạy */ }
     },
+
+    hasSfx(name) { return Object.prototype.hasOwnProperty.call(SFX, name); },
+    hasTrack(name) { return Object.prototype.hasOwnProperty.call(MUSIC, name); },
 
     vibrate(ms) {
       if (!BT.Save.state.settings.vibrate) return;

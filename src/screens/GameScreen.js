@@ -139,7 +139,7 @@ window.BT = window.BT || { Screens: {} };
       if (this.helperOn) BT.Helper.attach(this);
       this.loop();
       this.countdown();
-      BT.Audio.music(this.dayCfg.weather === CONFIG.audio.rainWeather ? "rain" : "game");
+      BT.Audio.music(this.dayCfg.weather === CONFIG.audio.rainWeather ? "rain" : ((this.run && this.run.season) || 1) >= 3 && !this.endless ? "chien" : "game");
     }
 
     // Lên lịch khách đặc biệt: Hiếu (Tomortle), khách quen có cốt truyện, khách ruột
@@ -2127,7 +2127,9 @@ window.BT = window.BT || { Screens: {} };
         this.scope.timeout(done, CONFIG.gameplay.flySec * 1000);
       } else done();
       if (fromHold) UI.splash(UI.center(tray.el), ingId === "nuoc_mia" ? "#C5E1A5" : "#A1887F");
-      BT.Audio.play(fromHold ? "pour" : "add");
+      const RC = CONFIG.zoneRoles.chien;
+      const fry = tray.zone === "chien" && !RC.base.includes(ingId) && !RC.finish.includes(ingId);
+      BT.Audio.play(fromHold ? "pour" : fry ? "fryDrop" : "add");
     }
 
     onQuickBuy(ingId) {
@@ -2150,7 +2152,7 @@ window.BT = window.BT || { Screens: {} };
       if (mode === "roll" && !tray.canRoll()) return;
       // Lắc, cuốn một chạm
       if (BT.assist("oneTapAction")) {
-        if (mode === "roll") { tray.rolled = true; BT.Audio.play("roll"); } else { tray.tied = true; BT.Audio.play("tie"); }
+        if (mode === "roll") { tray.rolled = true; BT.Audio.play("roll"); } else { tray.tied = true; BT.Audio.play("tie"); if (tray.zone === "chien") BT.Audio.play("frySizzle"); }
         tray.render();
         this.updateHint();
         return;
@@ -2242,6 +2244,7 @@ window.BT = window.BT || { Screens: {} };
         }
         layer.classList.add("done");
         BT.Audio.play("tie");
+        if (tray.zone === "chien") BT.Audio.play("frySizzle");
         this.scope.timeout(close, 450);
       };
       const bump = () => {
@@ -2249,7 +2252,7 @@ window.BT = window.BT || { Screens: {} };
         count++;
         tray.shakeCount = count;
         if (rhythm && onBeat()) { hits++; zone.classList.remove("hit"); void zone.offsetWidth; zone.classList.add("hit"); }
-        BT.Audio.play("shake");
+        BT.Audio.play(tray.zone === "chien" ? "fryShake" : "shake");
         show();
         // topping xáo trộn trong bịch
         bag.querySelectorAll(".bag-item").forEach((it) => {
