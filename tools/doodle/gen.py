@@ -1284,6 +1284,14 @@ def _(ic):
     ic.circle(32, 11, 6, C["grey"])
     ic.ellipse(32, 14, 22, 4, "#C8A96B")
 
+@icon("ve_so", "🎫")
+def _(ic):
+    ic.rrect(8, 18, 48, 28, 3, C["lyel"], rot=-8)
+    ic.rrect(13, 23, 14, 18, 2, C["pink"], rot=-8)
+    for y in (26, 32, 38):
+        ic.line([(31, y - 2), (50, y - 5)], C["dgrey"], 1.6)
+    ic.star(20, 32, 4, C["gold"])
+
 @icon("chuong_gio", "🎐")
 def _(ic):
     ic.line([(32, 6), (32, 14)], OUT, 2)

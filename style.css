@@ -2040,3 +2040,7 @@ html.rm *, html.rm *::before, html.rm *::after { animation-duration: 0.01ms !imp
 .tb-icon .doodle, .tb-icon svg, .tb-icon img { width: 26px; height: 26px; }
 .tb-name { font-size: 11px; line-height: 1.1; text-align: center; }
 .rg-loyal .dd { width: 16px; height: 16px; display: inline-block; vertical-align: -3px; }
+/* Trang trí xe chiên Mùa 3 */
+.decor-bien_xe_chien { top: 30%; right: 4%; font-size: max(26px, calc(var(--u) * 46)); transform: rotate(8deg); }
+.decor-ghe_nhua { left: 14%; bottom: 3%; font-size: max(24px, calc(var(--u) * 40)); }
+.decor-ve_so { right: 30%; bottom: 5%; font-size: max(20px, calc(var(--u) * 32)); transform: rotate(-10deg); }

@@ -327,7 +327,7 @@ window.CONFIG = {
         { fromLevel: 45, text: "Bà sắp về quê ở với con cháu rồi. Bà ghé ăn bữa khoai chiên cuối, cảm ơn con mấy tháng nay nha.",
           choices: [
             { label: "Bà giữ sức khoẻ nha bà, con nhớ bà lắm", effect: { tip: 10 } },
-            { label: "Lên thành phố thăm cháu thì ghé con nha bà", effect: { wallet: 20 } }
+            { label: "Con giữ tờ vé số của bà làm kỷ niệm nha", effect: { decor: "ve_so" } }
           ] }
       ] }
   },
@@ -950,7 +950,11 @@ window.CONFIG = {
     { id: "chuong_gio", name: "Chuông gió", emoji: "🎐", price: 0, weekly: true },
     { id: "den_day", name: "Dây đèn lấp lánh", emoji: "✨", price: 0, weekly: true },
     { id: "bang_chalk", name: "Bảng phấn thực đơn", emoji: "📝", price: 0, weekly: true },
-    { id: "gau_bong", name: "Gấu bông ngồi quầy", emoji: "🧸", price: 0, weekly: true }
+    { id: "gau_bong", name: "Gấu bông ngồi quầy", emoji: "🧸", price: 0, weekly: true },
+    // Mùa 3 · Xe chiên: bán từ khi mở Mùa 3 (fromSeason); vé số chỉ nhận từ bà Sáu (gift)
+    { id: "bien_xe_chien", name: "Bảng hiệu xe chiên", emoji: "🍢", price: 250, fromSeason: 3 },
+    { id: "ghe_nhua", name: "Ghế nhựa đỏ vỉa hè", emoji: "🪑", price: 150, fromSeason: 3 },
+    { id: "ve_so", name: "Tờ vé số may mắn của bà Sáu", emoji: "🎫", price: 0, gift: true }
   ],
 
   pets: {

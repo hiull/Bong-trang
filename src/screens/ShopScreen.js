@@ -94,7 +94,8 @@ window.BT = window.BT || { Screens: {} };
 
         if (tab === "decor") {
           list.appendChild(UI.el("h3", "section-title", UI.t("shopDecorTitle")));
-          CONFIG.decor.filter((d) => !d.weekly).forEach((d) => {
+          const reached = (sid) => (S.season || 1) >= sid || (S.ng || 0) > 0 || !!(S["s" + sid] && S["s" + sid].started);
+          CONFIG.decor.filter((d) => !d.weekly && !d.gift && (!d.fromSeason || reached(d.fromSeason))).forEach((d) => {
             const own = S.decor.includes(d.id);
             const right = own ? UI.el("div", "shop-tag", UI.t("shopOwned")) : buyButton(d.price, () => {
               if (!pay(d.price, d.name)) return;
