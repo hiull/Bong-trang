@@ -2017,3 +2017,4 @@ html.rm *, html.rm *::before, html.rm *::after { animation-duration: 0.01ms !imp
 .wn-old-title { font-weight: 800; }
 .wn-old-text { font-size: var(--fs-s); }
 .wn-nav { flex-wrap: wrap; }
+.hud-ng { background: #F3ECFF !important; color: #7E57C2; font-weight: 800; }

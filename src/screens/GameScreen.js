@@ -223,6 +223,7 @@ window.BT = window.BT || { Screens: {} };
       row2.appendChild(this.hudMoney);
       if (this.recordIncome) { this.hudRecord = UI.el("div", "pill hud-record"); row2.appendChild(this.hudRecord); }
       row2.appendChild(this.hudHearts);
+      if (this.run.ng > 0) row1.appendChild(UI.el("div", "pill hud-ng", UI.t("ngHud", { n: this.run.ng + 1 })));
       left.appendChild(row1);
       left.appendChild(row2);
       hud.appendChild(left);

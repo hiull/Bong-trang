@@ -353,7 +353,8 @@ window.BT = window.BT || { Screens: {} };
     if (run.mode === "secret") return UI.t("runSecret");
     if (run.mode === "daily") return UI.t("runDaily");
     if (run.mode === "endless") return UI.t("runEndless");
-    return (run.season || 1) > 1 ? UI.t("runMsSeason", { s: run.season, n: run.ms }) : UI.t("runMs", { n: run.ms });
+    const base = (run.season || 1) > 1 ? UI.t("runMsSeason", { s: run.season, n: run.ms }) : UI.t("runMs", { n: run.ms });
+    return run.ng > 0 ? base + " · " + UI.t("ngChip", { n: run.ng + 1 }) : base;
   };
   UI.dayLevel = (day) => (typeof day === "number" ? day : CONFIG.build.maxPlayableDay + 1);
 

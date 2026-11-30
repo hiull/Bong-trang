@@ -1314,6 +1314,7 @@ window.CONFIG = {
     ngStart: "Bắt đầu Vòng {n}",
     ngLater: "Để sau",
     ngChip: "Vòng {n}",
+    ngHud: "V{n}",
     ngStarted: "Vòng {n} bắt đầu! Tiệm mở cửa lại rồi nè",
     spreadTile: "Trải bài tuần ✨",
     spreadTitle: "Trải bài tuần này",
