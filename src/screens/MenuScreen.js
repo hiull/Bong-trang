@@ -204,7 +204,8 @@ window.BT = window.BT || { Screens: {} };
           perks: () => BT.Fun.openPerks(),
           map: () => router.go("Map"),
           spread: () => BT.Fun.openSpread(refreshDots),
-          feedback: () => BT.Fun.openFeedback()
+          feedback: () => BT.Fun.openFeedback(),
+          ledger: () => BT.Fun.openLedger()
         };
         let api = null;
         const draw = () => {

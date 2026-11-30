@@ -334,3 +334,25 @@ Chữ trong `personal.js` và `config.js` vẫn viết emoji bình thường (v�
 - **Âm thanh Mùa 3:** tiếng thả viên vào dầu, rổ lách cách khi lắc, xèo xèo khi chiên xong, và nhạc riêng cho ca Mùa 3 (trời mưa vẫn dùng nhạc mưa).
 - **Giảm chuyển động** (Cài đặt → Chung): tắt pháo giấy, rung và tim bay; các hiệu ứng chạy gần như tức thì.
 - **Cân bằng:** mục tiêu Mùa 2 (42→48k/khách) và Mùa 3 (44→47k/khách) được chỉnh theo bot mô phỏng, cho ngang độ khó cuối Mùa 1.
+
+## 22. Sổ sách, Sổ 22 lá, Thử thách tuần & những cải thiện khác
+- **Sổ sách tiệm** (Sổ tay → Sổ sách):
+  - biểu đồ thu nhập 10 ca gần nhất (xanh = đạt mục tiêu, cam = chưa đạt, vạch đứt = mục tiêu);
+  - 5 món bán chạy nhất;
+  - quầy hay làm sai, kèm lời khuyên.
+  - Bếp tập không được tính. Số ca giữ lại chỉnh ở `ledger` trong `config.js`.
+- **Album → Sổ khách quen:** đọc lại các chương truyện đã mở của từng khách quen, xem chương còn khoá và ai đã thành khách ruột. Khách chưa tới mùa thì chưa hiện.
+- **Album → Sổ 22 lá:** ghi lá Ẩn chính Bống đã gặp, từ Lá bài hôm nay, Trải bài tuần và khách nhờ bói.
+  - Chạm lá đã gặp để xem ngày gặp lần đầu và số lần ra xuôi/ngược.
+  - Gặp đủ 22 lá có huy hiệu "Đủ bộ Ẩn chính".
+- **Thử thách tuần:** bấm Ca vô tận rồi chọn Ca thường hoặc Thử thách tuần. Mỗi tuần một luật (chọn theo mã tuần), có tip cao hơn để bù độ khó, và có kỷ lục riêng của tuần:
+  - Chỉ một quầy;
+  - Khách vội;
+  - Bống tự lo (anh Hiếu nghỉ);
+  - Phố đông.
+  - Luật nằm ở `endless.weekly` trong `config.js`.
+- **Trang trí xe chiên:** từ Mùa 3, cửa hàng bán Bảng hiệu xe chiên và Ghế nhựa đỏ vỉa hè. Tờ vé số may mắn chỉ có khi chọn lời đáp tương ứng ở chương cuối của bà Sáu.
+- **Ghi chữ cho nguyên liệu** (Cài đặt → Chung): mỗi nguyên liệu trên bong bóng gọi món, trên khay và trong từng lớp chè có chữ viết tắt (ĐX = đậu xanh, TƠ = tương ớt…). Muốn đổi chữ viết tắt thì thêm `abbr` cho nguyên liệu trong `config.js`.
+- **Vòng mới+:** màn Chuẩn bị, Tổng kết và thanh trên trong ca đều ghi đang ở vòng mấy.
+- **Có gì mới** chỉ hiện các mục của bản mới nhất. Các bản trước nằm ở nút "Các bản trước" trên thẻ cuối.
+- **Mở game nhanh hơn:** file hình doodle giảm từ 132 KB xuống 73 KB (khi nén), hình vẽ giữ nguyên. Sửa hình trong `tools/doodle/gen.py` rồi chạy `python3 tools/doodle/gen.py assets/img/doodles.js`.
