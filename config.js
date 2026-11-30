@@ -278,6 +278,57 @@ window.CONFIG = {
             { label: "Em làm ly đặc biệt nhất cho cô", effect: { tip: 10 } },
             { label: "Cô nghỉ hưu nhớ ghé tiệm thường xuyên nha", effect: { customer: 1 } }
           ] }
+      ] },
+    // Mùa 3 · Xe cá viên chiên
+    anh_tai: {
+      name: "Anh Tài Giao Hàng", avatar: "🧑", doodle: "anh_tai", self: "anh", call: "em", dish: "ca_vien_chien",
+      patience: 26, tip: [2, 4], startDay: 32, gap: 2,
+      chapters: [
+        { fromLevel: 32, text: "Anh chạy giao hàng cả ngày, đơn dồn tới tấp. Ghé xe em làm xiên cá viên ăn lẹ rồi chạy tiếp nè.",
+          choices: [
+            { label: "Anh ăn từ từ thôi, em chiên giòn cho anh nha!", effect: { tip: 5 } },
+            { label: "Anh nhớ uống nước, trời nắng lắm đó", effect: { customer: 1 } }
+          ] },
+        { fromLevel: 35, text: "Hôm qua anh giao nhầm nhà, bị khách la quá trời. Ghé đây ngửi mùi chiên thấy đỡ buồn hẳn.",
+          choices: [
+            { label: "Ai cũng có lúc nhầm mà anh, mai lại ổn thôi", effect: { tip: 5 } },
+            { label: "Em tặng anh thêm một xiên lấy tinh thần!", effect: { customer: 1 } }
+          ] },
+        { fromLevel: 39, text: "Anh gom đủ tiền mua cái thùng giữ nhiệt mới rồi! Mấy anh em trong nhóm giao hàng hỏi tiệm em ở đâu đó.",
+          choices: [
+            { label: "Anh rủ cả nhóm ghé, em chiên một rổ to!", effect: { customer: 1 } },
+            { label: "Chúc mừng anh! Thùng mới chạy bon bon nha", effect: { wallet: 20 } }
+          ] },
+        { fromLevel: 43, text: "Anh sắp mở tiệm sửa xe nhỏ của riêng mình rồi. Hồi khó khăn nhất toàn ghé xe em ăn cá viên đó.",
+          choices: [
+            { label: "Khai trương nhớ báo em, em mang cá viên qua mừng!", effect: { tip: 10 } },
+            { label: "Anh giỏi quá, em biết anh làm được mà", effect: { wallet: 20 } }
+          ] }
+      ] },
+    ba_sau: {
+      name: "Bà Sáu Vé Số", avatar: "👵", doodle: "ba_sau", self: "bà", call: "con", dish: "khoai_tay_chien",
+      patience: 34, tip: [1, 3], startDay: 33, gap: 2,
+      chapters: [
+        { fromLevel: 33, text: "Bà bán vé số đầu hẻm nè con. Răng bà yếu rồi, chỉ ăn được khoai chiên mềm mềm thôi.",
+          choices: [
+            { label: "Con chiên khoai mềm cho bà, ít tương thôi nha", effect: { tip: 3 } },
+            { label: "Bà ngồi nghỉ chân ở đây nha bà", effect: { customer: 1 } }
+          ] },
+        { fromLevel: 37, text: "Hôm qua có người trúng tờ vé số bà bán, quay lại cho bà tiền lì xì. Bà mua khoai chiên mừng nè.",
+          choices: [
+            { label: "Bà có phúc ghê! Con bỏ thêm khoai cho bà", effect: { tip: 5 } },
+            { label: "Mai bà để dành con một tờ nha bà", effect: { wallet: 10 } }
+          ] },
+        { fromLevel: 41, text: "Thằng cháu nội bà mới đậu đại học trên thành phố. Nó dặn bà bớt đi bán, mà bà nhớ cái hẻm này quá.",
+          choices: [
+            { label: "Chúc mừng bà! Bà cứ ghé con chơi bất cứ lúc nào", effect: { customer: 1 } },
+            { label: "Con gửi cháu bà gói khoai làm quà nha", effect: { tip: 5 } }
+          ] },
+        { fromLevel: 45, text: "Bà sắp về quê ở với con cháu rồi. Bà ghé ăn bữa khoai chiên cuối, cảm ơn con mấy tháng nay nha.",
+          choices: [
+            { label: "Bà giữ sức khoẻ nha bà, con nhớ bà lắm", effect: { tip: 10 } },
+            { label: "Lên thành phố thăm cháu thì ghé con nha bà", effect: { wallet: 20 } }
+          ] }
       ] }
   },
 

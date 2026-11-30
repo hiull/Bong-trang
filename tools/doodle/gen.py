@@ -1266,6 +1266,24 @@ def _(ic):
 
 
 
+@icon("anh_tai")
+def _(ic):
+    body(ic, "#43A047", collar=C["white"])
+    ic.rrect(40, 48, 14, 16, 3, "#FFB300")
+    face(ic)
+    ic.poly([(15, 25), (17, 13), (32, 8), (47, 13), (49, 25)], "#2E7D32")
+    ic.rrect(14, 22, 36, 5, 2, "#1B5E20")
+    ic.line([(32, 9), (32, 20)], C["white"], 1.6)
+
+@icon("ba_sau")
+def _(ic):
+    body(ic, "#8D6E63", collar=C["cream"])
+    ic.rrect(18, 50, 18, 10, 2, C["white"]).line([(21, 54), (33, 54)], C["red"], 1.2)
+    face(ic)
+    hair_cap(ic, C["grey"])
+    ic.circle(32, 11, 6, C["grey"])
+    ic.ellipse(32, 14, 22, 4, "#C8A96B")
+
 @icon("chuong_gio", "🎐")
 def _(ic):
     ic.line([(32, 6), (32, 14)], OUT, 2)
