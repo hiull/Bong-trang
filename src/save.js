@@ -274,7 +274,8 @@ window.BT = window.BT || { Screens: {} };
   };
   // Có bùa này chưa?
   // Đang đúng mùa của món/nguyên liệu (months theo giờ máy)?
-  BT.inSeason = function (x) { return !x || !x.months || x.months.includes(new Date().getMonth() + 1); };
+  // Trong ca dùng tháng lúc bắt đầu ca (BT.fixedMonth) để ca qua nửa đêm sang tháng mới không mất nguyên liệu giữa chừng
+  BT.inSeason = function (x) { return !x || !x.months || x.months.includes(BT.fixedMonth || new Date().getMonth() + 1); };
   BT.perk = function (id) { const S = BT.Save.state; return !!(S && S.perks && S.perks.includes(id)); };
   BT.ev = function (key) {
     const e = BT.Save.state && BT.Save.state.settings.events;

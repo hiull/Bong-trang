@@ -212,7 +212,7 @@ window.BT = window.BT || { Screens: {} };
     const lv = this.level();
     const roles = CONFIG.zoneRoles[zone] || { base: [], finish: [] };
     const skip = roles.base.concat(roles.finish, CD().finish[zone] || []);
-    return Object.keys(CONFIG.ingredients).filter((id) => { const g = CONFIG.ingredients[id]; return g.zones.includes(zone) && g.openDay <= lv && !skip.includes(id); });
+    return Object.keys(CONFIG.ingredients).filter((id) => { const g = CONFIG.ingredients[id]; return g.zones.includes(zone) && g.openDay <= lv && BT.inSeason(g) && !skip.includes(id); });
   };
   Fun.customPrice = function (zone, toppings) {
     const base = CONFIG.zoneRoles[zone].base[0];
@@ -557,7 +557,7 @@ window.BT = window.BT || { Screens: {} };
   Fun.practiceDishes = function () {
     const lv = this.level();
     const zones = CONFIG.zones.filter((z) => z.openDay <= lv && CONFIG.build.playableZones.includes(z.id)).map((z) => z.id);
-    const opened = (id) => !CONFIG.ingredients[id] || CONFIG.ingredients[id].openDay <= lv;
+    const opened = (id) => !CONFIG.ingredients[id] || (CONFIG.ingredients[id].openDay <= lv && BT.inSeason(CONFIG.ingredients[id]));
     BT.recipeLevel = lv;
     const base = CONFIG.recipes.filter((r) => !r.combo && r.openDay <= lv && BT.inSeason(r) && zones.includes(r.zone)).map((r) => UI.recipe(r.id));
     const customs = this.customRecipes().filter((r) => zones.includes(r.zone) && [r.base, ...r.toppings, ...r.finish].every(opened));

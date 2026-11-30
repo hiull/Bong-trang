@@ -109,7 +109,10 @@ window.BT = window.BT || { Screens: {} };
     lastAdded() { return this.history.length ? this.history[this.history.length - 1] : null; }
     // Bỏ nguyên liệu vừa thêm (phải đúng là cái vừa thêm). Trả true nếu bỏ được.
     removeLast(ingId) {
-      if (this.isDone() || this.lastAdded() !== ingId) return false;
+      if (this.lastAdded() !== ingId) return false;
+      // Rổ chiên đã lắc / bánh đã cuốn: vẫn bỏ được tương, nước chấm vừa rưới
+      const lastFinish = this.finish.length && this.finish[this.finish.length - 1] === ingId;
+      if (this.isDone() && !(lastFinish && (this.zone === "chien" || this.zone === "cuon") && !this.cooking)) return false;
       if (this.base === ingId && this.history.length === 1) { this.clear(); return true; }
       if (this.layers.length && this.layers[this.layers.length - 1] === ingId) this.layers.pop();
       else if (this.finish.length && this.finish[this.finish.length - 1] === ingId) this.finish.pop();

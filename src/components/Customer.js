@@ -23,6 +23,7 @@ window.BT = window.BT || { Screens: {} };
       this.isCat = type.kind === "cat";
       this.items = (opts.items || []).map((x) => ({ id: x.id, reqs: x.reqs || [], done: false }));
       this.combo = !!opts.combo;
+      this.comboId = opts.comboId || null;
       this.reviewer = !!opts.reviewer;
       this.tag = opts.tag || "";
       this.speechText = opts.speech || "";
@@ -62,7 +63,7 @@ window.BT = window.BT || { Screens: {} };
     zones() { return this.pending().map((x) => UI.recipe(x.id).zone); }
 
     dishLabel() {
-      if (this.combo) return UI.t("comboName");
+      if (this.combo) return this.comboId && UI.recipe(this.comboId) ? UI.recipe(this.comboId).name : UI.t("comboName");
       return this.items.map((x) => UI.recipe(x.id).name.toLowerCase()).join(" với ");
     }
 
@@ -91,7 +92,7 @@ window.BT = window.BT || { Screens: {} };
         row.appendChild(UI.el("span", "dish-emoji", "🥚"));
         card.appendChild(row);
       } else {
-        if (this.combo) card.appendChild(UI.el("div", "combo-tag", UI.t("comboName")));
+        if (this.combo) card.appendChild(UI.el("div", "combo-tag", this.comboId && UI.recipe(this.comboId) ? UI.recipe(this.comboId).name : UI.t("comboName")));
         this.rows = this.items.map((it) => {
           const r = UI.recipe(it.id);
           const box = UI.el("div", "dish-box");

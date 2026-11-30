@@ -18,7 +18,9 @@ window.BT = window.BT || { Screens: {} };
       this.dayId = run.key;                    // "ms13" | "secret" | "daily" | "endless"
       this.dayNum = run.level;                 // cấp mốc: so với ngày mở món
       this.lifeAdd = { vips: 0, rushes: 0, customsSold: 0, bonusNext: 0 };   // chỉ ghi vào save khi hết ca (bỏ ca thì không tính)
-      BT.recipeLevel = run.level;              // công thức chuẩn ngoài đời: đòi nguyên liệu theo cấp của ca
+      BT.recipeLevel = run.level;
+      this.month = BT.fixedMonth || new Date().getMonth() + 1;   // món theo mùa: giữ tháng lúc mở ca
+      BT.fixedMonth = this.month;              // công thức chuẩn ngoài đời: đòi nguyên liệu theo cấp của ca
       this.secret = run.mode === "secret";
       this.endless = run.mode === "endless";
       this.practice = run.mode === "practice";   // Bếp tập: không khách thật, không tính tiền
@@ -117,7 +119,7 @@ window.BT = window.BT || { Screens: {} };
       this.dishPool = this.dishPoolAll = C.recipes.filter((r) => r.openDay <= this.dayNum && BT.inSeason(r) && (zoneIds.includes(r.zone) || (r.combo && r.combo.every((id) => zoneIds.includes(UI.recipe(id).zone)))))
         .map((r) => UI.recipe(r.id))
         .concat(BT.Fun.customRecipes().filter((r) => zoneIds.includes(r.zone)
-          && [r.base, ...r.toppings, ...r.finish].every((id) => !C.ingredients[id] || C.ingredients[id].openDay <= this.dayNum)));   // món sáng tạo của Bống
+          && [r.base, ...r.toppings, ...r.finish].every((id) => !C.ingredients[id] || (C.ingredients[id].openDay <= this.dayNum && BT.inSeason(C.ingredients[id])))));   // món sáng tạo của Bống
       this.typePool = Object.keys(C.customerTypes).filter((id) => {
         const t = C.customerTypes[id];
         return t.kind === "normal" && t.openDay <= this.dayNum;
@@ -558,7 +560,7 @@ window.BT = window.BT || { Screens: {} };
     makeOrder() {
       const G = CONFIG.gameplay;
       const r = UI.weighted(this.dishPool, (x) => this.dishWeight(x));
-      if (r.combo) return { items: r.combo.map((id) => ({ id, reqs: [] })), combo: true };
+      if (r.combo) return { items: r.combo.map((id) => ({ id, reqs: [] })), combo: true, comboId: r.id };
       const items = [{ id: r.id, reqs: this.makeRequests(r.id) }];
       if (this.dayNum >= G.twoDishFromDay && r.zone !== "nuoc" && Math.random() < G.twoDishRate * (BT.assist("fewerRequests") ? CONFIG.assist.requestFactor : 1)) {
         const drinks = this.dishPool.filter((x) => x.zone === "nuoc");
@@ -663,7 +665,7 @@ window.BT = window.BT || { Screens: {} };
         const ids = Object.keys(req.need).sort((a, b) => (a === "trung_cut" ? -1 : b === "trung_cut" ? 1 : 0));
         ids.forEach((id) => { const n = req.need[id] - (empty ? 0 : t.items[id] || 0); for (let k = 0; k < n; k++) out.push(id); });
       }
-      req.finishIngs.forEach((id) => { if (empty || !t.finish.includes(id)) out.push(id); });
+      if (!(r.zone === "chien" && (empty || !t.tied))) req.finishIngs.forEach((id) => { if (empty || !t.finish.includes(id)) out.push(id); });   // xe chiên: lắc rổ xong mới rưới tương
       Object.keys(req.sauces).forEach((id) => { const n = req.sauces[id] - (empty ? 0 : t.sauces[id] || 0); for (let k = 0; k < n; k++) out.push(id); });
       return out;
     }
@@ -694,7 +696,7 @@ window.BT = window.BT || { Screens: {} };
         const b = UI.button(ing.emoji + " " + ing.short, "btn-white small", () => {
           if (hold) { UI.toast(UI.t("hintHold", { name: ing.name })); return; }
           const zone = UI.recipe(target.id).zone;
-          if (zone !== this.zone && !(ing.zones || []).includes(this.zone)) this.setZone(zone);
+          if (zone !== this.zone) this.setZone(zone);
           this.onStationTap(id, this.grid.cells && this.grid.cells[id]);
         });
         if (hold) b.dataset.hold = id; else b.dataset.ing = id;
@@ -936,6 +938,7 @@ window.BT = window.BT || { Screens: {} };
         regularId: extra.regularId,
         items: order.items,
         combo: order.combo,
+        comboId: order.comboId,
         reviewer: order.reviewer,
         seat,
         centerPct: CONFIG.gameplay.seatCenters[this.seatCount][seat],
@@ -1383,6 +1386,7 @@ window.BT = window.BT || { Screens: {} };
       body.appendChild(tones);
       let api = null;
       let picked = false;
+      let answered = false;
       for (let k = 0; k < 3; k++) {
         const back = BT.Fun.tarotCard({ num: "", name: "", en: "", icon: "" });
         back.addEventListener("click", () => {
@@ -1407,6 +1411,8 @@ window.BT = window.BT || { Screens: {} };
             b.appendChild(UI.el("b", "", UI.t("tone_" + tone)));
             b.appendChild(UI.el("span", "rd-tone-text", texts[tone]));
             b.addEventListener("click", () => {
+              if (answered) return;   // bấm nhanh hai lần chỉ tính một
+              answered = true;
               const good = tone === c.reading.tone;
               const x = good ? RD.tipGood : RD.tipOk;
               S.wallet += x;
@@ -1528,7 +1534,7 @@ window.BT = window.BT || { Screens: {} };
       const p = c.pct();
       const speed = p > G.patienceHigh ? G.speedFactor.fast : p >= G.patienceLow ? G.speedFactor.normal : G.speedFactor.slow;
       let base = 0;
-      if (c.combo) base = UI.recipe("combo_tinh_yeu").price;
+      if (c.combo) base = UI.recipe(c.comboId || "combo_tinh_yeu").price;
       else c.items.forEach((it) => { base += UI.recipePrice(it.id) * (it.crispy ? 1 + G.crispyBonus : 1); });
       if (c.bulk > 1) base = base * c.bulk * CONFIG.bulk.mult;   // đơn sỉ
       c.items.forEach((it) => { if (UI.recipe(it.id) && UI.recipe(it.id).custom) this.lifeAdd.customsSold++; });
@@ -2695,6 +2701,7 @@ window.BT = window.BT || { Screens: {} };
     }
 
     destroy() {
+      BT.fixedMonth = null;
       this.scope.clear();
       UI.closeAllModals();
       UI.coach.hide();
