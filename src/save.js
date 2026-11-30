@@ -68,7 +68,8 @@ window.BT = window.BT || { Screens: {} };
       customs: [],        // món sáng tạo (tối đa 3)
       datesNotes: [],
       feedback: [],
-      ng: 0,              // Vòng mới+: số vòng đã mở lại (0 = vòng đầu)
+      ng: 0,
+      tarotSeen: {},      // Sổ 22 lá: idx → { first, up, rev }              // Vòng mới+: số vòng đã mở lại (0 = vòng đầu)
       spread: null,       // trải bài tuần: { week, cards: [{ idx, rev }] x3 }
       spreadLog: [],      // Sổ trải bài (các tuần trước)       // hộp góp ý: { at, kind, text, ctx }     // ghi chú hẹn hò đã mở         // huy hiệu đã mở
       weekly: { week: "", list: [], claimed: false }, // nhiệm vụ tuần

@@ -1395,6 +1395,7 @@ window.BT = window.BT || { Screens: {} };
           picked = true;
           const idx = Math.floor(Math.random() * CONFIG.tarot.cards.length);
           const card = CONFIG.tarot.cards[idx];
+          BT.Fun.noteTarot(idx, false);
           const R = (window.PERSONAL.tarotReadings || [])[idx] || {};
           const real = BT.Fun.tarotCard(card);
           row.replaceChild(real, back);

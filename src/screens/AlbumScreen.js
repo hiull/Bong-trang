@@ -67,6 +67,20 @@ window.BT = window.BT || { Screens: {} };
       dbook.appendChild(UI.el("span", "fb-label", UI.t("dateBookCount", { a: S.datesNotes.length, b: (window.PERSONAL.dateNotes || []).length })));
       dbook.addEventListener("click", () => { BT.Audio.play("pop"); BT.Fun.openDateBook(); });
       scroll.appendChild(dbook);
+      // Sổ khách quen & Sổ 22 lá
+      const rgbook = UI.el("button", "flirt-book-card regulars-card");
+      rgbook.type = "button";
+      rgbook.appendChild(UI.el("span", "fb-icon", "🙂"));
+      rgbook.appendChild(UI.el("span", "fb-label", UI.t("rgCount", { a: Object.keys(CONFIG.regulars).reduce((n, id) => n + Math.min(S.regularCustomers[id] || 0, CONFIG.regulars[id].chapters.length), 0) })));
+      rgbook.addEventListener("click", () => { BT.Audio.play("pop"); BT.Fun.openRegulars(); });
+      scroll.appendChild(rgbook);
+      BT.Fun.backfillTarot();
+      const tbk = UI.el("button", "flirt-book-card tarot-book-card");
+      tbk.type = "button";
+      tbk.appendChild(UI.el("span", "fb-icon", "🔮"));
+      tbk.appendChild(UI.el("span", "fb-label", UI.t("tarotBookCount", { a: Object.keys(S.tarotSeen).length, b: CONFIG.tarot.cards.length })));
+      tbk.addEventListener("click", () => { BT.Audio.play("pop"); BT.Fun.openTarotBook(); });
+      scroll.appendChild(tbk);
       // Sổ lời nhắn (Thử thách hôm nay)
       const notes = (P.dailyNotes || []);
       const seen = [...new Set(S.daily.notesSeen)].sort((a, b) => a - b);

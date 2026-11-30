@@ -103,6 +103,7 @@ window.BT = window.BT || { Screens: {} };
       case "dates": return S.life.datesWon;
       case "gold": return S.goldHearts;
       case "ngplus": return S.ng || 0;
+      case "tarotSeen": return Object.keys(S.tarotSeen || {}).length;
       default: return 0;
     }
   };
@@ -515,6 +516,7 @@ window.BT = window.BT || { Screens: {} };
     const S = BT.Save.state;
     if (this.tarotToday()) return S.tarot;
     S.tarot = { date: today(), idx: Math.floor(Math.random() * CONFIG.tarot.cards.length), rev: Math.random() < CONFIG.tarot.reversedRate };
+    this.noteTarot(S.tarot.idx, S.tarot.rev);
     BT.Save.persist();
     return S.tarot;
   };
@@ -619,6 +621,7 @@ window.BT = window.BT || { Screens: {} };
       cards.push({ idx, rev: Math.random() < CONFIG.tarot.reversedRate });
     }
     S.spread = { week: this.weekKey(), cards };
+    cards.forEach((c) => this.noteTarot(c.idx, c.rev));
     BT.Save.persist();
     return S.spread;
   };
@@ -694,6 +697,92 @@ window.BT = window.BT || { Screens: {} };
       body.appendChild(r);
     });
     UI.modal({ title: UI.t("spreadBookTitle"), body, className: "modal-spread-book", dismissable: true, buttons: [{ label: UI.t("btnClose"), cls: "btn-pink" }] });
+  };
+
+  // ---------------- Sổ 22 lá ----------------
+  // Ghi lá Ẩn chính đã gặp (bài hằng ngày, trải bài tuần, khách nhờ bói): lần đầu, số lần xuôi/ngược.
+  Fun.noteTarot = function (idx, rev, date) {
+    const S = BT.Save.state;
+    S.tarotSeen = S.tarotSeen || {};
+    const e = S.tarotSeen[idx] || (S.tarotSeen[idx] = { first: date || today(), up: 0, rev: 0 });
+    if (rev) e.rev++; else e.up++;
+  };
+  // Bản lưu cũ: lấy lại các lá đã rút trước khi có sổ
+  Fun.backfillTarot = function () {
+    const S = BT.Save.state;
+    S.tarotSeen = S.tarotSeen || {};
+    const add = (t, date) => { if (t && t.idx >= 0 && !S.tarotSeen[t.idx]) this.noteTarot(t.idx, t.rev, date); };
+    if (S.tarot) add(S.tarot, S.tarot.date);
+    (S.spreadLog || []).concat(S.spread ? [S.spread] : []).forEach((sp) => (sp.cards || []).forEach((c) => add(c, sp.week)));
+  };
+  Fun.openTarotBook = function () {
+    this.backfillTarot();
+    BT.Save.persist();
+    const S = BT.Save.state;
+    const body = UI.el("div", "tarot-book");
+    const n = Object.keys(S.tarotSeen).length;
+    body.appendChild(UI.el("div", "info-note", UI.t("tarotBookIntro", { a: n, b: CONFIG.tarot.cards.length })));
+    const grid = UI.el("div", "tb-grid");
+    CONFIG.tarot.cards.forEach((c, i) => {
+      const e = S.tarotSeen[i];
+      const cell = UI.el("button", "tb-cell" + (e ? " seen" : ""));
+      cell.type = "button";
+      cell.appendChild(UI.el("span", "tb-num", c.num));
+      cell.appendChild(UI.el("span", "tb-icon", e ? c.icon : "🔮"));
+      cell.appendChild(UI.el("span", "tb-name", e ? c.name : "?"));
+      if (e) cell.addEventListener("click", () => {
+        const R = (window.PERSONAL.tarotReadings || [])[i] || {};
+        const b = UI.el("div", "tarot-reading");
+        b.appendChild(UI.el("div", "tarot-rd-title", c.num + " · " + c.name + " (" + c.en + ")"));
+        b.appendChild(UI.el("div", "tarot-rd-eff", UI.t("tarotBookSeen", { d: e.first.split("-").reverse().join("/"), u: e.up, r: e.rev })));
+        if (R.up) b.appendChild(UI.el("div", "tarot-rd-text", R.up));
+        if (R.rev) b.appendChild(UI.el("div", "tarot-rd-text", R.rev));
+        UI.modal({ title: c.name, body: b, className: "modal-tarot-card", dismissable: true, buttons: [{ label: UI.t("btnClose"), cls: "btn-pink" }] });
+      });
+      grid.appendChild(cell);
+    });
+    body.appendChild(grid);
+    UI.modal({ title: UI.t("tarotBookTitle"), body, className: "modal-tarot-book", dismissable: true, buttons: [{ label: UI.t("btnClose"), cls: "btn-pink" }] });
+  };
+
+  // ---------------- Sổ khách quen ----------------
+  // Cấp cao nhất đã tới (Vòng mới+ quay về Mùa 1 nhưng truyện đã mở vẫn đọc được)
+  Fun.maxLevel = function () {
+    const S = BT.Save.state;
+    let lv = this.level();
+    if ((S.ng || 0) > 0) lv = Math.max(lv, CONFIG.seasons[CONFIG.seasons.length - 1].majorDays.slice(-1)[0]);
+    CONFIG.seasons.forEach((se) => {
+      const st = se.id === (S.season || 1) ? S.ms : (S.msBySeason || {})[se.id];
+      if (st && st.cleared > 0) lv = Math.max(lv, BT.MS.get(Math.min(st.cleared, BT.MS.count(se.id)), se.id).level);
+      if (se.id > 1 && S["s" + se.id] && S["s" + se.id].started) lv = Math.max(lv, se.majorDays[0]);
+    });
+    return lv;
+  };
+  Fun.openRegulars = function () {
+    const S = BT.Save.state;
+    const lv = this.maxLevel();
+    const body = UI.el("div", "rg-book");
+    Object.keys(CONFIG.regulars).forEach((id) => {
+      const def = CONFIG.regulars[id];
+      if (def.startDay > lv) return;
+      const avail = def.chapters.filter((c) => (c.fromLevel || 0) <= lv);
+      const done = S.regularCustomers[id] || 0;
+      const g = UI.el("div", "rg-group");
+      const head = UI.el("div", "rg-head");
+      head.appendChild(UI.icon(def.doodle || def.avatar));
+      head.appendChild(UI.el("b", "rg-name", def.name));
+      head.appendChild(UI.el("span", "rg-count", Math.min(done, avail.length) + "/" + avail.length));
+      if (done > 0 && done >= avail.length) head.appendChild(UI.el("span", "rg-loyal", UI.t("rgLoyal")));
+      g.appendChild(head);
+      avail.forEach((c, i) => {
+        const row = UI.el("div", "rg-ch " + (i < done ? "solved" : "locked"));
+        row.appendChild(UI.el("div", "rg-ch-title", UI.t("rgChapter", { n: i + 1 })));
+        row.appendChild(UI.el("div", "rg-ch-text", i < done ? UI.fmt(c.text) : "🔒 " + UI.t("rgLocked")));
+        g.appendChild(row);
+      });
+      body.appendChild(g);
+    });
+    UI.modal({ title: UI.t("rgTitle"), body, className: "modal-regulars", dismissable: true, buttons: [{ label: UI.t("btnClose"), cls: "btn-pink" }] });
   };
 
   // ---------------- Hộp góp ý ----------------
