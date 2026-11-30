@@ -661,8 +661,12 @@ window.CONFIG = {
 
   // Màn "Có gì mới": save cũ thấy một lần mỗi khi đổi version. go = nút "Thử ngay" mở đâu.
   whatsNew: {
-    version: "2.1",
+    version: "2.2",
     items: [
+      { icon: "✨", title: "Vòng mới+", text: "Xong Mùa 3 thì mở lại tiệm từ Mùa 1, giữ hết bùa, huy hiệu, Album và tiền. Mỗi vòng khó hơn một chút, có huy hiệu riêng.", go: null },
+      { icon: "🔮", title: "Trải bài tuần", text: "Mỗi tuần 3 lá cho tiệm: Quá khứ, Hiện tại, Tương lai. Lá Hiện tại xuôi phù hộ tiệm cả tuần. Ở trong Sổ tay.", go: null },
+      { icon: "📝", title: "Hộp góp ý", text: "Thấy gì cứ ghi lại trong Sổ tay → Góp ý, rồi bấm Gửi anh Hiếu nha.", go: null },
+      { icon: "👵", title: "Khách quen xe chiên", text: "Anh Tài giao hàng và bà Sáu vé số ghé xe chiên ở Mùa 3, mỗi người có 4 chương chuyện. Xe chiên cũng có tiếng xèo xèo và nhạc riêng.", go: null },
       { icon: "🍢", title: "Mùa 3 · Xe cá viên chiên", text: "Đi hết Mùa 2 là mở xe chiên: bỏ viên vào rổ, lắc rổ cho giòn, rưới tương ớt, tương me hay sốt phô mai. Có 15 thẻ công thức và đoạn kết mới.", go: null },
       { icon: "🔮", title: "Góc bói bài", text: "Thỉnh thoảng có khách nhờ Bống bói một lá. Lật bài rồi chọn cách giải (khích lệ, thẳng thắn hay vui vẻ) cho hợp tâm trạng khách để được thêm tip.", go: null },
       { icon: "🔮", title: "Tarot mỗi ngày", text: "Bùa là các lá Ẩn chính, rút úp rồi lật. Mỗi ngày có Lá bài hôm nay trong Sổ tay.", go: "perks" },

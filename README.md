@@ -313,3 +313,24 @@ Chữ trong `personal.js` và `config.js` vẫn viết emoji bình thường (v�
 - **Gợi ý lần đầu:** lần đầu gặp nút anh Hiếu, tủ giữ món, đơn mang về, đơn sỉ, quầy chiên hay nhịp lắc, game chỉ chỗ và cách dùng.
 - **Anh Hiếu giúp làm món** giờ tốn nguyên liệu, làm theo thời gian chơi (tạm dừng thì anh cũng dừng), cứu khách sắp bỏ đi tối đa 2 lần mỗi ca (Chế độ thư giãn: 5 lần). Thả đúng món nhưng nhầm khách thì khay được giữ lại.
 
+
+## 21. Vòng mới+, trải bài tuần, góp ý & khách quen Mùa 3
+- **Vòng mới+:** xong Mùa 3 (đã xem đoạn kết) thì Menu có thẻ **Vòng mới**. Tiệm mở lại từ Mùa 1 · mốc 1.
+  - Giữ: lá bùa, huy hiệu, Album, thẻ công thức, tiền, nâng cấp, tim vàng, khách ruột. Đoạn kết đã xem thì không phải xem lại.
+  - Mỗi vòng: mục tiêu +12%, khách kém kiên nhẫn hơn, đến dày hơn (có sàn; tính tối đa 5 vòng). Thử thách ngày, Ca vô tận và Bếp tập không đổi. Chỉnh trong `ngPlus` ở `config.js`.
+  - Huy hiệu khi bắt đầu Vòng 2, 3, 4.
+- **Trải bài tuần** (Sổ tay): mỗi tuần 3 lá cho tiệm, gồm Quá khứ, Hiện tại và Tương lai.
+  - Lá Hiện tại xuôi cho hiệu ứng nhỏ cả tuần, cộng dồn với Lá bài hôm nay.
+  - Lời tổng theo số lá xuôi nằm ở `spreadSummary` trong `personal.js`.
+  - Các tuần trước được lưu trong Sổ trải bài.
+- **Hộp góp ý** (Sổ tay):
+  - Bống ghi chỗ thích, chỗ khó, lỗi hay ý tưởng. Mỗi góp ý tự kèm mùa và mốc lúc viết.
+  - Bấm **Gửi anh Hiếu** để mở bảng Chia sẻ (gửi qua Messenger/Zalo…). Máy không chia sẻ được thì nội dung được chép vào bộ nhớ tạm.
+  - Góp ý nằm trong bản lưu, nên cũng đi theo file sao lưu.
+- **Khách quen Mùa 3:**
+  - Anh Tài Giao Hàng (cá viên chiên, mốc 32–43).
+  - Bà Sáu Vé Số (khoai tây chiên, mốc 33–45).
+  - Mỗi người có 4 chương truyện trong `regulars` ở `config.js`.
+- **Âm thanh Mùa 3:** tiếng thả viên vào dầu, rổ lách cách khi lắc, xèo xèo khi chiên xong, và nhạc riêng cho ca Mùa 3 (trời mưa vẫn dùng nhạc mưa).
+- **Giảm chuyển động** (Cài đặt → Chung): tắt pháo giấy, rung và tim bay; các hiệu ứng chạy gần như tức thì.
+- **Cân bằng:** mục tiêu Mùa 2 (42→48k/khách) và Mùa 3 (44→47k/khách) được chỉnh theo bot mô phỏng, cho ngang độ khó cuối Mùa 1.
