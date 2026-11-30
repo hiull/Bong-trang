@@ -1298,32 +1298,6 @@ def _(ic):
 
 
 
-@icon("anh_tai")
-def _(ic):
-    body(ic, "#43A047", collar=C["white"])
-    ic.rrect(40, 48, 14, 16, 3, "#FFB300")
-    face(ic)
-    ic.poly([(15, 25), (17, 13), (32, 8), (47, 13), (49, 25)], "#2E7D32")
-    ic.rrect(14, 22, 36, 5, 2, "#1B5E20")
-    ic.line([(32, 9), (32, 20)], C["white"], 1.6)
-
-@icon("ba_sau")
-def _(ic):
-    body(ic, "#8D6E63", collar=C["cream"])
-    ic.rrect(18, 50, 18, 10, 2, C["white"]).line([(21, 54), (33, 54)], C["red"], 1.2)
-    face(ic)
-    hair_cap(ic, C["grey"])
-    ic.circle(32, 11, 6, C["grey"])
-    ic.ellipse(32, 14, 22, 4, "#C8A96B")
-
-@icon("ve_so", "🎫")
-def _(ic):
-    ic.rrect(8, 18, 48, 28, 3, C["lyel"], rot=-8)
-    ic.rrect(13, 23, 14, 18, 2, C["pink"], rot=-8)
-    for y in (26, 32, 38):
-        ic.line([(31, y - 2), (50, y - 5)], C["dgrey"], 1.6)
-    ic.star(20, 32, 4, C["gold"])
-
 @icon("chuong_gio", "🎐")
 def _(ic):
     ic.line([(32, 6), (32, 14)], OUT, 2)
@@ -1448,6 +1422,34 @@ def _(ic):
     ic.ellipse(26, 32, 6, 3, C["lyel"])
     ic.line([(14, 50), (8, 58)], OUT, 2).line([(50, 50), (56, 58)], OUT, 2)
 
+
+
+# Hình mới thêm ở cuối: hạt ngẫu nhiên tính theo thứ tự, thêm giữa file sẽ làm lệch nét các hình phía sau
+@icon("anh_tai")
+def _(ic):
+    body(ic, "#43A047", collar=C["white"])
+    ic.rrect(40, 48, 14, 16, 3, "#FFB300")
+    face(ic)
+    ic.poly([(15, 25), (17, 13), (32, 8), (47, 13), (49, 25)], "#2E7D32")
+    ic.rrect(14, 22, 36, 5, 2, "#1B5E20")
+    ic.line([(32, 9), (32, 20)], C["white"], 1.6)
+
+@icon("ba_sau")
+def _(ic):
+    body(ic, "#8D6E63", collar=C["cream"])
+    ic.rrect(18, 50, 18, 10, 2, C["white"]).line([(21, 54), (33, 54)], C["red"], 1.2)
+    face(ic)
+    hair_cap(ic, C["grey"])
+    ic.circle(32, 11, 6, C["grey"])
+    ic.ellipse(32, 14, 22, 4, "#C8A96B")
+
+@icon("ve_so", "🎫")
+def _(ic):
+    ic.rrect(8, 18, 48, 28, 3, C["lyel"], rot=-8)
+    ic.rrect(13, 23, 14, 18, 2, C["pink"], rot=-8)
+    for y in (26, 32, 38):
+        ic.line([(31, y - 2), (50, y - 5)], C["dgrey"], 1.6)
+    ic.star(20, 32, 4, C["gold"])
 
 if __name__ == "__main__":
     import sys

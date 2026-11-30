@@ -1987,7 +1987,7 @@ html.rm *, html.rm *::before, html.rm *::after { animation-duration: 0.01ms !imp
 .feedback { display: flex; flex-direction: column; gap: 8px; }
 .gy-kinds { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .gy-kind.on { border-color: var(--pink); box-shadow: 0 0 0 3px #FFC2D6; }
-.gy-text { width: 100%; box-sizing: border-box; font: inherit; font-size: var(--fs-m, 16px); padding: 8px 10px; border: 2px solid #E8D3C0; border-radius: 12px; resize: vertical; min-height: 72px; background: #FFFDF8; }
+.gy-text { -webkit-user-select: text; user-select: text; width: 100%; box-sizing: border-box; font: inherit; font-size: max(16px, var(--fs-m, 16px)); padding: 8px 10px; border: 2px solid #E8D3C0; border-radius: 12px; resize: vertical; min-height: 72px; background: #FFFDF8; }
 .gy-list { display: flex; flex-direction: column; gap: 6px; max-height: 32vh; overflow-y: auto; }
 .gy-item { position: relative; padding: 6px 30px 6px 10px; border-radius: 10px; background: #FFF4E6; }
 .gy-meta { font-size: var(--fs-s); opacity: 0.7; }

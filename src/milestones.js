@@ -209,6 +209,8 @@ window.BT = window.BT || { Screens: {} };
       S.regularNext = {};
       S.loseStreak = null;
       S.today = null;
+      // Bác Sáu thu tiền thuê lại theo vòng mới (nợ cũ vẫn giữ)
+      if (S.rent) { S.rent.lastDay = 0; S.rent.deferredOnce = false; }
       BT.Save.persist();
       return true;
     },
@@ -404,6 +406,13 @@ window.BT = window.BT || { Screens: {} };
     // Thử thách tuần: luật cố định theo tuần (băm mã tuần), quầy chọn trong các quầy đang mở
     weeklyRule(week) {
       const W = CONFIG.endless.weekly;
+      // Đã chơi tuần này: giữ đúng luật & quầy đã khoá (mở quầy mới giữa tuần không đổi luật)
+      const st = BT.Save.state.endless.week;
+      if (st && st.key === week && st.rule) {
+        const rule = W.rules.find((r) => r.id === st.rule);
+        const zn = CONFIG.zones.find((z) => z.id === st.zone);
+        if (rule && zn) return { id: rule.id, label: rule.id === "zone" ? UI_T(rule.label, { z: zn.name }) : rule.label, zone: st.zone, rule };
+      }
       let h = 7;
       for (const ch of String(week)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
       const id = this._ruleOverride || W.rules[h % W.rules.length].id;
@@ -424,6 +433,10 @@ window.BT = window.BT || { Screens: {} };
         const week = BT.Fun.weekKey();
         const w = this.weeklyRule(week);
         run.weekly = { week, rule: w.id, zone: w.zone, label: w.label };
+        const st = S.endless;
+        if (!st.week || st.week.key !== week) st.week = { key: week, best: 0 };
+        st.week.rule = w.id;
+        st.week.zone = w.zone;
         if (w.rule.spawn) run.cfg.spawn = run.cfg.spawn.map((x) => Math.round(x * w.rule.spawn * 100) / 100);
       }
       return run;

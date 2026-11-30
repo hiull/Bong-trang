@@ -45,7 +45,8 @@ window.BT = window.BT || { Screens: {} };
       el.appendChild(UI.topbar(UI.t("mapTitle"), () => router.back()));
 
       // Thanh chọn mùa (khi đã mở hơn một mùa)
-      const maxOpen = Math.max(playing, ...CONFIG.seasons.filter((x) => x.id > 1 && S["s" + x.id] && S["s" + x.id].started).map((x) => x.id));
+      // Vòng mới+: chỉ hiện các mùa đã tới trong vòng này
+      const maxOpen = (S.ng || 0) > 0 ? playing : Math.max(playing, ...CONFIG.seasons.filter((x) => x.id > 1 && S["s" + x.id] && S["s" + x.id].started).map((x) => x.id));
       if (maxOpen > 1) {
         const tabs = UI.el("div", "season-tabs");
         CONFIG.seasons.filter((x) => x.id <= maxOpen).forEach((x) => {

@@ -42,7 +42,8 @@ window.BT = window.BT || { Screens: {} };
       this.heroUsed = 0;
       // Tủ giữ món (từ cấp 6, bật trong Trợ giúp)
       this.holdOn = !this.practice && run.level >= CONFIG.hold.fromLevel && this.S.settings.holdCabinet !== false;
-      this.rhythmOn = this.S.settings.rhythm !== false && !this.S.settings.relaxMode;
+      // Giảm chuyển động: vòng nhịp không chạy → tắt luôn chấm nhịp lắc
+      this.rhythmOn = this.S.settings.rhythm !== false && !this.S.settings.relaxMode && !BT.reduceMotion();
       // Đơn mang về & đơn sỉ (ca thường, Thử thách)
       const normalRun = ["story", "replay", "daily"].includes(run.mode);
       const TK = CONFIG.takeout;
@@ -1521,10 +1522,19 @@ window.BT = window.BT || { Screens: {} };
 
     // Khách nhận đủ món: tính tiền, đánh giá
     // Sổ sách tiệm: đếm món bán / lỗi theo quầy (không tính Bếp tập)
+    // Gom trong ca, chỉ ghi vào bản lưu khi hết ca (ca bỏ dở / chơi lại không tính)
     noteLedger(kind, key, n) {
       if (this.practice || !key) return;
-      const L = this.S.ledger;
+      this.ledgerAdd = this.ledgerAdd || { dishes: {}, wrongs: {} };
+      const L = this.ledgerAdd;
       L[kind][key] = (L[kind][key] || 0) + (n || 1);
+    }
+    commitLedger() {
+      const A = this.ledgerAdd;
+      if (!A) return;
+      const L = this.S.ledger;
+      ["dishes", "wrongs"].forEach((k) => Object.keys(A[k]).forEach((id) => { L[k][id] = (L[k][id] || 0) + A[k][id]; }));
+      this.ledgerAdd = null;
     }
 
     complete(c) {
@@ -2601,6 +2611,7 @@ window.BT = window.BT || { Screens: {} };
       const M = CONFIG.money;
       const d = this.dayCfg;
       const income = this.income();
+      this.commitLedger();
       if (!this.practice) BT.Fun.addLedgerShift({ t: UI.runTitle(this.run), inc: income, tgt: this.endless ? 0 : (d.target || 0), served: this.stats.served, walk: this.stats.walkouts });
       if (this.endless) { this.finishEndless(income); return; }
       const passed = this.secret || (!lostHearts && income >= d.target);
