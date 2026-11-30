@@ -851,7 +851,16 @@ window.CONFIG = {
     unitsMax: 2,
     flirtEvery: 12,             // anh Hiếu ghé thả thính sau mỗi chừng này khách
     tomoEvery: 20,              // anh Hiếu ghé mua sau mỗi chừng này khách
-    rewards: { 50: 100, 100: 200, 200: 400 }
+    rewards: { 50: 100, 100: 200, 200: 400 },
+    // Thử thách tuần: mỗi tuần một luật (theo mã tuần). patience/spawn nhân vào ca, tip nhân vào tip khách
+    weekly: {
+      rules: [
+        { id: "zone", label: "Chỉ quầy {z}: cả ca chỉ làm món quầy này, tip ×1,2", tip: 1.2 },
+        { id: "hurry", label: "Khách vội: khách kém kiên nhẫn hơn, tip ×1,3", patience: 0.8, tip: 1.3 },
+        { id: "noHero", label: "Bống tự lo: anh Hiếu nghỉ, tip ×1,2", noHero: true, tip: 1.2 },
+        { id: "crowd", label: "Phố đông: khách đến dày hơn, tip ×1,5", spawn: 0.85, tip: 1.5 }
+      ]
+    }
   },
 
   // 15 Ngày bán hàng + Ngày bí mật (Mục 10). target = mục tiêu doanh thu (k).
@@ -1322,6 +1331,17 @@ window.CONFIG = {
     ngLater: "Để sau",
     ngChip: "Vòng {n}",
     lgTile: "Sổ sách 📖",
+    weekBtn2: "Thử thách tuần",
+    weekTitle2: "Thử thách tuần",
+    weekRule2: "Luật tuần này: {rule}",
+    weekBest2: "Kỷ lục tuần này: {n} khách",
+    weekNoBest2: "Tuần này chưa chơi.",
+    weekPlay2: "Chơi thử thách tuần",
+    endlessTitle2: "Ca vô tận",
+    endlessNormal: "Ca thường",
+    endlessNormalNote: "Ca thường: bán tới khi hết hàng hoặc hết tim. Kỷ lục: {n} khách.",
+    weekNewBest2: "Kỷ lục tuần mới: {n} khách!",
+    weekResult2: "Thử thách tuần · kỷ lục tuần: {n} khách",
     lgTitle: "Sổ sách tiệm",
     lgIncome: "Thu nhập 10 ca gần nhất",
     lgSum: "{n} ca gần nhất: trung bình {a}/ca, đạt mục tiêu {p} ca",

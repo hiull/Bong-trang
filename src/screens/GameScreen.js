@@ -24,10 +24,12 @@ window.BT = window.BT || { Screens: {} };
       this.secret = run.mode === "secret";
       this.endless = run.mode === "endless";
       this.practice = run.mode === "practice";   // Bếp tập: không khách thật, không tính tiền
-      this.helperOn = !this.practice && BT.Helper.working(run);
+      const WK = run.weekly ? CONFIG.endless.weekly.rules.find((r) => r.id === run.weekly.rule) : null;   // Thử thách tuần
+      this.weeklyTip = WK && WK.tip ? WK.tip : 1;
+      this.helperOn = !this.practice && BT.Helper.working(run) && !(WK && WK.noHero);
       // Anh Hiếu tự sửa món làm sai (giới hạn mỗi ca)
       // Anh Hiếu giúp làm món (không có ở Bếp tập & Ca bí mật — ở đó anh là khách)
-      this.heroOn = !this.practice && !this.secret && this.S.settings.heroFix !== false;
+      this.heroOn = !this.practice && !this.secret && this.S.settings.heroFix !== false && !(WK && WK.noHero);
       this.heroLeft = !this.heroOn ? 0 : (CONFIG.heroFix.perShift > 0 ? CONFIG.heroFix.perShift : Infinity);
       this.heroQueue = [];
       this.tipQueue = [];   // gợi ý lần đầu gặp cơ chế
@@ -100,6 +102,7 @@ window.BT = window.BT || { Screens: {} };
       this.patienceMult *= 1 + BT.patienceBoost();   // Cài đặt → Kiên nhẫn của khách (thư giãn ≥ +50%)
       this.tarot = this.practice ? { tip: 1, patience: 1, love: 1 } : BT.Fun.tarotEffect();   // Lá bài hôm nay
       this.patienceMult *= this.tarot.patience;
+      if (WK && WK.patience) this.patienceMult *= WK.patience;
       if (up.quat > 0) this.patienceMult *= 1 + C.upgrades.quat.patienceBonus[up.quat - 1];
       const streak = this.S.loseStreak;
       this.helped = !!(streak && streak.day === this.dayId && streak.n >= 2);
@@ -114,6 +117,7 @@ window.BT = window.BT || { Screens: {} };
       this.spawnTimer = G.firstCustomerDelaySec;
 
       this.openZones = C.zones.filter((z) => z.openDay <= this.dayNum && C.build.playableZones.includes(z.id));
+      if (WK && WK.id === "zone" && this.openZones.some((z) => z.id === run.weekly.zone)) this.openZones = this.openZones.filter((z) => z.id === run.weekly.zone);
       this.zone = this.openZones[0].id;
       const zoneIds = this.openZones.map((z) => z.id);
       this.dishPool = this.dishPoolAll = C.recipes.filter((r) => r.openDay <= this.dayNum && BT.inSeason(r) && (zoneIds.includes(r.zone) || (r.combo && r.combo.every((id) => zoneIds.includes(UI.recipe(id).zone)))))
@@ -139,6 +143,7 @@ window.BT = window.BT || { Screens: {} };
       if (this.helperOn) BT.Helper.attach(this);
       this.loop();
       this.countdown();
+      if (run.weekly) this.scope.timeout(() => UI.toast(run.weekly.label, 3200), 400);
       BT.Audio.music(this.dayCfg.weather === CONFIG.audio.rainWeather ? "rain" : ((this.run && this.run.season) || 1) >= 3 && !this.endless ? "chien" : "game");
     }
 
@@ -1550,7 +1555,7 @@ window.BT = window.BT || { Screens: {} };
       if (c.bulk > 1) base = base * c.bulk * CONFIG.bulk.mult;   // đơn sỉ
       c.items.forEach((it) => { if (UI.recipe(it.id) && UI.recipe(it.id).custom) this.lifeAdd.customsSold++; });
       const pay = Math.round(base * speed);
-      let tip = UI.randInt(c.type.tip[0], c.type.tip[1]) * (this.dayCfg.tipMult || 1) * (this.rush ? (BT.perk("rushTip") ? 2.5 : CONFIG.rush.tipMult) : 1);
+      let tip = UI.randInt(c.type.tip[0], c.type.tip[1]) * (this.dayCfg.tipMult || 1) * this.weeklyTip * (this.rush ? (BT.perk("rushTip") ? 2.5 : CONFIG.rush.tipMult) : 1);
       if (up.nhac > 0) tip *= 1 + CONFIG.upgrades.nhac.tipBonus;
       const reqTip = c.hasRequests() ? M.specialRequestTip : 0;
       if (BT.perk("tipAll")) tip *= 1.1;
@@ -2553,7 +2558,7 @@ window.BT = window.BT || { Screens: {} };
       const S = this.S;
       const MS = BT.MS;
       const served = this.stats.served;
-      const claim = BT.Endless.claim(served, income);
+      const claim = BT.Endless.claim(served, income, this.run.weekly);
       S.life.served += served;
       this.commitLife();
       const petCoins = this.hamsterCoins();
@@ -2578,6 +2583,7 @@ window.BT = window.BT || { Screens: {} };
         badges,
         day: this.dayId, run: this.run, title: UI.runTitle(this.run), endSeason: S.season || 1, endless: true, passed: true, lostHearts: false, stars: 0,
         served, best: S.endless.best, newBest: claim.newBest, coins: claim.coins, rewardMarks: claim.milestones,
+        weekly: this.run.weekly || null, weekBest: claim.weekBest, weekBestN: this.run.weekly ? S.endless.week.best : 0,
         memory: newMemory, ending, minor, card2, memory2: newMemory2, helperChapter, petCoins, units, progress, need: MS.need(progress.before.index), levelUp,
         income, kept: income, target: 0, revenue: this.stats.revenue, tips: this.stats.tips, expense: this.stats.expense,
         net: income - this.stats.expense, total: served, walkouts: this.stats.walkouts, avgRating: avg

@@ -2057,3 +2057,7 @@ html.rm *, html.rm *::before, html.rm *::after { animation-duration: 0.01ms !imp
 .lg-tgt { position: absolute; left: -2px; right: -2px; height: 0; border-top: 2px dashed #8D6E63; }
 .lg-sum { font-size: var(--fs-s); }
 .lg-row { padding: 4px 8px; border-radius: 8px; background: var(--white); }
+/* Ca vô tận: thử thách tuần */
+.week2 { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.week2-box { padding: 8px 10px; border-radius: 12px; background: #F3ECFF; }
+.week2-h { font-family: var(--font-title); font-weight: 800; color: #7E57C2; }

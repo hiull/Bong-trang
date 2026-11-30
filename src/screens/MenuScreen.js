@@ -120,7 +120,7 @@ window.BT = window.BT || { Screens: {} };
       // Ca vô tận
       const endlessBtn = UI.button(UI.t("endlessBtn"), "btn-purple small endless-btn", () => {
         if (!BT.Endless.unlocked()) { UI.toast(UI.t("dailyLocked", { n: CONFIG.endless.fromMilestone })); return; }
-        BT.startEndless(router);
+        openEndless();
       });
       endlessBtn.appendChild(UI.el("span", "mode-sub", BT.Endless.unlocked() ? UI.t("endlessBest", { n: S.endless.best }) : UI.t("dailyLocked", { n: CONFIG.endless.fromMilestone })));
       if (!BT.Endless.unlocked()) endlessBtn.classList.add("locked");
@@ -254,6 +254,25 @@ window.BT = window.BT || { Screens: {} };
           UI.modal({ title: gift.title, body, className: "modal-welcome modal-special",
             buttons: [{ label: UI.t("specialGiftBtn"), cls: "btn-pink", onClick: () => { BT.Fun.claimGift(gift); router.go("Menu", {}, { replace: true }); } }] });
         }, 300);
+      }
+
+      // ---------- Ca vô tận: thường hoặc Thử thách tuần ----------
+      function openEndless() {
+        const week = BT.Fun.weekKey();
+        const w = BT.Endless.weeklyRule(week);
+        const best = BT.Endless.weekBest(week);
+        const body = UI.el("div", "week2");
+        body.appendChild(UI.el("div", "info-line", UI.t("endlessNormalNote", { n: S.endless.best })));
+        const box = UI.el("div", "week2-box");
+        box.appendChild(UI.el("div", "week2-h", UI.t("weekTitle2")));
+        box.appendChild(UI.el("div", "info-line", UI.t("weekRule2", { rule: w.label })));
+        box.appendChild(UI.el("div", "info-note", best ? UI.t("weekBest2", { n: best }) : UI.t("weekNoBest2")));
+        body.appendChild(box);
+        UI.modal({ title: UI.t("endlessTitle2"), body, className: "modal-endless", dismissable: true,
+          buttons: [
+            { label: UI.t("endlessNormal"), cls: "btn-white endless-normal", onClick: () => BT.startEndless(router) },
+            { label: UI.t("weekPlay2"), cls: "btn-pink endless-weekly", onClick: () => BT.startEndless(router, { weekly: true }) }
+          ] });
       }
 
       // ---------- Thử thách hôm nay ----------

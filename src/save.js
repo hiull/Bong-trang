@@ -51,7 +51,7 @@ window.BT = window.BT || { Screens: {} };
       bonusSeen: false,   // đã xem lời nhắn bí mật (đủ 15 tim vàng)
       ms: { index: 1, progress: 0, cleared: 0, shifts: 0, best: {}, firstDone: {}, lastEvent: null }, // mốc hiện tại & tiến độ
       daily: { lastDate: null, streak: 0, played: {}, noteNext: 0, notesSeen: [], best: {} }, // thử thách mỗi ngày
-      endless: { best: 0, bestIncome: 0, rewards: {} }, // ca vô tận
+      endless: { best: 0, bestIncome: 0, rewards: {}, week: null }, // ca vô tận
       helper: { unlocked: false, role: "waiter", shifts: 0, chapters: 0 }, // anh Hiếu phụ tiệm
       rent: { owed: 0, deferredOnce: false, lastDay: 0 }, // tiền mặt bằng bác Sáu
       firstPlay: "",      // ngày chơi đầu (thư hằng tuần)

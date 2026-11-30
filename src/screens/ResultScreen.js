@@ -33,6 +33,7 @@ window.BT = window.BT || { Screens: {} };
         const eb = UI.el("div", "daily-box endless-box");
         eb.appendChild(UI.el("div", "daily-tier tier-2", s.newBest ? UI.t("endlessNewBest") : UI.t("endlessBest", { n: s.best })));
         if (s.newBest) eb.appendChild(UI.el("div", "daily-coins", UI.t("endlessBest", { n: s.best })));
+        if (s.weekly) eb.appendChild(UI.el("div", "info-note week2-res", s.weekBest ? UI.t("weekNewBest2", { n: s.weekBestN }) : UI.t("weekResult2", { n: s.weekBestN })));
         (s.rewardMarks || []).forEach((m) => eb.appendChild(UI.el("div", "daily-coins", UI.t("endlessReward", { m, x: UI.money(CONFIG.endless.rewards[m]) }))));
         body.appendChild(eb);
       }
@@ -178,7 +179,7 @@ window.BT = window.BT || { Screens: {} };
       if (s.ending) {
         foot.appendChild(UI.button(UI.t("btnSurprise"), "btn-pink pulse", () => goEnding()));
       } else if (s.endless) {
-        foot.appendChild(UI.button(UI.t("btnPlayAgain"), "btn-pink", () => BT.startEndless(router, { replace: true })));
+        foot.appendChild(UI.button(UI.t("btnPlayAgain"), "btn-pink", () => BT.startEndless(router, { replace: true, weekly: !!s.weekly })));
       } else if (!s.secret) {
         foot.appendChild(UI.button(UI.t("btnNextDay"), "btn-pink", () => router.go("Prep", { run: BT.MS.run(S.ms.index) }, { replace: true })));
       }

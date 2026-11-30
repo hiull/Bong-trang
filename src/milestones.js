@@ -381,9 +381,14 @@ window.BT = window.BT || { Screens: {} };
       return [0, 1].map((k) => Math.max(E.minSpawn[k], Math.round(base[k] * f * 100) / 100));
     },
     units(served) { const E = CONFIG.endless; return Math.round(Math.min(E.unitsMax, served / E.unitsPer) * 100) / 100; },
-    claim(served, income) {
+    claim(served, income, weekly) {
       const S = BT.Save.state;
       const st = S.endless;
+      let weekBest = false;
+      if (weekly) {
+        if (!st.week || st.week.key !== weekly.week) st.week = { key: weekly.week, best: 0 };
+        if (served > st.week.best) { st.week.best = served; weekBest = true; }
+      }
       const newBest = served > st.best;
       if (newBest) st.best = served;
       st.bestIncome = Math.max(st.bestIncome, income);
@@ -394,16 +399,37 @@ window.BT = window.BT || { Screens: {} };
       });
       S.wallet += coins;
       BT.Save.persist();
-      return { newBest, coins, milestones };
+      return { newBest, coins, milestones, weekBest };
     },
-    run() {
+    // Thử thách tuần: luật cố định theo tuần (băm mã tuần), quầy chọn trong các quầy đang mở
+    weeklyRule(week) {
+      const W = CONFIG.endless.weekly;
+      let h = 7;
+      for (const ch of String(week)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const id = this._ruleOverride || W.rules[h % W.rules.length].id;
+      const rule = W.rules.find((r) => r.id === id);
+      const lv = MS.current().level;
+      const zones = CONFIG.zones.filter((z) => z.openDay <= lv && CONFIG.build.playableZones.includes(z.id));
+      const zone = zones[(h >>> 3) % zones.length].id;
+      return { id: rule.id, label: rule.id === "zone" ? UI_T(rule.label, { z: zones.find((z) => z.id === zone).name }) : rule.label, zone, rule };
+    },
+    weekBest(week) { const w = BT.Save.state.endless.week; return w && w.key === week ? w.best : 0; },
+    run(opts) {
       const S = BT.Save.state;
       const i = S.ms.index;
       const ms = MS.get(i);
       const event = MS.pickEvent(ms.level, null);
-      return { mode: "endless", key: "endless", season: S.season || 1, ms: i, level: ms.level, cfg: MS.shiftCfg(i, false, event), event, scripted: false };
+      const run = { mode: "endless", key: "endless", season: S.season || 1, ms: i, level: ms.level, cfg: MS.shiftCfg(i, false, event), event, scripted: false };
+      if (opts && opts.weekly) {
+        const week = BT.Fun.weekKey();
+        const w = this.weeklyRule(week);
+        run.weekly = { week, rule: w.id, zone: w.zone, label: w.label };
+        if (w.rule.spawn) run.cfg.spawn = run.cfg.spawn.map((x) => Math.round(x * w.rule.spawn * 100) / 100);
+      }
+      return run;
     }
   };
+  const UI_T = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v[k] !== undefined ? v[k] : m));
   BT.Endless = Endless;
 
   // ---------------- Bác Sáu chủ nhà ----------------
@@ -446,7 +472,7 @@ window.BT = window.BT || { Screens: {} };
   // Vào Ca vô tận (không qua Chuẩn bị): ghi điểm khôi phục như ca thường rồi vào màn bán hàng
   BT.startEndless = function (router, opts) {
     const S = BT.Save.state;
-    const run = Endless.run();
+    const run = Endless.run(opts);
     BT.Save.snapshotDay(run.key);
     S.today = { day: run.key, expense: 0 };
     BT.Save.persist();
