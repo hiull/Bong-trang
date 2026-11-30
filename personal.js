@@ -273,6 +273,13 @@ window.PERSONAL = {
   ],
   // Lá bài hôm nay: lời giải cho 22 lá Ẩn chính (đúng thứ tự 0 → XXI). up = lá xuôi, rev = lá ngược.
   // Nháp theo chủ đề tiệm; người đọc Tarot sửa theo cách giải của mình nha.
+  // Lời tổng của trải bài tuần, theo số lá xuôi (0..3)
+  spreadSummary: [
+    "Cả ba lá đều ngược. Tuần này chậm lại chút, nghỉ ngơi cũng là một cách bán hàng giỏi. Anh vẫn ở đây.",
+    "Một lá xuôi giữa hai lá ngược: có chút khó, nhưng luôn có một điểm sáng. Tìm nó trước nha.",
+    "Hai lá xuôi: tuần này tiệm đang lên. Giữ nhịp, đừng ôm hết việc một mình.",
+    "Ba lá xuôi! Tuần đẹp hiếm có. Mở tiệm sớm, cười nhiều, khách sẽ tự tìm đến."
+  ],
   tarotReadings: [
     { up: "Chàng Khờ: một ngày mới, tâm thế mới. Cứ thử món lạ, nói chuyện với khách lạ, đừng sợ vụng.", rev: "Chàng Khờ ngược: hăng quá dễ quên đồ. Trước khi mở tiệm, kiểm lại kho một vòng nha." },
     { up: "Pháp Sư: mọi thứ em cần đều đã ở trên quầy. Tay khéo, đầu tỉnh, hôm nay làm gì cũng ra món.", rev: "Pháp Sư ngược: làm nhiều thứ một lúc dễ rối tay. Từng khay một thôi." },

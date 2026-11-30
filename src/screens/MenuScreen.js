@@ -112,6 +112,7 @@ window.BT = window.BT || { Screens: {} };
         { id: "week", cls: "week-btn", label: "weekBtn", dot: () => !BT.Fun.weekly().claimed && BT.Fun.weeklyDone(), go: () => BT.Fun.openWeekly(refreshDots) },
         { id: "mail", cls: "mail-btn", label: "mailBtn", dot: () => BT.Fun.unreadLetters() > 0, go: () => { BT.Fun.openMail(); refreshDots(); } },
         { id: "tarot", cls: "tarot-tile", label: "tarotTile", dot: () => !BT.Fun.tarotToday(), go: () => BT.Fun.openTarotDaily(refreshDots) },
+        { id: "spread", cls: "spread-tile", label: "spreadTile", dot: () => !BT.Fun.spreadThisWeek(), go: () => BT.Fun.openSpread(refreshDots) },
         { id: "review", cls: "review-tile", label: "btnReviews", dot: () => false, go: () => router.go("Review") },
         { id: "feedback", cls: "feedback-tile", label: "fbTile", dot: () => false, go: () => BT.Fun.openFeedback() }
       ];

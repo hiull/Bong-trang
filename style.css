@@ -1994,3 +1994,14 @@ html.rm *, html.rm *::before, html.rm *::after { animation-duration: 0.01ms !imp
 .fb-line { white-space: pre-wrap; word-break: break-word; }
 .fb-del { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; min-height: 0; padding: 0; border: 0; box-shadow: none !important; background: transparent !important; cursor: pointer; }
 .fb-empty { text-align: center; opacity: 0.6; font-size: var(--fs-s); }
+
+/* Trải bài tuần */
+.spread-row { gap: 6px; }
+.spread-slot { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.spread-pos, .spread-rd-pos { font-family: var(--font-title); font-weight: 800; color: var(--purple, #8E6CC8); font-size: var(--fs-s); }
+.spread-slot .tarot-card { width: 84px; height: 138px; }
+.spread-reads { display: flex; flex-direction: column; gap: 8px; max-height: 34vh; overflow-y: auto; }
+.spread-sum { text-align: center; font-weight: 700; padding: 8px; border-radius: 12px; background: #F3ECFF; }
+.spread-log-row { padding: 6px 10px; border-radius: 10px; background: #F3ECFF; margin-bottom: 6px; }
+.spread-log-week { font-weight: 800; }
+.spread-log-cards { font-size: var(--fs-s); }

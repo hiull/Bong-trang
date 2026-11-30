@@ -791,6 +791,8 @@ window.CONFIG = {
   },
 
   // 15 Ngày bán hàng + Ngày bí mật (Mục 10). target = mục tiêu doanh thu (k).
+  // Trải bài tuần: giữ bao nhiêu tuần trong Sổ trải bài
+  spread: { logMax: 52 },
   // Hộp góp ý (Sổ tay)
   feedback: {
     max: 100, maxLen: 500,
@@ -1237,6 +1239,19 @@ window.CONFIG = {
     setTextScale: "Cỡ chữ",
     setReduceMotion: "Giảm chuyển động",
     fbTile: "Góp ý 📝",
+    spreadTile: "Trải bài tuần ✨",
+    spreadTitle: "Trải bài tuần này",
+    spreadIntro: "Ba lá cho tiệm tuần này: Quá khứ, Hiện tại, Tương lai. Lật lần lượt nha. Lá Hiện tại xuôi sẽ phù hộ tiệm cả tuần.",
+    spreadPos0: "Quá khứ",
+    spreadPos1: "Hiện tại",
+    spreadPos2: "Tương lai",
+    spreadEff: "Cả tuần: {e}",
+    tarotTodayPrefix: "Hôm nay: ",
+    spreadBookBtn: "Sổ trải bài",
+    spreadBookTitle: "Sổ trải bài",
+    spreadBookEmpty: "Chưa có tuần nào.",
+    spreadWeekOf: "Tuần từ {d}",
+    spreadRevShort: "(ngược)",
     fbTitle: "Hộp góp ý",
     fbIntro: "Chơi thấy gì cứ ghi lại nha: chỗ thích, chỗ khó, lỗi, hay ý tưởng mới. Anh Hiếu đọc hết và sửa cho em.",
     fbPlaceholder: "Em muốn nói với anh Hiếu…",

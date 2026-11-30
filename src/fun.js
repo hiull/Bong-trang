@@ -493,12 +493,18 @@ window.BT = window.BT || { Screens: {} };
     return t && t.date === today() ? t : null;
   };
   // Hiệu ứng nhỏ của lá xuôi hôm nay: { tip, patience, love } (mặc định 1)
+  // Lá bài hôm nay xuôi + lá Hiện tại của trải bài tuần xuôi: nhân dồn
   Fun.tarotEffect = function () {
     const out = { tip: 1, patience: 1, love: 1 };
-    const t = this.tarotToday();
-    if (!t || t.rev) return out;
-    const c = CONFIG.tarot.cards[t.idx];
-    return Object.assign(out, (c && c.effect) || {});
+    const add = (t) => {
+      if (!t || t.rev) return;
+      const c = CONFIG.tarot.cards[t.idx];
+      Object.keys((c && c.effect) || {}).forEach((k) => { out[k] *= c.effect[k]; });
+    };
+    add(this.tarotToday());
+    const sp = this.spreadThisWeek();
+    if (sp) add(sp.cards[1]);
+    return out;
   };
   Fun.tarotEffectText = function (c) {
     const k = Object.keys(c.effect || {})[0];
@@ -589,6 +595,104 @@ window.BT = window.BT || { Screens: {} };
       list.appendChild(b);
     });
     UI.modal({ title: UI.t("practiceTitle"), body: list, className: "modal-practice", dismissable: true, buttons: [{ label: UI.t("btnClose"), cls: "btn-white" }] });
+  };
+
+  // ---------------- Trải bài 3 lá mỗi tuần ----------------
+  // Quá khứ / Hiện tại / Tương lai của tiệm. Lá Hiện tại xuôi cho hiệu ứng nhỏ cả tuần.
+  Fun.spreadThisWeek = function () {
+    const sp = BT.Save.state.spread;
+    return sp && sp.week === this.weekKey() ? sp : null;
+  };
+  Fun.drawSpread = function () {
+    const S = BT.Save.state;
+    const cur = this.spreadThisWeek();
+    if (cur) return cur;
+    if (S.spread && S.spread.cards) {
+      S.spreadLog.push(S.spread);
+      while (S.spreadLog.length > CONFIG.spread.logMax) S.spreadLog.shift();
+    }
+    const pool = CONFIG.tarot.cards.map((c, i) => i);
+    const cards = [];
+    for (let k = 0; k < 3; k++) {
+      const idx = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+      cards.push({ idx, rev: Math.random() < CONFIG.tarot.reversedRate });
+    }
+    S.spread = { week: this.weekKey(), cards };
+    BT.Save.persist();
+    return S.spread;
+  };
+  Fun.spreadSummary = function (sp) {
+    const up = sp.cards.filter((c) => !c.rev).length;
+    return (window.PERSONAL.spreadSummary || [])[up] || "";
+  };
+  Fun.openSpread = function (onDone) {
+    const body = UI.el("div", "spread");
+    const cur = this.spreadThisWeek();
+    if (!cur) body.appendChild(UI.el("div", "info-note", UI.t("spreadIntro")));
+    const row = UI.el("div", "tarot-row spread-row");
+    const reads = UI.el("div", "spread-reads");
+    body.appendChild(row);
+    body.appendChild(reads);
+    const shown = [false, false, false];
+    const reading = (i, t) => {
+      const box = this.tarotReading(t);
+      box.insertBefore(UI.el("div", "spread-rd-pos", UI.t("spreadPos" + i)), box.firstChild);
+      if (i !== 1) { const e = box.querySelector(".tarot-rd-eff"); if (e) e.remove(); }
+      else if (!t.rev) { const e = box.querySelector(".tarot-rd-eff"); if (e) UI.setText(e, UI.t("spreadEff", { e: e.textContent.replace(UI.t("tarotTodayPrefix"), "") })); }
+      box.dataset.i = i;
+      // giữ thứ tự Quá khứ → Tương lai dù lật lá nào trước
+      const after = [...reads.children].find((x) => Number(x.dataset.i) > i);
+      reads.insertBefore(box, after || null);
+    };
+    const finish = () => {
+      if (!shown.every(Boolean) || body.querySelector(".spread-sum")) return;
+      body.appendChild(UI.el("div", "spread-sum", this.spreadSummary(this.spreadThisWeek())));
+    };
+    for (let i = 0; i < 3; i++) {
+      const slot = UI.el("div", "spread-slot");
+      slot.appendChild(UI.el("div", "spread-pos", UI.t("spreadPos" + i)));
+      if (cur) {
+        const t = cur.cards[i];
+        slot.appendChild(this.tarotCard(CONFIG.tarot.cards[t.idx], { up: true, rev: t.rev }));
+        reading(i, t);
+        shown[i] = true;
+      } else {
+        const back = this.tarotCard({ num: "", name: "", en: "", icon: "" });
+        back.addEventListener("click", () => {
+          if (shown[i]) return;
+          const sp = this.drawSpread();
+          const t = sp.cards[i];
+          const real = this.tarotCard(CONFIG.tarot.cards[t.idx], { rev: t.rev });
+          slot.replaceChild(real, back);
+          void real.offsetWidth;
+          real.classList.add("up");
+          shown[i] = true;
+          BT.Audio.play("letter");
+          reading(i, t);
+          finish();
+          if (onDone) onDone();
+        });
+        slot.appendChild(back);
+      }
+      row.appendChild(slot);
+    }
+    finish();
+    const buttons = [{ label: UI.t("btnClose"), cls: "btn-pink" }];
+    if (BT.Save.state.spreadLog.length) buttons.unshift({ label: UI.t("spreadBookBtn"), cls: "btn-white", onClick: () => setTimeout(() => this.openSpreadBook(), 0) });
+    UI.modal({ title: UI.t("spreadTitle"), body, className: "modal-spread", dismissable: true, buttons });
+  };
+  Fun.openSpreadBook = function () {
+    const S = BT.Save.state;
+    const body = UI.el("div", "spread-book");
+    const all = S.spreadLog.slice().reverse();
+    if (!all.length) body.appendChild(UI.el("div", "fb-empty", UI.t("spreadBookEmpty")));
+    all.forEach((sp) => {
+      const r = UI.el("div", "spread-log-row");
+      r.appendChild(UI.el("div", "spread-log-week", UI.t("spreadWeekOf", { d: sp.week.split("-").reverse().join("/") })));
+      r.appendChild(UI.el("div", "spread-log-cards", sp.cards.map((t, i) => UI.t("spreadPos" + i) + ": " + CONFIG.tarot.cards[t.idx].name + (t.rev ? " " + UI.t("spreadRevShort") : "")).join(" · ")));
+      body.appendChild(r);
+    });
+    UI.modal({ title: UI.t("spreadBookTitle"), body, className: "modal-spread-book", dismissable: true, buttons: [{ label: UI.t("btnClose"), cls: "btn-pink" }] });
   };
 
   // ---------------- Hộp góp ý ----------------

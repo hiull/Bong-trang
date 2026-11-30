@@ -67,7 +67,9 @@ window.BT = window.BT || { Screens: {} };
       tips: {},           // lời nhắc đã tắt: { install: "yyyy-mm-dd" }
       customs: [],        // món sáng tạo (tối đa 3)
       datesNotes: [],
-      feedback: [],       // hộp góp ý: { at, kind, text, ctx }     // ghi chú hẹn hò đã mở         // huy hiệu đã mở
+      feedback: [],
+      spread: null,       // trải bài tuần: { week, cards: [{ idx, rev }] x3 }
+      spreadLog: [],      // Sổ trải bài (các tuần trước)       // hộp góp ý: { at, kind, text, ctx }     // ghi chú hẹn hò đã mở         // huy hiệu đã mở
       weekly: { week: "", list: [], claimed: false }, // nhiệm vụ tuần
       talesSeen: [],      // chuyện vặt đã xem (theo thứ tự)
       flirt: { next: 0, solved: {} }, // câu thính: câu kế tiếp, câu đã giải ("self" tự giải / "told" anh nói)
