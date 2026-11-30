@@ -201,7 +201,9 @@ window.BT = window.BT || { Screens: {} };
           settings: () => openSettings(),
           practice: () => BT.openPractice(router),
           perks: () => BT.Fun.openPerks(),
-          map: () => router.go("Map")
+          map: () => router.go("Map"),
+          spread: () => BT.Fun.openSpread(refreshDots),
+          feedback: () => BT.Fun.openFeedback()
         };
         let api = null;
         const draw = () => {
@@ -222,9 +224,24 @@ window.BT = window.BT || { Screens: {} };
           nav.appendChild(i < W.items.length - 1
             ? UI.button(UI.t("wnNext"), "btn-white small wn-next", () => { i++; draw(); BT.Audio.play("tap"); })
             : UI.button(UI.t("wnDone"), "btn-pink small wn-done", () => api.close()));
+          if (i === W.items.length - 1 && (W.older || []).length) nav.appendChild(UI.button(UI.t("wnOlder"), "btn-white small wn-older", () => { api.close(true); openWhatsNewOlder(); }));
         };
         api = UI.modal({ title: UI.t("wnTitle"), body, className: "modal-whatsnew", dismissable: true, buttons: [] });
         draw();
+      }
+      // Các bản trước: danh sách gọn theo phiên bản
+      function openWhatsNewOlder() {
+        const body = UI.el("div", "wn-older-list");
+        (CONFIG.whatsNew.older || []).forEach((v) => {
+          body.appendChild(UI.el("div", "wn-old-ver", UI.t("wnVersion", { v: v.version })));
+          v.items.forEach((it) => {
+            const row = UI.el("div", "wn-old-item");
+            row.appendChild(UI.el("div", "wn-old-title", it.icon + " " + it.title));
+            row.appendChild(UI.el("div", "wn-old-text", it.text));
+            body.appendChild(row);
+          });
+        });
+        UI.modal({ title: UI.t("wnOlderTitle"), body, className: "modal-wn-older", dismissable: true, buttons: [{ label: UI.t("btnClose"), cls: "btn-pink" }] });
       }
       if (gift) {
         scope.timeout(() => {

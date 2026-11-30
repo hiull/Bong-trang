@@ -2009,3 +2009,11 @@ html.rm *, html.rm *::before, html.rm *::after { animation-duration: 0.01ms !imp
 /* Vòng mới+ */
 .ng-card { background: linear-gradient(135deg, #F3ECFF, #FFE3EE); }
 .ng-chip { align-self: center; margin: 4px auto 0; padding: 2px 12px; border-radius: 999px; background: #F3ECFF; color: #7E57C2; font-weight: 800; font-size: var(--fs-s); }
+
+/* Có gì mới → Các bản trước */
+.wn-older-list { display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow-y: auto; text-align: left; }
+.wn-old-ver { font-family: var(--font-title); font-weight: 800; color: var(--pink-dark); margin-top: 4px; }
+.wn-old-item { padding: 6px 10px; border-radius: 10px; background: #FFF4E6; }
+.wn-old-title { font-weight: 800; }
+.wn-old-text { font-size: var(--fs-s); }
+.wn-nav { flex-wrap: wrap; }

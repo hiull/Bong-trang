@@ -664,16 +664,21 @@ window.CONFIG = {
     version: "2.2",
     items: [
       { icon: "✨", title: "Vòng mới+", text: "Xong Mùa 3 thì mở lại tiệm từ Mùa 1, giữ hết bùa, huy hiệu, Album và tiền. Mỗi vòng khó hơn một chút, có huy hiệu riêng.", go: null },
-      { icon: "🔮", title: "Trải bài tuần", text: "Mỗi tuần 3 lá cho tiệm: Quá khứ, Hiện tại, Tương lai. Lá Hiện tại xuôi phù hộ tiệm cả tuần. Ở trong Sổ tay.", go: null },
-      { icon: "📝", title: "Hộp góp ý", text: "Thấy gì cứ ghi lại trong Sổ tay → Góp ý, rồi bấm Gửi anh Hiếu nha.", go: null },
-      { icon: "👵", title: "Khách quen xe chiên", text: "Anh Tài giao hàng và bà Sáu vé số ghé xe chiên ở Mùa 3, mỗi người có 4 chương chuyện. Xe chiên cũng có tiếng xèo xèo và nhạc riêng.", go: null },
-      { icon: "🍢", title: "Mùa 3 · Xe cá viên chiên", text: "Đi hết Mùa 2 là mở xe chiên: bỏ viên vào rổ, lắc rổ cho giòn, rưới tương ớt, tương me hay sốt phô mai. Có 15 thẻ công thức và đoạn kết mới.", go: null },
-      { icon: "🔮", title: "Góc bói bài", text: "Thỉnh thoảng có khách nhờ Bống bói một lá. Lật bài rồi chọn cách giải (khích lệ, thẳng thắn hay vui vẻ) cho hợp tâm trạng khách để được thêm tip.", go: null },
-      { icon: "🔮", title: "Tarot mỗi ngày", text: "Bùa là các lá Ẩn chính, rút úp rồi lật. Mỗi ngày có Lá bài hôm nay trong Sổ tay.", go: "perks" },
-      { icon: "🍹", title: "Món theo mùa", text: "Tết có trộn mứt Tết, hè có trà tắc xí muội, Trung thu có nướng trứng muối, đông có trà gừng nóng.", go: null },
-      { icon: "💕", title: "Anh Hiếu giúp làm món", text: "Giao sai thì anh làm lại hoặc bỏ nốt phần thiếu. Bấm nút có hình anh để nhờ làm món cho khách bất kỳ. Khách sắp bỏ đi thì anh cứu (2 lần mỗi ca, Thư giãn thì 5). Anh làm cũng tốn nguyên liệu nha.", go: null },
-      { icon: "👆", title: "Chạm lại để bỏ", text: "Lỡ chạm nhầm nguyên liệu? Chạm lại đúng nguyên liệu vừa thêm là bỏ nó ra.", go: null },
-      { icon: "📖", title: "Bếp tập, mục tiêu phụ, tủ món, đơn mang về", text: "Tập món thoải mái trong Bếp tập, mỗi mốc có mục tiêu phụ, có tủ giữ món, đơn mang về và đơn sỉ. Lần đầu gặp cái nào game sẽ chỉ cho.", go: "practice" }
+      { icon: "🔮", title: "Trải bài tuần", text: "Mỗi tuần 3 lá cho tiệm: Quá khứ, Hiện tại, Tương lai. Lá Hiện tại xuôi phù hộ tiệm cả tuần. Ở trong Sổ tay.", go: "spread" },
+      { icon: "📝", title: "Hộp góp ý", text: "Thấy gì cứ ghi lại trong Sổ tay → Góp ý, rồi bấm Gửi anh Hiếu nha.", go: "feedback" },
+      { icon: "👵", title: "Khách quen xe chiên", text: "Anh Tài giao hàng và bà Sáu vé số ghé xe chiên ở Mùa 3, mỗi người có 4 chương chuyện. Xe chiên cũng có tiếng xèo xèo và nhạc riêng.", go: null }
+    ],
+    // Các bản trước: gập lại, xem ở thẻ cuối → "Các bản trước"
+    older: [
+      { version: "2.1", items: [
+        { icon: "🍢", title: "Mùa 3 · Xe cá viên chiên", text: "Đi hết Mùa 2 là mở xe chiên: bỏ viên vào rổ, lắc rổ cho giòn, rưới tương ớt, tương me hay sốt phô mai. Có 15 thẻ công thức và đoạn kết mới.", go: null },
+        { icon: "🔮", title: "Góc bói bài", text: "Thỉnh thoảng có khách nhờ Bống bói một lá. Lật bài rồi chọn cách giải (khích lệ, thẳng thắn hay vui vẻ) cho hợp tâm trạng khách để được thêm tip.", go: null },
+        { icon: "🔮", title: "Tarot mỗi ngày", text: "Bùa là các lá Ẩn chính, rút úp rồi lật. Mỗi ngày có Lá bài hôm nay trong Sổ tay.", go: "perks" },
+        { icon: "🍹", title: "Món theo mùa", text: "Tết có trộn mứt Tết, hè có trà tắc xí muội, Trung thu có nướng trứng muối, đông có trà gừng nóng.", go: null },
+        { icon: "💕", title: "Anh Hiếu giúp làm món", text: "Giao sai thì anh làm lại hoặc bỏ nốt phần thiếu. Bấm nút có hình anh để nhờ làm món cho khách bất kỳ. Khách sắp bỏ đi thì anh cứu (2 lần mỗi ca, Thư giãn thì 5). Anh làm cũng tốn nguyên liệu nha.", go: null },
+        { icon: "👆", title: "Chạm lại để bỏ", text: "Lỡ chạm nhầm nguyên liệu? Chạm lại đúng nguyên liệu vừa thêm là bỏ nó ra.", go: null },
+        { icon: "📖", title: "Bếp tập, mục tiêu phụ, tủ món, đơn mang về", text: "Tập món thoải mái trong Bếp tập, mỗi mốc có mục tiêu phụ, có tủ giữ món, đơn mang về và đơn sỉ. Lần đầu gặp cái nào game sẽ chỉ cho.", go: "practice" }
+      ] }
     ]
   },
 
@@ -1299,6 +1304,9 @@ window.CONFIG = {
     setTextScale: "Cỡ chữ",
     setReduceMotion: "Giảm chuyển động",
     fbTile: "Góp ý 📝",
+    wnOlder: "Các bản trước",
+    wnOlderTitle: "Các bản trước",
+    wnVersion: "Bản {v}",
     ngCardTitle: "Vòng mới ✨",
     ngCardSub: "Mở lại tiệm từ Mùa 1, khó hơn một chút",
     ngModalTitle: "Bắt đầu Vòng {n}?",
