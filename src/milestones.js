@@ -178,7 +178,39 @@ window.BT = window.BT || { Screens: {} };
       const ms = this.get(i, sid);
       const scripted = ms.major && !replay && !this.stateOf(sid).firstDone[i];
       const event = scripted ? ms.cfg.weather : this.pickEvent(ms.level, S.ms.lastEvent);
-      return { mode: replay ? "replay" : "story", key: "s" + sid + "ms" + i, season: sid, ms: i, level: ms.level, cfg: this.shiftCfg(i, scripted, event, sid), event, scripted };
+      const cfg = this.ngApply(this.shiftCfg(i, scripted, event, sid));
+      return { mode: replay ? "replay" : "story", key: "s" + sid + "ms" + i, season: sid, ms: i, level: ms.level, cfg, event, scripted, ng: BT.Save.state.ng || 0 };
+    },
+
+    // ---------------- Vòng mới+ ----------------
+    // Xong Mùa 3 (đã xem đoạn kết) → mở lại tiệm từ Mùa 1, khó hơn mỗi vòng.
+    ngReady() {
+      const S = BT.Save.state;
+      const last = CONFIG.seasons[CONFIG.seasons.length - 1].id;
+      return (S.season || 1) === last && S.ms.cleared >= this.count(last) && !!(S["s" + last] && S["s" + last].endingSeen);
+    },
+    // Độ khó theo vòng: mục tiêu cao hơn, khách kém kiên nhẫn hơn, đến dày hơn (chỉ ca cốt truyện / chơi lại mốc)
+    ngApply(cfg) {
+      const N = CONFIG.ngPlus;
+      const r = Math.min(BT.Save.state.ng || 0, N.maxRound);
+      if (r <= 0) return cfg;
+      if (cfg.target) cfg.target = round5(cfg.target * (1 + N.targetStep * r));
+      if (cfg.patienceMult) cfg.patienceMult = round2(Math.max(N.patienceMin, cfg.patienceMult * (1 - N.patienceStep * r)));
+      if (cfg.spawn) cfg.spawn = cfg.spawn.map((x) => round2(x * Math.max(N.spawnMin, 1 - N.spawnStep * r)));
+      return cfg;
+    },
+    startNewRound() {
+      const S = BT.Save.state;
+      if (!this.ngReady()) return false;
+      S.ng = (S.ng || 0) + 1;
+      S.season = 1;
+      S.msBySeason = {};
+      S.ms = { index: 1, progress: 0, cleared: 0, shifts: 0, best: {}, firstDone: {}, lastEvent: null };
+      S.regularNext = {};
+      S.loseStreak = null;
+      S.today = null;
+      BT.Save.persist();
+      return true;
     },
 
     // Chuyển bản lưu theo ngày (version 1) sang mốc. Trả true nếu có chuyển.
@@ -269,7 +301,7 @@ window.BT = window.BT || { Screens: {} };
 
   const Daily = {
     dateKey(d) { d = d || new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); },
-    unlocked() { const S = BT.Save.state; return (S.season || 1) > 1 || S.ms.index >= CONFIG.daily.fromMilestone; },
+    unlocked() { const S = BT.Save.state; return (S.season || 1) > 1 || (S.ng || 0) > 0 || S.ms.index >= CONFIG.daily.fromMilestone; },
     playedToday(key) { return !!BT.Save.state.daily.played[key || this.dateKey()]; },
 
     challenge(key, level) {
@@ -342,7 +374,7 @@ window.BT = window.BT || { Screens: {} };
 
   // ---------------- Ca vô tận ----------------
   const Endless = {
-    unlocked() { const S = BT.Save.state; return (S.season || 1) > 1 || S.ms.index >= CONFIG.endless.fromMilestone; },
+    unlocked() { const S = BT.Save.state; return (S.season || 1) > 1 || (S.ng || 0) > 0 || S.ms.index >= CONFIG.endless.fromMilestone; },
     spawnRange(served, base) {
       const E = CONFIG.endless;
       const f = Math.pow(E.rampFactor, Math.floor(served / E.rampEvery));

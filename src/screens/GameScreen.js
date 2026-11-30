@@ -2646,8 +2646,9 @@ window.BT = window.BT || { Screens: {} };
       if (passed && !this.secret && this.stats.walkouts === 0) S.life.perfect++;
       const petCoins = this.hamsterCoins();
       const newRecord = !!(this.recordIncome && income > this.recordIncome);
-      S.goldHearts = MS.goldHearts(1);
-      CONFIG.seasons.forEach((x) => { if (x.id > 1 && S["s" + x.id]) S["s" + x.id].goldHearts = MS.goldHearts(x.id); });
+      // Vòng mới+ bắt đầu lại tiến độ: tim vàng giữ mức cao nhất từng đạt
+      S.goldHearts = Math.max(S.goldHearts || 0, MS.goldHearts(1));
+      CONFIG.seasons.forEach((x) => { if (x.id > 1 && S["s" + x.id]) S["s" + x.id].goldHearts = Math.max(S["s" + x.id].goldHearts || 0, MS.goldHearts(x.id)); });
       const goldSeason = run.season || 1;
       const newGold = goldOf(goldSeason) > goldBefore;
       const allGold = goldOf(goldSeason) >= CONFIG.build.maxPlayableDay && !(goldSeason === 1 ? S.bonusSeen : S["s" + goldSeason].bonusSeen);

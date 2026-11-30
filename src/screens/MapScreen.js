@@ -21,7 +21,7 @@ window.BT = window.BT || { Screens: {} };
   function msInfo(m, sid) {
     const box = UI.el("div", "day-info");
     box.appendChild(UI.el("div", "info-line", UI.t(m.major ? "msMajorLabel" : "msMinorLabel", { k: m.level })));
-    box.appendChild(UI.el("div", "info-line", UI.t("msCustomers", { c: m.cfg.customers }) + " · " + UI.t("target") + ": " + UI.money(m.cfg.target)));
+    box.appendChild(UI.el("div", "info-line", UI.t("msCustomers", { c: m.cfg.customers }) + " · " + UI.t("target") + ": " + UI.money(BT.MS.ngApply({ target: m.cfg.target }).target)));
     const names = (m.cfg.unlock || []).map((id) => UI.recipe(id).name);
     if (names.length) box.appendChild(UI.el("div", "info-note", UI.t("newDishes", { list: names.join(", ") })));
     const sg = BT.MS.sideGoal(m.index, sid);

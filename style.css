@@ -2005,3 +2005,7 @@ html.rm *, html.rm *::before, html.rm *::after { animation-duration: 0.01ms !imp
 .spread-log-row { padding: 6px 10px; border-radius: 10px; background: #F3ECFF; margin-bottom: 6px; }
 .spread-log-week { font-weight: 800; }
 .spread-log-cards { font-size: var(--fs-s); }
+
+/* Vòng mới+ */
+.ng-card { background: linear-gradient(135deg, #F3ECFF, #FFE3EE); }
+.ng-chip { align-self: center; margin: 4px auto 0; padding: 2px 12px; border-radius: 999px; background: #F3ECFF; color: #7E57C2; font-weight: 800; font-size: var(--fs-s); }

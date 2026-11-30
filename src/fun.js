@@ -102,6 +102,7 @@ window.BT = window.BT || { Screens: {} };
       case "rushes": return S.life.rushes;
       case "dates": return S.life.datesWon;
       case "gold": return S.goldHearts;
+      case "ngplus": return S.ng || 0;
       default: return 0;
     }
   };

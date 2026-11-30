@@ -634,6 +634,9 @@ window.CONFIG = {
     { id: "season1", name: "Tiệm nhỏ đầu hẻm", desc: "Đi hết Mùa 1", stat: "season1", n: 1, reward: 150 },
     { id: "season2", name: "Quầy chè đầu hẻm", desc: "Đi hết Mùa 2", stat: "season2", n: 1, reward: 200 },
     { id: "season3", name: "Xe cá viên đầu hẻm", desc: "Đi hết Mùa 3", stat: "season3", n: 1, reward: 250 },
+    { id: "ng1", name: "Mở tiệm lần hai", desc: "Bắt đầu Vòng 2", stat: "ngplus", n: 1, reward: 150 },
+    { id: "ng2", name: "Lần ba vẫn thương", desc: "Bắt đầu Vòng 3", stat: "ngplus", n: 2, reward: 200 },
+    { id: "ng3", name: "Tiệm của mọi mùa", desc: "Bắt đầu Vòng 4", stat: "ngplus", n: 3, reward: 300 },
     { id: "vip3", name: "Khách sộp", desc: "Phục vụ 3 khách đặc biệt", stat: "vips", n: 3, reward: 60 },
     { id: "custom5", name: "Đầu bếp sáng tạo", desc: "Bán 5 phần món sáng tạo", stat: "customs", n: 5, reward: 60 },
     { id: "rush10", name: "Bình tĩnh giờ cao điểm", desc: "Vượt 10 đợt giờ cao điểm", stat: "rushes", n: 10, reward: 60 },
@@ -842,6 +845,8 @@ window.CONFIG = {
   },
 
   // 15 Ngày bán hàng + Ngày bí mật (Mục 10). target = mục tiêu doanh thu (k).
+  // Vòng mới+: mỗi vòng mục tiêu +12%, khách kém kiên nhẫn 6% (sàn 0.82), đến dày hơn 5% (sàn 0.85); tính tối đa 5 vòng
+  ngPlus: { targetStep: 0.12, patienceStep: 0.06, patienceMin: 0.82, spawnStep: 0.05, spawnMin: 0.85, maxRound: 5 },
   // Trải bài tuần: giữ bao nhiêu tuần trong Sổ trải bài
   spread: { logMax: 52 },
   // Hộp góp ý (Sổ tay)
@@ -1290,6 +1295,14 @@ window.CONFIG = {
     setTextScale: "Cỡ chữ",
     setReduceMotion: "Giảm chuyển động",
     fbTile: "Góp ý 📝",
+    ngCardTitle: "Vòng mới ✨",
+    ngCardSub: "Mở lại tiệm từ Mùa 1, khó hơn một chút",
+    ngModalTitle: "Bắt đầu Vòng {n}?",
+    ngModalBody: "Tiệm sẽ mở lại từ **Mùa 1 · mốc 1**.\n\nEm **giữ** hết: lá bùa, huy hiệu, Album, thẻ công thức, tiền, nâng cấp, tim vàng và khách ruột.\n\nVòng {n} khó hơn: mục tiêu cao hơn {t}%, khách kém kiên nhẫn hơn, đến dày hơn.",
+    ngStart: "Bắt đầu Vòng {n}",
+    ngLater: "Để sau",
+    ngChip: "Vòng {n}",
+    ngStarted: "Vòng {n} bắt đầu! Tiệm mở cửa lại rồi nè",
     spreadTile: "Trải bài tuần ✨",
     spreadTitle: "Trải bài tuần này",
     spreadIntro: "Ba lá cho tiệm tuần này: Quá khứ, Hiện tại, Tương lai. Lật lần lượt nha. Lá Hiện tại xuôi sẽ phù hộ tiệm cả tuần.",

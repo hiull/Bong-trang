@@ -64,8 +64,33 @@ window.BT = window.BT || { Screens: {} };
       // Ngày đặc biệt (theo ngày thật)
       if (special) el.appendChild(UI.el("div", "special-banner", special.title));
 
+      // Vòng mới+: đang ở vòng sau thì ghi chú nhỏ
+      if (S.ng > 0) el.appendChild(UI.el("div", "ng-chip", UI.t("ngChip", { n: S.ng + 1 })));
       // Mùa mới
-      if (BT.MS.nextSeasonReady()) {
+      if (BT.MS.ngReady()) {
+        const nc = UI.el("button", "season-card ng-card");
+        nc.type = "button";
+        nc.appendChild(UI.el("div", "season-card-title", UI.t("ngCardTitle")));
+        nc.appendChild(UI.el("div", "season-card-sub", UI.t("ngCardSub")));
+        nc.addEventListener("click", () => {
+          BT.Audio.play("letter");
+          const n = (S.ng || 0) + 2;
+          const t = Math.round(CONFIG.ngPlus.targetStep * Math.min(n - 1, CONFIG.ngPlus.maxRound) * 100);
+          UI.modal({ title: UI.t("ngModalTitle", { n }), body: UI.fmt(UI.t("ngModalBody", { n, t })), className: "modal-ng", dismissable: true,
+            buttons: [
+              { label: UI.t("ngLater"), cls: "btn-white" },
+              { label: UI.t("ngStart", { n }), cls: "btn-pink", onClick: () => {
+                if (!BT.MS.startNewRound()) return;
+                BT.MS._reset();
+                BT.Fun.checkBadges();
+                UI.confetti(60);
+                UI.toast(UI.t("ngStarted", { n }), 3000);
+                router.go("Map", {}, { replace: false });
+              } }
+            ] });
+        });
+        el.appendChild(nc);
+      } else if (BT.MS.nextSeasonReady()) {
         const sc = UI.el("button", "season-card");
         sc.type = "button";
         const nextS = (S.season || 1) + 1;
