@@ -408,7 +408,7 @@ window.BT = window.BT || { Screens: {} };
       const W = CONFIG.endless.weekly;
       // Đã chơi tuần này: giữ đúng luật & quầy đã khoá (mở quầy mới giữa tuần không đổi luật)
       const st = BT.Save.state.endless.week;
-      if (st && st.key === week && st.rule) {
+      if (st && st.key === week && st.rule && (!this._ruleOverride || this._ruleOverride === st.rule)) {
         const rule = W.rules.find((r) => r.id === st.rule);
         const zn = CONFIG.zones.find((z) => z.id === st.zone);
         if (rule && zn) return { id: rule.id, label: rule.id === "zone" ? UI_T(rule.label, { z: zn.name }) : rule.label, zone: st.zone, rule };
