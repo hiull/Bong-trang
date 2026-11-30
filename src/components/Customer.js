@@ -112,7 +112,7 @@ window.BT = window.BT || { Screens: {} };
             if (r.zone === "nuoc") list.push(...req.finishIngs, ...tops);
             else list.push(...tops, ...req.finishIngs);
             Object.keys(req.sauces).forEach((id) => { for (let i = 0; i < req.sauces[id]; i++) list.push(id); });
-            list.forEach((id) => ings.appendChild(UI.el("span", "", UI.ing(id).emoji)));
+            list.forEach((id) => { const sp = UI.el("span", "", UI.ing(id).emoji); const a = UI.abbr(id); if (a) sp.dataset.abbr = a; ings.appendChild(sp); });
             if (r.finish.includes("lac")) ings.appendChild(UI.el("span", "mini-step", "💫"));
             box.appendChild(ings);
           }

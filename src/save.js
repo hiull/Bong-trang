@@ -37,7 +37,7 @@ window.BT = window.BT || { Screens: {} };
         // Mức từng sự kiện: 0 Tắt · 0.5 Ít · 1 Vừa · 2 Nhiều
         events: { shiftEvent: 1, rush: 1, vip: 1, rival: 1, spill: 1, cat: 1, flirt: 1, helperMishap: 1, rent: 1, date: 1, takeout: 1, bulk: 1, reading: 1 }, patienceBoost: 0,
         relaxMode: false, oneTapDeliver: false, oneTapAction: false, tapPour: false, easyGrill: false, slowCustomers: false,
-        fewerRequests: false, bookPause: false, moreHearts: false, softFail: false, threeTrays: false, autoSeasonSkin: true, textScale: 1, reduceMotion: false },
+        fewerRequests: false, bookPause: false, moreHearts: false, softFail: false, threeTrays: false, autoSeasonSkin: true, textScale: 1, reduceMotion: false, colorHelp: false },
       tutorialDone: { cards: false, day1: false, day2: false, day4: false, day7: false, day16: false },
       endingSeen: false,
       appVersionSeen: CONFIG.version,
@@ -279,6 +279,8 @@ window.BT = window.BT || { Screens: {} };
     app.classList.add("ts-" + v);
     // Giảm chuyển động: lớp rm trên <html> (CSS giống prefers-reduced-motion; UI bỏ pháo giấy, rung, tim bay)
     document.documentElement.classList.toggle("rm", BT.reduceMotion());
+    // Ghi chữ cho nguyên liệu: lớp ch hiện chữ viết tắt (data-abbr) cạnh nguyên liệu dễ lẫn màu
+    document.documentElement.classList.toggle("ch", !!(BT.Save.state && BT.Save.state.settings.colorHelp));
   };
   BT.reduceMotion = function () { return !!(BT.Save.state && BT.Save.state.settings.reduceMotion); };
   // Có bùa này chưa?

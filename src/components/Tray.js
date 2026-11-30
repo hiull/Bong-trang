@@ -287,8 +287,9 @@ window.BT = window.BT || { Screens: {} };
       } else {
         if (this.tied) bag.appendChild(UI.el("div", "bag-tie", "🎀"));
         const items = UI.el("div", "bag-items");
-        const add = (emoji, n, cls) => {
+        const add = (emoji, n, cls, id) => {
           const s = UI.el("span", "bag-item " + (cls || ""), emoji);
+          if (id && UI.abbr(id)) s.dataset.abbr = UI.abbr(id);
           if (n > 1) s.appendChild(UI.el("sup", "", "×" + n));
           items.appendChild(s);
         };
@@ -300,22 +301,22 @@ window.BT = window.BT || { Screens: {} };
         } else if (this.zone === "nuong" && this.folded) {
           add("🌮", 1, "big");
         } else {
-          add(UI.ing(this.base).emoji, 1);
+          add(UI.ing(this.base).emoji, 1, "", this.base);
         }
-        if (this.zone === "nuoc" && this.poured) add(UI.ing(this.poured).emoji, 1);
+        if (this.zone === "nuoc" && this.poured) add(UI.ing(this.poured).emoji, 1, "", this.poured);
         if (this.zone === "che" && this.layers.length) {
           const cup = UI.el("div", "che-cup");
-          this.layers.forEach((id) => { const l = UI.el("span", "layer"); l.style.setProperty("--c", UI.ing(id).color || "#EEE"); l.title = UI.ing(id).name; cup.appendChild(l); });
+          this.layers.forEach((id) => { const l = UI.el("span", "layer"); l.style.setProperty("--c", UI.ing(id).color || "#EEE"); l.title = UI.ing(id).name; l.dataset.abbr = UI.abbr(id); cup.appendChild(l); });
           items.appendChild(cup);
         }
         if (!this.burnt && !(this.zone === "cuon" && this.rolled) && !(this.zone === "nuong" && this.folded)) {
           Object.keys(this.items).forEach((id) => {
             const cls = id === "trung_cut" && this.zone === "nuong" && this.cracked ? "cracked" : "";
-            add(id === "trung_cut" && cls ? "🍳" : UI.ing(id).emoji, this.items[id], cls);
+            add(id === "trung_cut" && cls ? "🍳" : UI.ing(id).emoji, this.items[id], cls, id);
           });
         }
-        this.finish.forEach((id) => add(UI.ing(id).emoji, 1));
-        Object.keys(this.sauces).forEach((id) => add(UI.ing(id).emoji, this.sauces[id]));
+        this.finish.forEach((id) => add(UI.ing(id).emoji, 1, "", id));
+        Object.keys(this.sauces).forEach((id) => add(UI.ing(id).emoji, this.sauces[id], "", id));
         if (this.zone === "nuong" && this.folded && this.quality === "good") add("✨", 1);
         bag.appendChild(items);
       }

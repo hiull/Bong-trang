@@ -348,6 +348,13 @@ window.BT = window.BT || { Screens: {} };
   UI.dayName = (day) => (typeof day === "number" ? String(day) : CONFIG.texts.dayNames[day] || String(day));
   // Ngày dạng số để so với openDay (Ngày bí mật = sau Ngày 15)
   UI.num1 = (x) => String(Math.round(x * 100) / 100).replace(".", ",");
+  // Chữ viết tắt của nguyên liệu (Cài đặt → Ghi chữ cho nguyên liệu): chữ cái đầu mỗi từ, bỏ dấu thanh, giữ Đ/Ơ/Ư/Â…
+  UI.abbr = (id) => {
+    const ing = CONFIG.ingredients[id];
+    if (!ing) return "";
+    if (ing.abbr) return ing.abbr;
+    return String(ing.short || ing.name).split(/\s+/).filter(Boolean).map((w) => w.normalize("NFD").replace(/[\u0300\u0301\u0303\u0309\u0323]/g, "").normalize("NFC").charAt(0).toUpperCase()).join("").slice(0, 3);
+  };
   UI.runTitle = (run) => {
     if (!run) return "";
     if (run.mode === "secret") return UI.t("runSecret");

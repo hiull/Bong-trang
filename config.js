@@ -1319,6 +1319,7 @@ window.CONFIG = {
     setTab_events: "Sự kiện",
     setTextScale: "Cỡ chữ",
     setReduceMotion: "Giảm chuyển động",
+    setColorHelp: "Ghi chữ cho nguyên liệu",
     fbTile: "Góp ý 📝",
     wnOlder: "Các bản trước",
     wnOlderTitle: "Các bản trước",
