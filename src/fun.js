@@ -785,6 +785,55 @@ window.BT = window.BT || { Screens: {} };
     UI.modal({ title: UI.t("rgTitle"), body, className: "modal-regulars", dismissable: true, buttons: [{ label: UI.t("btnClose"), cls: "btn-pink" }] });
   };
 
+  // ---------------- Sổ sách tiệm ----------------
+  Fun.trimLedger = function () {
+    const L = BT.Save.state.ledger;
+    while (L.shifts.length > CONFIG.ledger.keep) L.shifts.shift();
+  };
+  Fun.addLedgerShift = function (rec) {
+    const L = BT.Save.state.ledger;
+    L.shifts.push(Object.assign({ d: today() }, rec));
+    this.trimLedger();
+  };
+  Fun.openLedger = function () {
+    const L = BT.Save.state.ledger;
+    const body = UI.el("div", "ledger");
+    // Biểu đồ cột: thu nhập 10 ca gần nhất, vạch mục tiêu
+    body.appendChild(UI.el("div", "lg-h", UI.t("lgIncome")));
+    const last = L.shifts.slice(-CONFIG.ledger.show);
+    const chart = UI.el("div", "lg-chart");
+    const max = Math.max(1, ...last.map((x) => Math.max(x.inc, x.tgt || 0)));
+    for (let i = 0; i < CONFIG.ledger.show; i++) {
+      const x = last[i - (CONFIG.ledger.show - last.length)];
+      const col = UI.el("div", "lg-col");
+      const bar = UI.el("div", "lg-bar" + (x ? (x.tgt && x.inc >= x.tgt ? " pass" : x.tgt ? " fail" : " free") : " empty"));
+      bar.style.height = x ? Math.max(3, Math.round(x.inc / max * 100)) + "%" : "3%";
+      if (x) bar.title = x.t + ": " + UI.money(x.inc) + (x.tgt ? " / " + UI.money(x.tgt) : "");
+      col.appendChild(bar);
+      if (x && x.tgt) { const t = UI.el("div", "lg-tgt"); t.style.bottom = Math.round(x.tgt / max * 100) + "%"; col.appendChild(t); }
+      chart.appendChild(col);
+    }
+    body.appendChild(chart);
+    if (!last.length) body.appendChild(UI.el("div", "gy-empty", UI.t("lgEmpty")));
+    else {
+      const avg = Math.round(last.reduce((a, x) => a + x.inc, 0) / last.length);
+      const pass = last.filter((x) => x.tgt && x.inc >= x.tgt).length;
+      body.appendChild(UI.el("div", "lg-sum", UI.t("lgSum", { n: last.length, a: UI.money(avg), p: pass })));
+    }
+    // Món bán chạy
+    body.appendChild(UI.el("div", "lg-h", UI.t("lgTop")));
+    const top = Object.keys(L.dishes).filter((id) => CONFIG.recipes.some((r) => r.id === id)).sort((a, b) => L.dishes[b] - L.dishes[a]).slice(0, 5);
+    if (!top.length) body.appendChild(UI.el("div", "gy-empty", UI.t("lgEmpty")));
+    top.forEach((id, i) => { const r = UI.recipe(id); body.appendChild(UI.el("div", "lg-row", (i + 1) + ". " + r.emoji + " " + r.name + " · " + UI.t("lgSold", { n: L.dishes[id] }))); });
+    // Quầy hay làm sai
+    body.appendChild(UI.el("div", "lg-h", UI.t("lgWrong")));
+    const zs = Object.keys(L.wrongs).filter((z) => L.wrongs[z] > 0).sort((a, b) => L.wrongs[b] - L.wrongs[a]);
+    if (!zs.length) body.appendChild(UI.el("div", "gy-empty", UI.t("lgNoWrong")));
+    zs.slice(0, 3).forEach((z) => { const zone = CONFIG.zones.find((x) => x.id === z); body.appendChild(UI.el("div", "lg-row", (zone ? zone.icon + " " + zone.name : z) + " · " + UI.t("lgWrongN", { n: L.wrongs[z] }))); });
+    if (zs.length) { const zone = CONFIG.zones.find((x) => x.id === zs[0]); body.appendChild(UI.el("div", "info-note", UI.t("lgTip", { z: zone ? zone.name : zs[0] }))); }
+    UI.modal({ title: UI.t("lgTitle"), body, className: "modal-ledger", dismissable: true, buttons: [{ label: UI.t("btnClose"), cls: "btn-pink" }] });
+  };
+
   // ---------------- Hộp góp ý ----------------
   // Bống ghi cảm nhận ngay trong game (kèm mùa/mốc lúc viết) rồi gửi anh Hiếu qua bảng Chia sẻ.
   // Lưu trong save nên cũng đi theo file sao lưu.

@@ -857,6 +857,8 @@ window.CONFIG = {
   // 15 Ngày bán hàng + Ngày bí mật (Mục 10). target = mục tiêu doanh thu (k).
   // Vòng mới+: mỗi vòng mục tiêu +12%, khách kém kiên nhẫn 6% (sàn 0.82), đến dày hơn 5% (sàn 0.85); tính tối đa 5 vòng
   ngPlus: { targetStep: 0.12, patienceStep: 0.06, patienceMin: 0.82, spawnStep: 0.05, spawnMin: 0.85, maxRound: 5 },
+  // Sổ sách tiệm: giữ bao nhiêu ca, biểu đồ hiện bao nhiêu ca
+  ledger: { keep: 30, show: 10 },
   // Trải bài tuần: giữ bao nhiêu tuần trong Sổ trải bài
   spread: { logMax: 52 },
   // Hộp góp ý (Sổ tay)
@@ -1319,6 +1321,17 @@ window.CONFIG = {
     ngStart: "Bắt đầu Vòng {n}",
     ngLater: "Để sau",
     ngChip: "Vòng {n}",
+    lgTile: "Sổ sách 📖",
+    lgTitle: "Sổ sách tiệm",
+    lgIncome: "Thu nhập 10 ca gần nhất",
+    lgSum: "{n} ca gần nhất: trung bình {a}/ca, đạt mục tiêu {p} ca",
+    lgTop: "Món bán chạy",
+    lgSold: "{n} phần",
+    lgWrong: "Quầy hay làm sai",
+    lgWrongN: "sai {n} lần",
+    lgNoWrong: "Chưa sai lần nào, giỏi quá!",
+    lgTip: "Quầy {z} hay sai nhất. Thử mở Bếp tập luyện thêm, hoặc nâng cấp dụng cụ quầy này nha.",
+    lgEmpty: "Chưa có số liệu, bán vài ca đã nha.",
     rgTitle: "Sổ khách quen",
     rgCount: "Sổ khách quen · {a} chương",
     rgChapter: "Chương {n}",

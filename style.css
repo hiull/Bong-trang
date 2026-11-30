@@ -2044,3 +2044,16 @@ html.rm *, html.rm *::before, html.rm *::after { animation-duration: 0.01ms !imp
 .decor-bien_xe_chien { top: 30%; right: 4%; font-size: max(26px, calc(var(--u) * 46)); transform: rotate(8deg); }
 .decor-ghe_nhua { left: 14%; bottom: 3%; font-size: max(24px, calc(var(--u) * 40)); }
 .decor-ve_so { right: 30%; bottom: 5%; font-size: max(20px, calc(var(--u) * 32)); transform: rotate(-10deg); }
+
+/* Sổ sách tiệm */
+.ledger { display: flex; flex-direction: column; gap: 6px; text-align: left; max-height: 64vh; overflow-y: auto; }
+.lg-h { font-family: var(--font-title); font-weight: 800; color: var(--pink-dark); margin-top: 4px; }
+.lg-chart { display: flex; align-items: flex-end; gap: 4px; height: 110px; padding: 4px; border-radius: 10px; background: #FFF4E6; }
+.lg-col { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.lg-bar { width: 100%; border-radius: 6px 6px 2px 2px; background: #C9B8E8; }
+.lg-bar.pass { background: #81C784; }
+.lg-bar.fail { background: #FFAB91; }
+.lg-bar.empty { background: #EEE3D6; }
+.lg-tgt { position: absolute; left: -2px; right: -2px; height: 0; border-top: 2px dashed #8D6E63; }
+.lg-sum { font-size: var(--fs-s); }
+.lg-row { padding: 4px 8px; border-radius: 8px; background: var(--white); }

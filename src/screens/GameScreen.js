@@ -1053,6 +1053,7 @@ window.BT = window.BT || { Screens: {} };
         // Lấy lý do từ món cùng khu với khay (nếu có)
         const same = pending.find((it) => UI.recipe(it.id).zone === tray.zone) || pending[0];
         const bad = BT.Tray.evaluate(tray, same);
+        this.noteLedger("wrongs", tray.zone);
         // Anh Hiếu tự sửa món (còn lượt trong ca)
         if (this.heroOn && !c.heroFixing && this.heroFix(c, tray, same, bad)) { if (this.holdOn) this.syncHeld(); return; }
         const vars = c.vars({ ing: bad.ing ? UI.ing(bad.ing).short : "" });
@@ -1514,8 +1515,16 @@ window.BT = window.BT || { Screens: {} };
     }
 
     // Khách nhận đủ món: tính tiền, đánh giá
+    // Sổ sách tiệm: đếm món bán / lỗi theo quầy (không tính Bếp tập)
+    noteLedger(kind, key, n) {
+      if (this.practice || !key) return;
+      const L = this.S.ledger;
+      L[kind][key] = (L[kind][key] || 0) + (n || 1);
+    }
+
     complete(c) {
       const G = CONFIG.gameplay;
+      if (!c.ledgerDone) { c.ledgerDone = true; c.items.forEach((it) => this.noteLedger("dishes", it.id, c.bulk > 1 ? c.bulk : 1)); }
       // Khách xin bói: nhận món xong thì nhờ Bống bói một lá
       if (c.reading && !c.readDone && !this.over) { c.readDone = true; this.scope.timeout(() => { if (!this.over) this.openReading(c); }, 0); }
       if (c.vip && !c.vipPaid) {
@@ -2586,6 +2595,7 @@ window.BT = window.BT || { Screens: {} };
       const M = CONFIG.money;
       const d = this.dayCfg;
       const income = this.income();
+      if (!this.practice) BT.Fun.addLedgerShift({ t: UI.runTitle(this.run), inc: income, tgt: this.endless ? 0 : (d.target || 0), served: this.stats.served, walk: this.stats.walkouts });
       if (this.endless) { this.finishEndless(income); return; }
       const passed = this.secret || (!lostHearts && income >= d.target);
       let stars = 0;
