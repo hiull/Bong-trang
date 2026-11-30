@@ -2071,3 +2071,7 @@ html.ch .dish-ings [data-abbr]::after, html.ch .bag-item[data-abbr]::after {
 html.ch .che-cup { width: 40px; }
 html.ch .che-cup .layer { display: flex; align-items: center; justify-content: center; }
 html.ch .che-cup .layer[data-abbr]::after { content: attr(data-abbr); font: 800 8px/1 var(--font-body, sans-serif); color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+
+/* Nét viền/nét kẻ chuẩn của hình doodle (gen.py ghi class thay cho thuộc tính để file hình gọn) */
+.dd .o, .dd .l { fill: none; stroke: #5D4037; stroke-width: 2.6px; stroke-linejoin: round; }
+.dd .l { stroke-linecap: round; }

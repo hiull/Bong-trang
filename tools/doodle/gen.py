@@ -38,23 +38,48 @@ class Icon:
             out.append((x + nx * d, y + ny * d))
         return out
 
+    # Đường cong Catmull-Rom → Bézier. Toạ độ làm tròn 0,5 rồi ghi dạng tương đối (c/l), bỏ lệnh lặp
+    # và khoảng trắng thừa cho file gọn (hình y hệt vì tính từ toạ độ đã làm tròn, không trôi sai số).
+    @staticmethod
+    def _num(v):
+        h = int(round(v * 2))
+        s = str(h // 2) if h % 2 == 0 else ("%s%d.5" % ("-" if h < 0 else "", abs(h) // 2))
+        s = s.replace("-0.5", "-.5")
+        return ".5" if s == "0.5" else s
+
+    @staticmethod
+    def _join(nums):
+        out = ""
+        for t in nums:
+            if not out or t.startswith("-") or (t.startswith(".") and "." in out.split(" ")[-1].split("-")[-1]):
+                out += t
+            else:
+                out += " " + t
+        return out
+
     @staticmethod
     def _path(pts, closed):
+        q = lambda v: round(v * 2) / 2
         n = len(pts)
-        f = lambda v: str(int(round(v * 2)) / 2).rstrip("0").rstrip(".") if abs(v * 2 - round(v * 2)) < 1e-9 or True else v
+        N, J = Icon._num, Icon._join
         if n == 2:
-            return "M%s %sL%s %s" % (f(pts[0][0]), f(pts[0][1]), f(pts[1][0]), f(pts[1][1]))
-        d = "M%s %s" % (f(pts[0][0]), f(pts[0][1]))
+            x0, y0, x1, y1 = q(pts[0][0]), q(pts[0][1]), q(pts[1][0]), q(pts[1][1])
+            return "M" + J([N(x0), N(y0)]) + "l" + J([N(x1 - x0), N(y1 - y0)])
+        cx, cy = q(pts[0][0]), q(pts[0][1])
+        d = "M" + J([N(cx), N(cy)])
+        nums = []
         rng = range(n) if closed else range(n - 1)
         for i in rng:
             p0 = pts[(i - 1) % n] if (closed or i > 0) else pts[i]
             p1 = pts[i]
             p2 = pts[(i + 1) % n]
             p3 = pts[(i + 2) % n] if (closed or i + 2 < n) else p2
-            c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
-            c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
-            d += "C%s %s %s %s %s %s" % (f(c1[0]), f(c1[1]), f(c2[0]), f(c2[1]), f(p2[0]), f(p2[1]))
-        return d + ("Z" if closed else "")
+            c1 = (q(p1[0] + (p2[0] - p0[0]) / 6), q(p1[1] + (p2[1] - p0[1]) / 6))
+            c2 = (q(p2[0] - (p3[0] - p1[0]) / 6), q(p2[1] - (p3[1] - p1[1]) / 6))
+            e = (q(p2[0]), q(p2[1]))
+            nums += [N(c1[0] - cx), N(c1[1] - cy), N(c2[0] - cx), N(c2[1] - cy), N(e[0] - cx), N(e[1] - cy)]
+            cx, cy = e
+        return d + "c" + J(nums) + ("z" if closed else "")
 
     @staticmethod
     def _rot(pts, cx, cy, deg):
@@ -89,7 +114,11 @@ class Icon:
             self.parts.append('<path d="%s" fill="%s"%s/>' % (self._path(fp, True), fill, op))
         if stroke:
             sp = self._wobble(pts, True, amp)
-            self.parts.append('<path d="%s" fill="none" stroke="%s" stroke-width="%s" stroke-linejoin="round"/>' % (self._path(sp, True), OUT if stroke is True else stroke, sw))
+            col = OUT if stroke is True else stroke
+            if col == OUT and sw == SW:
+                self.parts.append('<path d="%s" class="o"/>' % self._path(sp, True))   # nét viền chuẩn: kiểu nằm trong CSS (.dd .o)
+            else:
+                self.parts.append('<path d="%s" fill="none" stroke="%s" stroke-width="%s" stroke-linejoin="round"/>' % (self._path(sp, True), col, sw))
         return self
 
     # ---------- hình cơ bản ----------
@@ -143,7 +172,10 @@ class Icon:
             sp = self._wobble(self._subdiv(pts, False, 7), False, amp)
         else:
             sp = self._wobble(self._subdiv(pts, False, 7), False, amp) if math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) > 8 else pts
-        self.parts.append('<path d="%s" fill="none" stroke="%s" stroke-width="%s" stroke-linecap="round" stroke-linejoin="round"/>' % (self._path(sp, False), color, sw))
+        if color == OUT and sw == SW:
+            self.parts.append('<path d="%s" class="l"/>' % self._path(sp, False))   # nét kẻ chuẩn (.dd .l)
+        else:
+            self.parts.append('<path d="%s" fill="none" stroke="%s" stroke-width="%s" stroke-linecap="round" stroke-linejoin="round"/>' % (self._path(sp, False), color, sw))
         return self
 
     def arc(self, cx, cy, r, a0, a1, color=OUT, sw=SW):
