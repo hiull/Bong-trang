@@ -37,7 +37,7 @@ window.BT = window.BT || { Screens: {} };
         // Mức từng sự kiện: 0 Tắt · 0.5 Ít · 1 Vừa · 2 Nhiều
         events: { shiftEvent: 1, rush: 1, vip: 1, rival: 1, spill: 1, cat: 1, flirt: 1, helperMishap: 1, rent: 1, date: 1, takeout: 1, bulk: 1, reading: 1 }, patienceBoost: 0,
         relaxMode: false, oneTapDeliver: false, oneTapAction: false, tapPour: false, easyGrill: false, slowCustomers: false,
-        fewerRequests: false, bookPause: false, moreHearts: false, softFail: false, threeTrays: false, autoSeasonSkin: true, textScale: 1 },
+        fewerRequests: false, bookPause: false, moreHearts: false, softFail: false, threeTrays: false, autoSeasonSkin: true, textScale: 1, reduceMotion: false },
       tutorialDone: { cards: false, day1: false, day2: false, day4: false, day7: false, day16: false },
       endingSeen: false,
       appVersionSeen: CONFIG.version,
@@ -66,7 +66,8 @@ window.BT = window.BT || { Screens: {} };
       lastFileBackup: "", // ngày lưu ra file gần nhất (yyyy-mm-dd)
       tips: {},           // lời nhắc đã tắt: { install: "yyyy-mm-dd" }
       customs: [],        // món sáng tạo (tối đa 3)
-      datesNotes: [],     // ghi chú hẹn hò đã mở         // huy hiệu đã mở
+      datesNotes: [],
+      feedback: [],       // hộp góp ý: { at, kind, text, ctx }     // ghi chú hẹn hò đã mở         // huy hiệu đã mở
       weekly: { week: "", list: [], claimed: false }, // nhiệm vụ tuần
       talesSeen: [],      // chuyện vặt đã xem (theo thứ tự)
       flirt: { next: 0, solved: {} }, // câu thính: câu kế tiếp, câu đã giải ("self" tự giải / "told" anh nói)
@@ -271,7 +272,10 @@ window.BT = window.BT || { Screens: {} };
     const v = (BT.Save.state && BT.Save.state.settings.textScale) || 1;
     app.classList.remove("ts-1", "ts-2", "ts-3");
     app.classList.add("ts-" + v);
+    // Giảm chuyển động: lớp rm trên <html> (CSS giống prefers-reduced-motion; UI bỏ pháo giấy, rung, tim bay)
+    document.documentElement.classList.toggle("rm", BT.reduceMotion());
   };
+  BT.reduceMotion = function () { return !!(BT.Save.state && BT.Save.state.settings.reduceMotion); };
   // Có bùa này chưa?
   // Đang đúng mùa của món/nguyên liệu (months theo giờ máy)?
   // Trong ca dùng tháng lúc bắt đầu ca (BT.fixedMonth) để ca qua nửa đêm sang tháng mới không mất nguyên liệu giữa chừng

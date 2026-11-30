@@ -311,7 +311,7 @@ window.BT = window.BT || { Screens: {} };
   };
 
   UI.shake = function (el) {
-    if (!el) return;
+    if (!el || BT.reduceMotion()) return;
     el.classList.remove("shake-x");
     void el.offsetWidth;
     el.classList.add("shake-x");
@@ -319,6 +319,7 @@ window.BT = window.BT || { Screens: {} };
   };
 
   UI.confetti = function (count) {
+    if (BT.reduceMotion()) return;
     const fx = fxLayer();
     const colors = [CONFIG.colors.pink, CONFIG.colors.yellow, CONFIG.colors.green, CONFIG.colors.purple, CONFIG.colors.orange];
     for (let i = 0; i < count; i++) {
@@ -461,6 +462,7 @@ window.BT = window.BT || { Screens: {} };
 
   // Trái tim bay khắp màn hình
   UI.heartBurst = function (count, sec) {
+    if (BT.reduceMotion()) return;
     let fx = document.getElementById("fx");
     if (!fx) { fx = UI.el("div"); fx.id = "fx"; UI.app().appendChild(fx); }
     for (let i = 0; i < count; i++) {

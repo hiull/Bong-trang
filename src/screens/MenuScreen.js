@@ -112,7 +112,8 @@ window.BT = window.BT || { Screens: {} };
         { id: "week", cls: "week-btn", label: "weekBtn", dot: () => !BT.Fun.weekly().claimed && BT.Fun.weeklyDone(), go: () => BT.Fun.openWeekly(refreshDots) },
         { id: "mail", cls: "mail-btn", label: "mailBtn", dot: () => BT.Fun.unreadLetters() > 0, go: () => { BT.Fun.openMail(); refreshDots(); } },
         { id: "tarot", cls: "tarot-tile", label: "tarotTile", dot: () => !BT.Fun.tarotToday(), go: () => BT.Fun.openTarotDaily(refreshDots) },
-        { id: "review", cls: "review-tile", label: "btnReviews", dot: () => false, go: () => router.go("Review") }
+        { id: "review", cls: "review-tile", label: "btnReviews", dot: () => false, go: () => router.go("Review") },
+        { id: "feedback", cls: "feedback-tile", label: "fbTile", dot: () => false, go: () => BT.Fun.openFeedback() }
       ];
       const small = UI.el("div", "menu-small");
       const nbBtn = UI.button(UI.t("notebookBtn"), "btn-white notebook-btn", () => openNotebook());
@@ -326,6 +327,7 @@ window.BT = window.BT || { Screens: {} };
             BT.Audio.play("tap");
             if (key === "vibrate" && S.settings.vibrate) BT.Audio.vibrate(CONFIG.gameplay.vibrateGood);
             if (key === "fullscreen") BT.Fullscreen.apply();
+            if (key === "reduceMotion") BT.applyTextScale();
             refreshPreset();
           });
           row.appendChild(btn);
@@ -358,6 +360,7 @@ window.BT = window.BT || { Screens: {} };
         if (navigator.vibrate) toggle("vibrate", UI.t("setVibrate"));
         if (BT.Fullscreen.supported()) toggle("fullscreen", UI.t("setFullscreen"));
         toggle("autoSeasonSkin", UI.t("setAutoSeasonSkin"));
+        toggle("reduceMotion", UI.t("setReduceMotion"));
         cycler(UI.t("setTextScale"), "ts-btn", [1, 2, 3], CONFIG.texts.textScales, () => S.settings.textScale || 1, (v) => { S.settings.textScale = v; BT.applyTextScale(); });
         pane.appendChild(UI.button(UI.t("setHowTo"), "btn-purple small", () => { m.close(true); UI.howTo(); }));
         pane.appendChild(UI.button(UI.t("setBackup"), "btn-white small set-backup", () => { m.close(true); openBackup(); }));

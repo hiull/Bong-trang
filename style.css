@@ -1027,6 +1027,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+/* Cài đặt → Giảm chuyển động */
+html.rm *, html.rm *::before, html.rm *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 
 /* ================= GIAI ĐOẠN 2 ================= */
 
@@ -1980,3 +1982,15 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 .rd-tone b { color: #4B2C82; }
 .rd-tone-text { font-size: 13px; line-height: 1.35; }
 .season-dish { margin-top: 6px; padding: 6px 10px; border-radius: 10px; background: #FFF1E0; color: #8a4b00; font-weight: 700; font-size: 13px; }
+
+/* Hộp góp ý */
+.feedback { display: flex; flex-direction: column; gap: 8px; }
+.fb-kinds { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.fb-kind.on { border-color: var(--pink); box-shadow: 0 0 0 3px #FFC2D6; }
+.fb-text { width: 100%; box-sizing: border-box; font: inherit; font-size: var(--fs-m, 16px); padding: 8px 10px; border: 2px solid #E8D3C0; border-radius: 12px; resize: vertical; min-height: 72px; background: #FFFDF8; }
+.fb-list { display: flex; flex-direction: column; gap: 6px; max-height: 32vh; overflow-y: auto; }
+.fb-item { position: relative; padding: 6px 30px 6px 10px; border-radius: 10px; background: #FFF4E6; }
+.fb-meta { font-size: var(--fs-s); opacity: 0.7; }
+.fb-line { white-space: pre-wrap; word-break: break-word; }
+.fb-del { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; min-height: 0; padding: 0; border: 0; box-shadow: none !important; background: transparent !important; cursor: pointer; }
+.fb-empty { text-align: center; opacity: 0.6; font-size: var(--fs-s); }

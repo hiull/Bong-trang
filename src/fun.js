@@ -591,5 +591,98 @@ window.BT = window.BT || { Screens: {} };
     UI.modal({ title: UI.t("practiceTitle"), body: list, className: "modal-practice", dismissable: true, buttons: [{ label: UI.t("btnClose"), cls: "btn-white" }] });
   };
 
+  // ---------------- Hộp góp ý ----------------
+  // Bống ghi cảm nhận ngay trong game (kèm mùa/mốc lúc viết) rồi gửi anh Hiếu qua bảng Chia sẻ.
+  // Lưu trong save nên cũng đi theo file sao lưu.
+  Fun.feedbackCtx = function () {
+    const S = BT.Save.state;
+    return UI.t("fbCtx", { s: S.season || 1, n: (S.ms && S.ms.index) || 1 });
+  };
+  Fun.addFeedback = function (kind, text) {
+    const S = BT.Save.state;
+    const t = String(text || "").trim().slice(0, CONFIG.feedback.maxLen);
+    if (!t) return null;
+    const d = new Date();
+    const at = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    const item = { at, kind: CONFIG.feedback.kinds.some((k) => k.id === kind) ? kind : CONFIG.feedback.kinds[0].id, text: t, ctx: this.feedbackCtx() };
+    S.feedback.push(item);
+    while (S.feedback.length > CONFIG.feedback.max) S.feedback.shift();
+    BT.Save.persist();
+    return item;
+  };
+  Fun.feedbackText = function () {
+    const kind = (id) => (CONFIG.feedback.kinds.find((k) => k.id === id) || {}).label || "";
+    return UI.t("fbShareHead") + "\n\n" + BT.Save.state.feedback.map((f) => "• [" + f.at + " · " + f.ctx + "] " + kind(f.kind) + "\n  " + f.text).join("\n\n");
+  };
+  Fun.sendFeedback = async function () {
+    const text = this.feedbackText();
+    try {
+      if (navigator.share) { await navigator.share({ title: UI.t("fbTitle"), text }); return true; }
+    } catch (e) {
+      if (e && e.name === "AbortError") return false;
+    }
+    try { await navigator.clipboard.writeText(text); UI.toast(UI.t("fbCopied"), 2600); return true; } catch (e) { /* bỏ qua */ }
+    UI.toast(UI.t("fbNoShare"), 3000);
+    return false;
+  };
+  Fun.openFeedback = function () {
+    const S = BT.Save.state;
+    const body = UI.el("div", "feedback");
+    body.appendChild(UI.el("div", "info-note", UI.t("fbIntro")));
+    let kind = CONFIG.feedback.kinds[0].id;
+    const kinds = UI.el("div", "fb-kinds");
+    CONFIG.feedback.kinds.forEach((k) => {
+      const b = UI.button(k.label, "btn-white small fb-kind" + (k.id === kind ? " on" : ""), () => {
+        kind = k.id; kinds.querySelectorAll(".fb-kind").forEach((x) => x.classList.toggle("on", x === b));
+      });
+      b.dataset.k = k.id;
+      kinds.appendChild(b);
+    });
+    body.appendChild(kinds);
+    const ta = document.createElement("textarea");
+    ta.className = "fb-text";
+    ta.maxLength = CONFIG.feedback.maxLen;
+    ta.rows = 3;
+    ta.placeholder = UI.t("fbPlaceholder");
+    body.appendChild(ta);
+    const save = UI.button(UI.t("fbSave"), "btn-pink small fb-save", () => {
+      if (!this.addFeedback(kind, ta.value)) return;
+      ta.value = "";
+      save.disabled = true;
+      BT.Audio.play("coin");
+      UI.toast(UI.t("fbSaved"), 2000);
+      draw();
+    });
+    save.disabled = true;
+    ta.addEventListener("input", () => { save.disabled = !ta.value.trim(); });
+    body.appendChild(save);
+    const list = UI.el("div", "fb-list");
+    body.appendChild(list);
+    const send = UI.button(UI.t("fbSend"), "btn-purple small fb-send", () => this.sendFeedback());
+    body.appendChild(send);
+    const draw = () => {
+      list.innerHTML = "";
+      send.style.display = S.feedback.length ? "" : "none";
+      if (!S.feedback.length) { list.appendChild(UI.el("div", "fb-empty", UI.t("fbEmpty"))); return; }
+      S.feedback.slice().reverse().forEach((f) => {
+        const row = UI.el("div", "fb-item");
+        const k = CONFIG.feedback.kinds.find((x) => x.id === f.kind);
+        row.appendChild(UI.el("div", "fb-meta", (k ? k.label + " · " : "") + f.at + " · " + f.ctx));
+        row.appendChild(UI.el("div", "fb-line", f.text));
+        const del = UI.button("✕", "fb-del", () => {
+          const i = S.feedback.indexOf(f);
+          if (i >= 0) S.feedback.splice(i, 1);
+          BT.Save.persist();
+          draw();
+        });
+        del.setAttribute("aria-label", UI.t("fbDelete"));
+        row.appendChild(del);
+        list.appendChild(row);
+      });
+    };
+    draw();
+    UI.modal({ title: UI.t("fbTitle"), body, className: "modal-feedback", dismissable: true, buttons: [{ label: UI.t("btnClose"), cls: "btn-white" }] });
+  };
+
   BT.Fun = Fun;
 })();

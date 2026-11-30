@@ -791,6 +791,16 @@ window.CONFIG = {
   },
 
   // 15 Ngày bán hàng + Ngày bí mật (Mục 10). target = mục tiêu doanh thu (k).
+  // Hộp góp ý (Sổ tay)
+  feedback: {
+    max: 100, maxLen: 500,
+    kinds: [
+      { id: "love", label: "Thích 💖" },
+      { id: "hard", label: "Khó quá 😤" },
+      { id: "bug", label: "Lỗi ⚠️" },
+      { id: "idea", label: "Ý tưởng 💡" }
+    ]
+  },
   days: [
     { day: 1,  customers: 8,  target: 60,  spawn: [6, 8],     patienceMult: 1.30, unlock: ["bt_tron_co_ban", "bt_tron_kho_bo"], weather: "sunny", tipMult: 1, hints: true,
       note: "Có hướng dẫn từng bước (Quầy trộn); miễn phí 15 phần mỗi nguyên liệu đầu ngày" },
@@ -1225,6 +1235,20 @@ window.CONFIG = {
     setTab_assist: "Trợ giúp",
     setTab_events: "Sự kiện",
     setTextScale: "Cỡ chữ",
+    setReduceMotion: "Giảm chuyển động",
+    fbTile: "Góp ý 📝",
+    fbTitle: "Hộp góp ý",
+    fbIntro: "Chơi thấy gì cứ ghi lại nha: chỗ thích, chỗ khó, lỗi, hay ý tưởng mới. Anh Hiếu đọc hết và sửa cho em.",
+    fbPlaceholder: "Em muốn nói với anh Hiếu…",
+    fbSave: "Lưu góp ý",
+    fbSaved: "Đã cất vào hộp rồi nha",
+    fbSend: "Gửi anh Hiếu",
+    fbCopied: "Đã chép hết góp ý, dán vào tin nhắn gửi anh nha",
+    fbNoShare: "Máy này chưa chia sẻ được, chụp màn hình gửi anh cũng được nè",
+    fbEmpty: "Hộp còn trống.",
+    fbDelete: "Xoá góp ý",
+    fbCtx: "Mùa {s} · mốc {n}",
+    fbShareHead: "Góp ý của Bống cho Bống tráng",
     textScales: ["Vừa", "Lớn", "Rất lớn"],
     setEventsNote: "Chạm để đổi mức: Vừa (như mặc định) → Nhiều → Tắt → Ít",
     evLevels: { "0": "Tắt", "0.5": "Ít", "1": "Vừa", "2": "Nhiều" },
