@@ -1985,15 +1985,15 @@ html.rm *, html.rm *::before, html.rm *::after { animation-duration: 0.01ms !imp
 
 /* Hộp góp ý */
 .feedback { display: flex; flex-direction: column; gap: 8px; }
-.fb-kinds { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-.fb-kind.on { border-color: var(--pink); box-shadow: 0 0 0 3px #FFC2D6; }
-.fb-text { width: 100%; box-sizing: border-box; font: inherit; font-size: var(--fs-m, 16px); padding: 8px 10px; border: 2px solid #E8D3C0; border-radius: 12px; resize: vertical; min-height: 72px; background: #FFFDF8; }
-.fb-list { display: flex; flex-direction: column; gap: 6px; max-height: 32vh; overflow-y: auto; }
-.fb-item { position: relative; padding: 6px 30px 6px 10px; border-radius: 10px; background: #FFF4E6; }
-.fb-meta { font-size: var(--fs-s); opacity: 0.7; }
-.fb-line { white-space: pre-wrap; word-break: break-word; }
-.fb-del { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; min-height: 0; padding: 0; border: 0; box-shadow: none !important; background: transparent !important; cursor: pointer; }
-.fb-empty { text-align: center; opacity: 0.6; font-size: var(--fs-s); }
+.gy-kinds { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.gy-kind.on { border-color: var(--pink); box-shadow: 0 0 0 3px #FFC2D6; }
+.gy-text { width: 100%; box-sizing: border-box; font: inherit; font-size: var(--fs-m, 16px); padding: 8px 10px; border: 2px solid #E8D3C0; border-radius: 12px; resize: vertical; min-height: 72px; background: #FFFDF8; }
+.gy-list { display: flex; flex-direction: column; gap: 6px; max-height: 32vh; overflow-y: auto; }
+.gy-item { position: relative; padding: 6px 30px 6px 10px; border-radius: 10px; background: #FFF4E6; }
+.gy-meta { font-size: var(--fs-s); opacity: 0.7; }
+.gy-line { white-space: pre-wrap; word-break: break-word; }
+.gy-del { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; min-height: 0; padding: 0; border: 0; box-shadow: none !important; background: transparent !important; cursor: pointer; }
+.gy-empty { text-align: center; opacity: 0.6; font-size: var(--fs-s); }
 
 /* Trải bài tuần */
 .spread-row { gap: 6px; }

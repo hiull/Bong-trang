@@ -685,7 +685,7 @@ window.BT = window.BT || { Screens: {} };
     const S = BT.Save.state;
     const body = UI.el("div", "spread-book");
     const all = S.spreadLog.slice().reverse();
-    if (!all.length) body.appendChild(UI.el("div", "fb-empty", UI.t("spreadBookEmpty")));
+    if (!all.length) body.appendChild(UI.el("div", "gy-empty", UI.t("spreadBookEmpty")));
     all.forEach((sp) => {
       const r = UI.el("div", "spread-log-row");
       r.appendChild(UI.el("div", "spread-log-week", UI.t("spreadWeekOf", { d: sp.week.split("-").reverse().join("/") })));
@@ -734,22 +734,22 @@ window.BT = window.BT || { Screens: {} };
     const body = UI.el("div", "feedback");
     body.appendChild(UI.el("div", "info-note", UI.t("fbIntro")));
     let kind = CONFIG.feedback.kinds[0].id;
-    const kinds = UI.el("div", "fb-kinds");
+    const kinds = UI.el("div", "gy-kinds");
     CONFIG.feedback.kinds.forEach((k) => {
-      const b = UI.button(k.label, "btn-white small fb-kind" + (k.id === kind ? " on" : ""), () => {
-        kind = k.id; kinds.querySelectorAll(".fb-kind").forEach((x) => x.classList.toggle("on", x === b));
+      const b = UI.button(k.label, "btn-white small gy-kind" + (k.id === kind ? " on" : ""), () => {
+        kind = k.id; kinds.querySelectorAll(".gy-kind").forEach((x) => x.classList.toggle("on", x === b));
       });
       b.dataset.k = k.id;
       kinds.appendChild(b);
     });
     body.appendChild(kinds);
     const ta = document.createElement("textarea");
-    ta.className = "fb-text";
+    ta.className = "gy-text";
     ta.maxLength = CONFIG.feedback.maxLen;
     ta.rows = 3;
     ta.placeholder = UI.t("fbPlaceholder");
     body.appendChild(ta);
-    const save = UI.button(UI.t("fbSave"), "btn-pink small fb-save", () => {
+    const save = UI.button(UI.t("fbSave"), "btn-pink small gy-save", () => {
       if (!this.addFeedback(kind, ta.value)) return;
       ta.value = "";
       save.disabled = true;
@@ -760,20 +760,20 @@ window.BT = window.BT || { Screens: {} };
     save.disabled = true;
     ta.addEventListener("input", () => { save.disabled = !ta.value.trim(); });
     body.appendChild(save);
-    const list = UI.el("div", "fb-list");
+    const list = UI.el("div", "gy-list");
     body.appendChild(list);
-    const send = UI.button(UI.t("fbSend"), "btn-purple small fb-send", () => this.sendFeedback());
+    const send = UI.button(UI.t("fbSend"), "btn-purple small gy-send", () => this.sendFeedback());
     body.appendChild(send);
     const draw = () => {
       list.innerHTML = "";
       send.style.display = S.feedback.length ? "" : "none";
-      if (!S.feedback.length) { list.appendChild(UI.el("div", "fb-empty", UI.t("fbEmpty"))); return; }
+      if (!S.feedback.length) { list.appendChild(UI.el("div", "gy-empty", UI.t("fbEmpty"))); return; }
       S.feedback.slice().reverse().forEach((f) => {
-        const row = UI.el("div", "fb-item");
+        const row = UI.el("div", "gy-item");
         const k = CONFIG.feedback.kinds.find((x) => x.id === f.kind);
-        row.appendChild(UI.el("div", "fb-meta", (k ? k.label + " · " : "") + f.at + " · " + f.ctx));
-        row.appendChild(UI.el("div", "fb-line", f.text));
-        const del = UI.button("✕", "fb-del", () => {
+        row.appendChild(UI.el("div", "gy-meta", (k ? k.label + " · " : "") + f.at + " · " + f.ctx));
+        row.appendChild(UI.el("div", "gy-line", f.text));
+        const del = UI.button("✕", "gy-del", () => {
           const i = S.feedback.indexOf(f);
           if (i >= 0) S.feedback.splice(i, 1);
           BT.Save.persist();
