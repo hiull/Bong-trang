@@ -34,6 +34,7 @@ window.BT = window.BT || { Screens: {} };
       this.rescueMax = this.S.settings.relaxMode ? Math.max(this.helpCfg.rescue, CONFIG.heroFix.relaxRescuePerShift) : this.helpCfg.rescue;
       this.heroLeft = !this.heroOn ? 0 : (CONFIG.heroFix.perShift > 0 ? CONFIG.heroFix.perShift : Infinity);
       this.heroQueue = [];
+      this.station = this.heroOn && this.helpCfg.station ? { zone: null, task: null } : null;   // Mức Tối đa: anh đứng quầy riêng
       this.tipQueue = [];   // gợi ý lần đầu gặp cơ chế
       this.heroBusy = false;
       this.heroCur = null;
@@ -415,6 +416,7 @@ window.BT = window.BT || { Screens: {} };
       }
 
       this.tickHero(dt);
+      if (this.station) this.tickStation(dt);
       if (this.holdOn) { this.held.forEach((h) => { if (h) h.age += dt; }); this.syncHeld(); }
       this.tickTips();
       // Anh Hiếu: giữ chân khách đang chờ anh; cứu khách sắp bỏ đi
@@ -1203,6 +1205,106 @@ window.BT = window.BT || { Screens: {} };
       }
       this.heroNext();
     }
+    // ---------------- Mức Tối đa: anh Hiếu đứng quầy riêng ----------------
+    // Món chờ ở quầy z: khách đang chờ (không phải mèo/anh Hiếu), chưa xong, chưa ai nhận, đủ nguyên liệu
+    stationItems(z) {
+      const out = [];
+      this.customers.filter((c) => c.state === "waiting" && !c.isCat && !c.heroFixing && !(c.type && c.type.kind === "tomortle"))
+        .sort((a, b) => a.pct() - b.pct())
+        .forEach((c) => c.pending().forEach((it) => {
+          if (it.stationClaim || UI.recipe(it.id).zone !== z) return;
+          if (this.heroLack(this.heroUse(it, c.bulk > 1 ? c.bulk : 1))) return;
+          out.push({ c, it });
+        }));
+      return out;
+    }
+    // Chọn quầy: nhiều món chờ nhất, trừ quầy Bống đang đứng
+    stationPick() {
+      const zs = this.openZones.map((z) => z.id).filter((z) => z !== this.zone);
+      if (!zs.length) { this.station.zone = null; return; }
+      let best = this.station.zone && zs.includes(this.station.zone) ? this.station.zone : zs[0];
+      let bestN = this.stationItems(best).length;
+      zs.forEach((z) => { const n = this.stationItems(z).length; if (n > bestN) { best = z; bestN = n; } });
+      this.station.zone = best;
+    }
+    stationNext() {
+      const S = CONFIG.helpStation;
+      const st = this.station;
+      this.stationPick();
+      if (!st.zone) return;
+      const pick = this.stationItems(st.zone)[0];
+      if (!pick) return;
+      pick.it.stationClaim = true;
+      st.task = { c: pick.c, item: pick.it, t: 0, need: Math.round((S.baseSec + S.stepSec * this.hintSteps(null, pick.it).length) * 10) / 10 };
+    }
+    stationCancel() {
+      const st = this.station;
+      if (st.task) st.task.item.stationClaim = false;
+      st.task = null;
+    }
+    tickStation(dt) {
+      const st = this.station;
+      if (this.isPaused()) return;
+      if (st.task) {
+        const { c, item } = st.task;
+        if (this.over || c.state !== "waiting" || item.done) this.stationCancel();
+      }
+      if (!st.task) {
+        st.wait = (st.wait || 0) - dt;
+        if (st.wait <= 0) { this.stationNext(); if (!st.task) st.wait = CONFIG.helpStation.idleCheckSec; }
+        this.drawStation();
+        return;
+      }
+      const T = st.task;
+      T.t += dt;
+      if (T.t >= T.need) {
+        const { c, item } = T;
+        const use = this.heroUse(item, c.bulk > 1 ? c.bulk : 1);
+        item.stationClaim = false;
+        st.task = null;
+        st.wait = CONFIG.helpStation.switchDelaySec;
+        if (!this.heroLack(use)) {
+          Object.keys(use).forEach((id) => { this.S.inventory[id] = BT.Save.stock(id) - use[id]; });
+          if (this.grid && this.grid.refresh) this.grid.refresh();
+          item.heroFixed = true;
+          this.heroUsed++;
+          c.markDone(item);
+          BT.Audio.play("add");
+          if (c.pending().length > 0) c.react(UI.t("partialOk"), "😋", CONFIG.gameplay.reactionShowSec);
+          else this.complete(c);
+          this.updateHud();
+          this.updateTabDots();
+        }
+      }
+      this.drawStation();
+    }
+    // Khay riêng của anh: quầy đang đứng, món đang làm, thanh tiến độ
+    drawStation() {
+      const st = this.station;
+      if (!this.stationEl) {
+        const el = UI.el("div", "station-tray");
+        el.appendChild(UI.icon("tomortle"));
+        const body = UI.el("div", "station-body");
+        this.stationLabel = UI.el("div", "station-label");
+        this.stationDish = UI.el("div", "station-dish");
+        const bar = UI.el("div", "station-bar");
+        this.stationFill = UI.el("div", "station-fill");
+        bar.appendChild(this.stationFill);
+        body.appendChild(this.stationLabel);
+        body.appendChild(this.stationDish);
+        body.appendChild(bar);
+        el.appendChild(body);
+        (this.front || this.el).appendChild(el);
+        this.stationEl = el;
+      }
+      const z = CONFIG.zones.find((x) => x.id === st.zone);
+      this.stationEl.classList.toggle("idle", !st.task);
+      UI.setText(this.stationLabel, z ? UI.t("stationAt", { z: z.name }) : UI.t("stationNone"));
+      const name = st.task ? UI.recipe(st.task.item.id).name : UI.t("stationIdle");
+      if (this.stationDish.dataset.name !== name) { this.stationDish.dataset.name = name; UI.setText(this.stationDish, name); }
+      this.stationFill.style.width = st.task ? Math.min(100, Math.round(st.task.t / st.task.need * 100)) + "%" : "0%";
+    }
+
     // Giao sai: khay chỉ thiếu 1–2 phần (không thừa gì) → làm nốt; còn lại → làm lại cả món.
     // Thả đúng món nhưng nhầm khách (khách không gọi món ở quầy này) thì không nhảy vào.
     heroFix(c, tray, item, bad) {

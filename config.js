@@ -703,6 +703,8 @@ window.CONFIG = {
     { id: "high", name: "Nhiều", desc: "Anh phụ hai việc cùng lúc và tự làm món cho khách chờ lâu. Cứu khách 4 lần mỗi ca.", roles: 2, fix: "all", autoAt: 0.6, station: false, rescue: 4 },
     { id: "max", name: "Tối đa", desc: "Như có hai người bán: anh đứng một quầy riêng, tự nhận đơn và làm trọn món. Cứu khách 6 lần mỗi ca.", roles: 2, fix: "all", autoAt: 0.6, station: true, rescue: 6 }
   ],
+  // Mức Tối đa: thời gian anh làm một món = baseSec + stepSec × số bước; nghỉ switchDelaySec giữa hai món; rảnh thì xem lại sau idleCheckSec
+  helpStation: { baseSec: 1.0, stepSec: 0.6, switchDelaySec: 0.8, idleCheckSec: 0.5 },
   // Đơn mang về (kiểu đặt qua app): từ cấp fromLevel; số đơn mỗi ca (cấp ≥ moreFromLevel thì 2); xuất hiện ở tiến độ window;
   // chờ tài xế sec giây; giao đủ được tiền món + fee (k); trễ thì mất đơn, không mất tim
   takeout: { fromLevel: 8, moreFromLevel: 12, window: [0.2, 0.75], sec: [60, 80], items: [2, 3], fee: 10 },
@@ -1370,6 +1372,9 @@ window.CONFIG = {
     lgNoWrong: "Chưa sai lần nào, giỏi quá!",
     lgTip: "Quầy {z} hay sai nhất. Thử mở Bếp tập luyện thêm, hoặc nâng cấp dụng cụ quầy này nha.",
     lgEmpty: "Chưa có số liệu, bán vài ca đã nha.",
+    stationAt: "Anh Hiếu · quầy {z}",
+    stationNone: "Anh Hiếu",
+    stationIdle: "đang chờ đơn…",
     rgTitle: "Sổ khách quen",
     rgCount: "Sổ khách quen · {a} chương",
     rgChapter: "Chương {n}",
