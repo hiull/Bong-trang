@@ -74,8 +74,21 @@ window.BT = window.BT || { Screens: {} };
       // Anh Hiếu phụ tiệm: chọn việc cho ca này
       if (BT.Helper.unlocked() && run.mode !== "secret") {
         const hp = UI.el("div", "helper-pick");
-        hp.appendChild(UI.el("div", "helper-pick-title", UI.t("helperPick")));
-        if (run.cfg.helperOff) hp.appendChild(UI.el("div", "info-note", UI.t("helperBusyNote")));
+        // Thanh mức giúp (0–4); mức 1–2 chọn thêm việc phụ, mức 3–4 anh làm 2 việc cố định
+        const rolesBox = UI.el("div", "helper-roles");
+        const autoNote = UI.el("div", "info-note helper-auto");
+        const syncRoles = () => {
+          const lv = BT.helpLevel(run);
+          const n = CONFIG.helpLevels[lv].roles;
+          rolesBox.style.display = n === 1 ? "" : "none";
+          autoNote.style.display = n >= 2 && !run.cfg.helperOff ? "" : "none";
+          if (n >= 2) UI.setText(autoNote, UI.t("helperBoth", { r: BT.Helper.rolesFor(run).map((r) => UI.t("helperRole_" + r)).join(" · ") }));
+        };
+        hp.appendChild(UI.helpSlider(syncRoles));
+        hp.appendChild(autoNote);
+        hp.appendChild(rolesBox);
+        rolesBox.appendChild(UI.el("div", "helper-pick-title", UI.t("helperPick")));
+        if (run.cfg.helperOff) rolesBox.appendChild(UI.el("div", "info-note", UI.t("helperBusyNote")));
         else {
           const row = UI.el("div", "helper-pick-row");
           const cur = BT.Helper.roleFor(lv);
@@ -89,8 +102,9 @@ window.BT = window.BT || { Screens: {} };
             b.dataset.role = role;
             row.appendChild(b);
           });
-          hp.appendChild(row);
+          rolesBox.appendChild(row);
         }
+        syncRoles();
         body.appendChild(hp);
       }
 

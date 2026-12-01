@@ -434,7 +434,10 @@ window.BT = window.BT || { Screens: {} };
         // ---- Tab Trợ giúp ----
         pane = panes.assist;
         toggle("relaxMode", UI.t("setRelax"));
-        toggle("heroFix", UI.t("setHeroFix"));
+        const hs = UI.helpSlider(() => refreshPreset());
+        hs.classList.add("set-help");
+        refreshers.push(() => hs.redraw());
+        pane.appendChild(hs);
         toggle("holdCabinet", UI.t("setHoldCabinet"));
         toggle("rhythm", UI.t("setRhythm"));
         toggle("oneTapDeliver", UI.t("setOneTapDeliver"));

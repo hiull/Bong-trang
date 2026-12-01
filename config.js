@@ -1372,6 +1372,8 @@ window.CONFIG = {
     lgNoWrong: "Chưa sai lần nào, giỏi quá!",
     lgTip: "Quầy {z} hay sai nhất. Thử mở Bếp tập luyện thêm, hoặc nâng cấp dụng cụ quầy này nha.",
     lgEmpty: "Chưa có số liệu, bán vài ca đã nha.",
+    helpTitle: "Anh Hiếu giúp bao nhiêu",
+    helperBoth: "Anh làm: {r}",
     stationAt: "Anh Hiếu · quầy {z}",
     stationNone: "Anh Hiếu",
     stationIdle: "đang chờ đơn…",

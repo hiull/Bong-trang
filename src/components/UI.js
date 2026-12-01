@@ -355,6 +355,39 @@ window.BT = window.BT || { Screens: {} };
     if (ing.abbr) return ing.abbr;
     return String(ing.short || ing.name).split(/\s+/).filter(Boolean).map((w) => w.normalize("NFD").replace(/[\u0300\u0301\u0303\u0309\u0323]/g, "").normalize("NFC").charAt(0).toUpperCase()).join("").slice(0, 3);
   };
+  // Thanh mức giúp của anh Hiếu: 5 nấc + mô tả; ghi settings.helpLevel. el.redraw() để vẽ lại khi mức đổi từ chỗ khác
+  UI.helpSlider = function (onChange) {
+    const S = BT.Save.state;
+    const el = UI.el("div", "help-box");
+    const bar = UI.el("div", "help-slider");
+    bar.setAttribute("role", "radiogroup");
+    bar.setAttribute("aria-label", UI.t("helpTitle"));
+    const desc = UI.el("div", "help-desc");
+    CONFIG.helpLevels.forEach((L, i) => {
+      const b = UI.el("button", "help-step", L.name);
+      b.type = "button";
+      b.dataset.lv = String(i);
+      b.setAttribute("role", "radio");
+      b.addEventListener("click", () => {
+        S.settings.helpLevel = i;
+        BT.Save.persist();
+        BT.Audio.play("tap");
+        el.redraw();
+        if (onChange) onChange(i);
+      });
+      bar.appendChild(b);
+    });
+    el.redraw = () => {
+      const lv = typeof S.settings.helpLevel === "number" ? S.settings.helpLevel : 2;
+      bar.querySelectorAll(".help-step").forEach((b) => { const on = Number(b.dataset.lv) === lv; b.classList.toggle("on", on); b.setAttribute("aria-checked", on ? "true" : "false"); });
+      UI.setText(desc, CONFIG.helpLevels[lv].desc);
+    };
+    el.appendChild(UI.el("div", "help-title", UI.t("helpTitle")));
+    el.appendChild(bar);
+    el.appendChild(desc);
+    el.redraw();
+    return el;
+  };
   UI.runTitle = (run) => {
     if (!run) return "";
     if (run.mode === "secret") return UI.t("runSecret");
