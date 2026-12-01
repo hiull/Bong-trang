@@ -662,16 +662,20 @@ window.CONFIG = {
 
   // Màn "Có gì mới": save cũ thấy một lần mỗi khi đổi version. go = nút "Thử ngay" mở đâu.
   whatsNew: {
-    version: "2.3",
+    version: "2.4",
     items: [
-      { icon: "📖", title: "Sổ sách tiệm", text: "Sổ tay → Sổ sách: biểu đồ thu nhập 10 ca gần nhất, món bán chạy và quầy hay làm sai.", go: "ledger" },
-      { icon: "🔮", title: "Sổ 22 lá & Sổ khách quen", text: "Album có Sổ 22 lá ghi lá Ẩn chính đã gặp, và Sổ khách quen để đọc lại chuyện của từng khách.", go: null },
-      { icon: "✨", title: "Thử thách tuần", text: "Bấm Ca vô tận để chọn Thử thách tuần: mỗi tuần một luật riêng và một kỷ lục riêng.", go: null },
-      { icon: "🍢", title: "Trang trí xe chiên", text: "Từ Mùa 3, cửa hàng có bảng hiệu xe chiên và ghế nhựa đỏ. Bà Sáu còn có quà riêng nữa.", go: null },
-      { icon: "📝", title: "Ghi chữ cho nguyên liệu", text: "Cài đặt → Chung: bật để mỗi nguyên liệu có chữ viết tắt, lớp chè và các loại tương không cần đoán màu. Game cũng mở nhanh hơn.", go: "settings" }
+      { icon: "💕", title: "Anh Hiếu giúp bao nhiêu", text: "Thanh 5 mức ở màn Chuẩn bị và Cài đặt: từ Nghỉ tới Tối đa. Ở mức Tối đa anh đứng một quầy riêng, tự nhận đơn và làm trọn món, như có hai người cùng bán.", go: "settings" },
+      { icon: "✨", title: "Không trừ phần thưởng", text: "Món anh Hiếu làm giờ vẫn được tip đủ. Anh giúp nhiều hay ít, tiền, sao và tim vàng vẫn tính như thường.", go: null }
     ],
     // Các bản trước: gập lại, xem ở thẻ cuối → "Các bản trước"
     older: [
+      { version: "2.3", items: [
+        { icon: "📖", title: "Sổ sách tiệm", text: "Sổ tay → Sổ sách: biểu đồ thu nhập 10 ca gần nhất, món bán chạy và quầy hay làm sai.", go: "ledger" },
+        { icon: "🔮", title: "Sổ 22 lá & Sổ khách quen", text: "Album có Sổ 22 lá ghi lá Ẩn chính đã gặp, và Sổ khách quen để đọc lại chuyện của từng khách.", go: null },
+        { icon: "✨", title: "Thử thách tuần", text: "Bấm Ca vô tận để chọn Thử thách tuần: mỗi tuần một luật riêng và một kỷ lục riêng.", go: null },
+        { icon: "🍢", title: "Trang trí xe chiên", text: "Từ Mùa 3, cửa hàng có bảng hiệu xe chiên và ghế nhựa đỏ. Bà Sáu còn có quà riêng nữa.", go: null },
+        { icon: "📝", title: "Ghi chữ cho nguyên liệu", text: "Cài đặt → Chung: bật để mỗi nguyên liệu có chữ viết tắt, lớp chè và các loại tương không cần đoán màu. Game cũng mở nhanh hơn.", go: "settings" }
+      ] },
       { version: "2.2", items: [
         { icon: "✨", title: "Vòng mới+", text: "Xong Mùa 3 thì mở lại tiệm từ Mùa 1, giữ hết bùa, huy hiệu, Album và tiền. Mỗi vòng khó hơn một chút, có huy hiệu riêng.", go: null },
         { icon: "🔮", title: "Trải bài tuần", text: "Mỗi tuần 3 lá cho tiệm: Quá khứ, Hiện tại, Tương lai. Lá Hiện tại xuôi phù hộ tiệm cả tuần. Ở trong Sổ tay.", go: "spread" },

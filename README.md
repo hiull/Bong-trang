@@ -356,3 +356,18 @@ Chữ trong `personal.js` và `config.js` vẫn viết emoji bình thường (v�
 - **Vòng mới+:** màn Chuẩn bị, Tổng kết và thanh trên trong ca đều ghi đang ở vòng mấy.
 - **Có gì mới** chỉ hiện các mục của bản mới nhất. Các bản trước nằm ở nút "Các bản trước" trên thẻ cuối.
 - **Mở game nhanh hơn:** file hình doodle giảm từ 132 KB xuống 73 KB (khi nén), hình vẽ giữ nguyên. Sửa hình trong `tools/doodle/gen.py` rồi chạy `python3 tools/doodle/gen.py assets/img/doodles.js`.
+
+## 23. Thanh mức giúp của anh Hiếu
+- **Một thanh 5 mức** ở màn Chuẩn bị (chỉnh theo từng ca) và trong Cài đặt → Trợ giúp. Thanh này thay cho công tắc "Anh Hiếu sửa món".
+  - **Nghỉ:** anh không giúp gì.
+  - **Ít:** anh phụ một việc và chỉ sửa món giao sai; cứu khách 1 lần mỗi ca.
+  - **Vừa** (mặc định): anh phụ một việc, sửa món, bỏ thêm phần thiếu và làm món khi Bống nhờ; cứu khách 2 lần.
+  - **Nhiều:** anh phụ hai việc cùng lúc (chạy bàn và pha nước/chè) và tự làm món cho khách đã chờ quá 60%; cứu khách 4 lần.
+  - **Tối đa:** như mức Nhiều, cộng thêm việc đứng một quầy riêng, như có hai người cùng bán; cứu khách 6 lần.
+    - Anh đứng quầy đông đơn nhất mà Bống không đứng. Anh tự nhận đơn và làm trọn món trong khoảng 1 giây + 0,6 giây mỗi bước, có khay riêng hiện trên màn hình.
+    - Bống sang quầy đó thì anh đổi quầy khác. Bống giao trước thì anh huỷ việc, không tốn nguyên liệu.
+- **Không trừ phần thưởng:** món anh làm vẫn được tip đủ; tiền, sao, tim vàng và tiến độ mốc tính như thường.
+- **Chế độ nhanh:** Thư giãn = Nhiều, Bình thường = Vừa, Thử thách = Ít. Chế độ thư giãn cứu khách tối thiểu 5 lần mỗi ca.
+- **Bản lưu cũ** tự chuyển: đã tắt "Anh Hiếu sửa món" thì về mức Ít (Nghỉ nếu việc phụ cũng là nghỉ); còn lại về mức Vừa.
+- **Anh không giúp** ở Bếp tập, Ngày bí mật và Thử thách tuần "Bống tự lo".
+- **Chỉnh số liệu:** các mức nằm ở `helpLevels`, tốc độ đứng quầy ở `helpStation` trong `config.js`.
