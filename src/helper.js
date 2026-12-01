@@ -25,17 +25,29 @@ window.BT = window.BT || { Screens: {} };
       if (!this.unlocked() || !run) return false;
       if (run.mode === "secret") return false;
       if (run.cfg && run.cfg.helperOff) return false;
-      return this.roleFor(run.level) !== "off";
+      const n = BT.helpCfg(run).roles;
+      if (n <= 0) return false;
+      return n >= 2 || this.roleFor(run.level) !== "off";
+    },
+    // Các việc phụ của ca: mức 1–2 là việc Bống chọn; mức 3–4 là chạy bàn + pha nước (hoặc phụ chè)
+    rolesFor(run) {
+      const n = BT.helpCfg(run).roles;
+      if (n >= 2) {
+        const all = this.roles(run.level);
+        return ["waiter"].concat(all.includes("drinks") ? ["drinks"] : all.includes("che") ? ["che"] : []);
+      }
+      return [this.roleFor(run.level)];
     },
     role() { return BT.Save.state.helper.role; },
 
     // Gắn vào màn bán hàng
     attach(g) {
       const C = this.cfg();
-      g.helper = { role: this.roleFor(g.dayNum), t: 0, drink: null, idleUntil: 0, bubbleAt: UI.rand(C.bubbleEverySec[0], C.bubbleEverySec[1]) };
+      const roles = this.rolesFor(g.run);
+      g.helper = { roles, role: roles[0], t: 0, drink: null, idleUntil: 0, bubbleAt: UI.rand(C.bubbleEverySec[0], C.bubbleEverySec[1]) };
       const el = UI.el("div", "helper");
       el.appendChild(UI.icon("tomortle"));
-      el.appendChild(UI.el("div", "helper-role", UI.t("helperRole_" + g.helper.role)));
+      el.appendChild(UI.el("div", "helper-role", roles.map((r) => UI.t("helperRole_" + r)).join(" · ")));
       g.helper.el = el;
       if (g.front) g.front.appendChild(el);
       // Sự kiện nhỏ (tối đa 1 lần/ca)
@@ -80,9 +92,11 @@ window.BT = window.BT || { Screens: {} };
       if (h.late && g.done < lateUntil) return;
       h.bubbleAt -= dt;
       if (h.bubbleAt <= 0) { this.say(g); h.bubbleAt = UI.rand(C.bubbleEverySec[0], C.bubbleEverySec[1]); }
-      if (h.role === "waiter") this.tickWaiter(g, dt, C.waiterSec[lv]);
-      else if (h.role === "drinks") this.tickDrinks(g, dt, C.drinkSec[lv]);
-      else if (h.role === "che") this.tickChe(g, dt, C.cheSec[lv]);
+      h.roles.forEach((role) => {
+        if (role === "waiter") this.tickWaiter(g, dt, C.waiterSec[lv]);
+        else if (role === "drinks") this.tickDrinks(g, dt, C.drinkSec[lv]);
+        else if (role === "che") this.tickChe(g, dt, C.cheSec[lv]);
+      });
     },
 
     // Chạy bàn: khay đã làm đúng món của một khách đang chờ → mang tới (khách chờ lâu nhất)

@@ -26,10 +26,12 @@ window.BT = window.BT || { Screens: {} };
       this.practice = run.mode === "practice";   // Bếp tập: không khách thật, không tính tiền
       const WK = run.weekly ? CONFIG.endless.weekly.rules.find((r) => r.id === run.weekly.rule) : null;   // Thử thách tuần
       this.weeklyTip = WK && WK.tip ? WK.tip : 1;
+      this.helpCfg = BT.helpCfg(run);   // Thanh mức giúp (0–4)
       this.helperOn = !this.practice && BT.Helper.working(run) && !(WK && WK.noHero);
       // Anh Hiếu tự sửa món làm sai (giới hạn mỗi ca)
       // Anh Hiếu giúp làm món (không có ở Bếp tập & Ca bí mật — ở đó anh là khách)
-      this.heroOn = !this.practice && !this.secret && this.S.settings.heroFix !== false && !(WK && WK.noHero);
+      this.heroOn = !this.practice && !this.secret && this.helpCfg.fix !== "none" && !(WK && WK.noHero);
+      this.rescueMax = this.S.settings.relaxMode ? Math.max(this.helpCfg.rescue, CONFIG.heroFix.relaxRescuePerShift) : this.helpCfg.rescue;
       this.heroLeft = !this.heroOn ? 0 : (CONFIG.heroFix.perShift > 0 ? CONFIG.heroFix.perShift : Infinity);
       this.heroQueue = [];
       this.tipQueue = [];   // gợi ý lần đầu gặp cơ chế
@@ -235,7 +237,7 @@ window.BT = window.BT || { Screens: {} };
       hud.appendChild(left);
       hud.appendChild(UI.iconButton("📖", UI.t("bookTitle"), () => this.openBook(), "hud-book"));
       hud.appendChild(UI.iconButton("⏸", UI.t("pauseTitle"), () => this.openPause(), "hud-pause"));
-      if (this.heroOn) {
+      if (this.heroOn && this.helpCfg.fix === "all") {
         const hb = UI.el("button", "icon-btn hero-btn");
         hb.type = "button";
         hb.setAttribute("aria-label", UI.t("heroBtn"));
@@ -421,6 +423,8 @@ window.BT = window.BT || { Screens: {} };
         if (c.heroFixing) { c.patience = Math.max(c.patience, c.max * CONFIG.heroFix.keepPatience); return; }
         if (c.type && c.type.kind === "tomortle") return;
         if (c.pct() < CONFIG.heroFix.rescueAt && c.pending().length) this.heroTask(c, c.pending()[0], "rescue");
+        // Mức Nhiều trở lên: khách chờ quá autoAt thì anh tự làm (khi đang rảnh)
+        else if (this.helpCfg.autoAt && c.pct() < 1 - this.helpCfg.autoAt && c.pending().length && !this.heroCur && !this.heroQueue.length) this.heroTask(c, c.pending()[0], "auto");
       });
       // Bếp tập: khách tập không bao giờ bỏ đi
       if (this.practice) this.customers.forEach((c) => { if (c.state === "waiting") c.patience = c.max; });
@@ -481,7 +485,7 @@ window.BT = window.BT || { Screens: {} };
       this.tickTakeouts(dt);
       this.petsTick(dt);
       this.checkRecord();
-      let cdt = this.helper && this.helper.role === "waiter" ? dt * (1 - CONFIG.helper.patienceSlow) : dt;
+      let cdt = this.helper && this.helper.roles.includes("waiter") ? dt * (1 - CONFIG.helper.patienceSlow) : dt;
       if (this.rival) cdt *= 1 + CONFIG.rival.patienceFaster;
       this.customers.slice().forEach((c) => c.update(cdt, this.freezeLeft > 0 || !!this.tut));
       if (this.helper && !this.tut) BT.Helper.tick(this, dt);
@@ -1138,11 +1142,11 @@ window.BT = window.BT || { Screens: {} };
     heroTask(c, item, kind, use) {
       if (!this.heroOn || !c || !item || c.heroFixing || item.done || c.state !== "waiting") return false;
       if (c.type && c.type.kind === "tomortle") return false;   // món của chính anh Hiếu
-      if (kind === "rescue" && this.rescueUsed >= (this.S.settings.relaxMode ? CONFIG.heroFix.relaxRescuePerShift : CONFIG.heroFix.rescuePerShift)) return false;
+      if (kind === "rescue" && this.rescueUsed >= this.rescueMax) return false;
       if (this.heroLeft !== Infinity && this.heroLeft <= 0) return false;
       use = use || this.heroUse(item, c.bulk > 1 ? c.bulk : 1);
       const lack = this.heroLack(use);
-      if (lack) { if (kind !== "rescue") UI.toast(UI.t("heroNoStock", { ing: UI.ing(lack).short }), 2400); return false; }
+      if (lack) { if (kind !== "rescue" && kind !== "auto") UI.toast(UI.t("heroNoStock", { ing: UI.ing(lack).short }), 2400); return false; }
       if (this.heroLeft !== Infinity) this.heroLeft--;
       if (kind === "rescue") this.rescueUsed++;
       c.heroFixing = true;
@@ -1207,7 +1211,7 @@ window.BT = window.BT || { Screens: {} };
       if (this.customers.some((x) => x !== c && x.state === "waiting" && !x.isCat && x.pending().some((it) => BT.Tray.evaluate(tray, it).ok))) return false;
       let kind = "fix";
       let use = null;
-      if (bad.reason === "missing" && this.fitsDish(tray, item)) {
+      if (bad.reason === "missing" && this.helpCfg.fix === "all" && this.fitsDish(tray, item)) {
         const req = BT.Tray.requirements(item);
         const add = {};
         if (req.r.zone === "che") req.layers.slice(tray.layers.length).forEach((id) => { add[id] = (add[id] || 0) + 1; });
@@ -1227,7 +1231,7 @@ window.BT = window.BT || { Screens: {} };
       return true;
     }
     toggleHeroPick() {
-      if (this.isPaused() || !this.heroOn) return;
+      if (this.isPaused() || !this.heroOn || this.helpCfg.fix !== "all") return;
       this.heroPick = !this.heroPick;
       if (this.heroBtn) this.heroBtn.classList.toggle("on", this.heroPick);
       if (this.heroPick) UI.toast(UI.t("heroPickHint"), 2200);
