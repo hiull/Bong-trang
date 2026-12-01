@@ -37,7 +37,7 @@ window.BT = window.BT || { Screens: {} };
         // Mức từng sự kiện: 0 Tắt · 0.5 Ít · 1 Vừa · 2 Nhiều
         events: { shiftEvent: 1, rush: 1, vip: 1, rival: 1, spill: 1, cat: 1, flirt: 1, helperMishap: 1, rent: 1, date: 1, takeout: 1, bulk: 1, reading: 1 }, patienceBoost: 0,
         relaxMode: false, oneTapDeliver: false, oneTapAction: false, tapPour: false, easyGrill: false, slowCustomers: false,
-        fewerRequests: false, bookPause: false, moreHearts: false, softFail: false, threeTrays: false, autoSeasonSkin: true, textScale: 1, reduceMotion: false, colorHelp: false },
+        fewerRequests: false, bookPause: false, moreHearts: false, softFail: false, threeTrays: false, autoSeasonSkin: true, textScale: 1, reduceMotion: false, colorHelp: false, helpLevel: 2 },
       tutorialDone: { cards: false, day1: false, day2: false, day4: false, day7: false, day16: false },
       endingSeen: false,
       appVersionSeen: CONFIG.version,
@@ -83,6 +83,15 @@ window.BT = window.BT || { Screens: {} };
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
 
   // Gộp dữ liệu đã lưu vào mẫu mặc định (bản cũ thiếu trường mới vẫn chạy được)
+  // Bản lưu trước thanh mức giúp: suy ra mức từ công tắc "Anh Hiếu sửa món" và việc phụ
+  function migrateHelp(data) {
+    data.settings = data.settings || {};
+    if (data.settings.helpLevel !== undefined) return;
+    const fix = data.settings.heroFix !== false;
+    const off = data.helper && data.helper.role === "off";
+    data.settings.helpLevel = fix ? 2 : off ? 0 : 1;
+  }
+
   function merge(base, saved) {
     Object.keys(saved || {}).forEach((k) => {
       const v = saved[k];
@@ -122,6 +131,7 @@ window.BT = window.BT || { Screens: {} };
           this.recovered = true;
         }
         if (data.whatsNewSeen === undefined) data.whatsNewSeen = "";   // save cũ: cho xem Có gì mới
+        migrateHelp(data);
         this.state = merge(defaults(), data);
         // Bản lưu theo ngày → mốc
         if (BT.MS && BT.MS.migrate(this.state)) this.persist();
@@ -242,6 +252,7 @@ window.BT = window.BT || { Screens: {} };
     const data = JSON.parse(new TextDecoder().decode(bytes));
     if (!data || !(data.version >= 1 && data.version <= 3) || typeof data.wallet !== "number") throw new Error("bad");
     if (data.whatsNewSeen === undefined) data.whatsNewSeen = "";
+    migrateHelp(data);
     this.state = merge(defaults(), data);
     if (BT.MS) BT.MS.migrate(this.state);
     this.persist();
@@ -255,6 +266,14 @@ window.BT = window.BT || { Screens: {} };
   // Mức của một sự kiện (Cài đặt → Sự kiện): 0 Tắt, 0.5 Ít, 1 Vừa (mặc định), 2 Nhiều
   BT.EVENT_KEYS = ["shiftEvent", "rush", "vip", "rival", "spill", "cat", "flirt", "helperMishap", "rent", "date", "takeout", "bulk", "reading"];
   // Chế độ nhanh: ghi đè các khoá trong CONFIG.presets[id] (không đụng âm thanh, màn hình, cỡ chữ)
+  // Thanh mức giúp: mức thực tế của ca (Bếp tập, Ngày bí mật, Thử thách tuần "Bống tự lo" → 0)
+  BT.helpLevel = function (run) {
+    if (run && (run.mode === "practice" || run.mode === "secret")) return 0;
+    if (run && run.weekly && run.weekly.rule === "noHero") return 0;
+    const v = BT.Save.state && BT.Save.state.settings.helpLevel;
+    return typeof v === "number" ? Math.max(0, Math.min(CONFIG.helpLevels.length - 1, v)) : 2;
+  };
+  BT.helpCfg = function (run) { return CONFIG.helpLevels[BT.helpLevel(run)]; };
   BT.applyPreset = function (id) {
     const P = CONFIG.presets[id];
     const s = BT.Save.state.settings;

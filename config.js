@@ -692,7 +692,17 @@ window.CONFIG = {
 
   // Anh Hiếu tự sửa món làm sai: số lượt mỗi ca, thời gian làm lại, tip còn lại, kiên nhẫn giữ tối thiểu
   // perShift 0 = không giới hạn (anh làm lần lượt). topUp = bỏ thêm 1–2 phần còn thiếu (nhanh hơn, bớt ít tip hơn). rescueAt = khách dưới mức kiên nhẫn này thì anh tự làm giúp
-  heroFix: { perShift: 0, sec: 2.5, tipMult: 0.5, topUpSec: 1.2, topUpTipMult: 0.75, keepPatience: 0.3, rescueAt: 0.15, rescuePerShift: 2, relaxRescuePerShift: 5 },
+  heroFix: { perShift: 0, sec: 2.5, tipMult: 1, topUpSec: 1.2, topUpTipMult: 1, keepPatience: 0.3, rescueAt: 0.15, rescuePerShift: 2, relaxRescuePerShift: 5 },
+  // Thanh mức giúp của anh Hiếu (0–4). roles: số việc phụ tiệm; fix: "none" | "wrong" (chỉ sửa món sai) | "all"
+  // (sửa, bỏ thêm phần thiếu, làm khi được nhờ); autoAt: khách chờ quá tỉ lệ này thì anh tự làm; station: đứng quầy riêng;
+  // rescue: số lần cứu khách sắp bỏ đi mỗi ca (Chế độ thư giãn tối thiểu relaxRescuePerShift)
+  helpLevels: [
+    { id: "off", name: "Nghỉ", desc: "Anh Hiếu nghỉ, Bống tự lo cả tiệm.", roles: 0, fix: "none", autoAt: null, station: false, rescue: 0 },
+    { id: "low", name: "Ít", desc: "Anh phụ một việc và chỉ sửa món giao sai. Cứu khách 1 lần mỗi ca.", roles: 1, fix: "wrong", autoAt: null, station: false, rescue: 1 },
+    { id: "mid", name: "Vừa", desc: "Anh phụ một việc, sửa món, bỏ thêm phần thiếu, làm món khi Bống nhờ. Cứu khách 2 lần mỗi ca.", roles: 1, fix: "all", autoAt: null, station: false, rescue: 2 },
+    { id: "high", name: "Nhiều", desc: "Anh phụ hai việc cùng lúc và tự làm món cho khách chờ lâu. Cứu khách 4 lần mỗi ca.", roles: 2, fix: "all", autoAt: 0.6, station: false, rescue: 4 },
+    { id: "max", name: "Tối đa", desc: "Như có hai người bán: anh đứng một quầy riêng, tự nhận đơn và làm trọn món. Cứu khách 6 lần mỗi ca.", roles: 2, fix: "all", autoAt: 0.6, station: true, rescue: 6 }
+  ],
   // Đơn mang về (kiểu đặt qua app): từ cấp fromLevel; số đơn mỗi ca (cấp ≥ moreFromLevel thì 2); xuất hiện ở tiến độ window;
   // chờ tài xế sec giây; giao đủ được tiền món + fee (k); trễ thì mất đơn, không mất tim
   takeout: { fromLevel: 8, moreFromLevel: 12, window: [0.2, 0.75], sec: [60, 80], items: [2, 3], fee: 10 },
@@ -773,17 +783,17 @@ window.CONFIG = {
   presets: {
     relax: {
       settings: { relaxMode: true, oneTapDeliver: false, oneTapAction: false, tapPour: false, easyGrill: false, slowCustomers: false, fewerRequests: false,
-        bookPause: false, moreHearts: false, softFail: false, threeTrays: false, easyHints: false, lateAdd: true, showRecipe: true, realRecipes: false, patienceBoost: 0.5, heroFix: true },
+        bookPause: false, moreHearts: false, softFail: false, threeTrays: false, easyHints: false, lateAdd: true, showRecipe: true, realRecipes: false, patienceBoost: 0.5, helpLevel: 3 },
       events: { shiftEvent: 0.5, rush: 0.5, vip: 1, rival: 0, spill: 0, cat: 1, flirt: 1, helperMishap: 0, rent: 0.5, date: 2, takeout: 0.5, bulk: 0.5, reading: 1 }
     },
     normal: {
       settings: { relaxMode: false, oneTapDeliver: false, oneTapAction: false, tapPour: false, easyGrill: false, slowCustomers: false, fewerRequests: false,
-        bookPause: false, moreHearts: false, softFail: false, threeTrays: false, easyHints: false, lateAdd: true, showRecipe: true, realRecipes: false, patienceBoost: 0, heroFix: true },
+        bookPause: false, moreHearts: false, softFail: false, threeTrays: false, easyHints: false, lateAdd: true, showRecipe: true, realRecipes: false, patienceBoost: 0, helpLevel: 2 },
       events: { shiftEvent: 1, rush: 1, vip: 1, rival: 1, spill: 1, cat: 1, flirt: 1, helperMishap: 1, rent: 1, date: 1, takeout: 1, bulk: 1, reading: 1 }
     },
     hard: {
       settings: { relaxMode: false, oneTapDeliver: false, oneTapAction: false, tapPour: false, easyGrill: false, slowCustomers: false, fewerRequests: false,
-        bookPause: false, moreHearts: false, softFail: false, threeTrays: false, easyHints: false, lateAdd: false, showRecipe: false, realRecipes: true, patienceBoost: 0, heroFix: false },
+        bookPause: false, moreHearts: false, softFail: false, threeTrays: false, easyHints: false, lateAdd: false, showRecipe: false, realRecipes: true, patienceBoost: 0, helpLevel: 1 },
       events: { shiftEvent: 2, rush: 2, vip: 2, rival: 2, spill: 2, cat: 1, flirt: 1, helperMishap: 1, rent: 1, date: 1, takeout: 2, bulk: 2, reading: 1 }
     }
   },
