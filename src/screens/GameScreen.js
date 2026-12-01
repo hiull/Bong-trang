@@ -426,7 +426,10 @@ window.BT = window.BT || { Screens: {} };
         if (c.type && c.type.kind === "tomortle") return;
         if (c.pct() < CONFIG.heroFix.rescueAt && c.pending().length) this.heroTask(c, c.pending()[0], "rescue");
         // Mức Nhiều trở lên: khách chờ quá autoAt thì anh tự làm (khi đang rảnh)
-        else if (this.helpCfg.autoAt && c.pct() < 1 - this.helpCfg.autoAt && c.pending().length && !this.heroCur && !this.heroQueue.length) this.heroTask(c, c.pending()[0], "auto");
+        else if (this.helpCfg.autoAt && !this.tut && c.pct() < 1 - this.helpCfg.autoAt && !this.heroCur && !this.heroQueue.length) {
+          const it = c.pending().find((x) => !x.stationClaim && !this.bongHas(x));
+          if (it) this.heroTask(c, it, "auto");
+        }
       });
       // Bếp tập: khách tập không bao giờ bỏ đi
       if (this.practice) this.customers.forEach((c) => { if (c.state === "waiting") c.patience = c.max; });
@@ -1168,7 +1171,7 @@ window.BT = window.BT || { Screens: {} };
       this.heroCur = { task, left: task.kind === "topup" ? H.topUpSec : H.sec };
       BT.Audio.play("pop");
       const P = window.PERSONAL;
-      const lines = { fix: P.heroFixLines, topup: P.heroTopUpLines, make: P.heroMakeLines, rescue: P.heroRescueLines }[task.kind] || P.heroFixLines;
+      const lines = { fix: P.heroFixLines, topup: P.heroTopUpLines, make: P.heroMakeLines, auto: P.heroMakeLines, rescue: P.heroRescueLines }[task.kind] || P.heroFixLines;
       const box = UI.el("div", "hero-fix");
       box.appendChild(UI.icon("tomortle"));
       const txt = UI.el("div", "hero-fix-text");
@@ -1205,6 +1208,13 @@ window.BT = window.BT || { Screens: {} };
       }
       this.heroNext();
     }
+    // Bống đang làm món này (khay/vỉ/tủ giữ món cùng quầy, cùng đế hoặc đã đúng món) → anh không làm lại
+    bongHas(it) {
+      const r = UI.recipe(it.id);
+      const trays = this.trays.concat(this.grills || [], (this.held || []).filter(Boolean).map((h) => h.tray));
+      return trays.some((t) => t && !t.isEmpty() && t.zone === r.zone && (t.base === r.base || BT.Tray.evaluate(t, it).ok));
+    }
+
     // ---------------- Mức Tối đa: anh Hiếu đứng quầy riêng ----------------
     // Món chờ ở quầy z: khách đang chờ (không phải mèo/anh Hiếu), chưa xong, chưa ai nhận, đủ nguyên liệu
     stationItems(z) {
@@ -1212,7 +1222,7 @@ window.BT = window.BT || { Screens: {} };
       this.customers.filter((c) => c.state === "waiting" && !c.isCat && !c.heroFixing && !(c.type && c.type.kind === "tomortle"))
         .sort((a, b) => a.pct() - b.pct())
         .forEach((c) => c.pending().forEach((it) => {
-          if (it.stationClaim || UI.recipe(it.id).zone !== z) return;
+          if (it.stationClaim || it.helperBusy || UI.recipe(it.id).zone !== z || this.bongHas(it)) return;
           if (this.heroLack(this.heroUse(it, c.bulk > 1 ? c.bulk : 1))) return;
           out.push({ c, it });
         }));
@@ -1244,7 +1254,7 @@ window.BT = window.BT || { Screens: {} };
     }
     tickStation(dt) {
       const st = this.station;
-      if (this.isPaused()) return;
+      if (this.isPaused() || this.tut) return;   // đang hướng dẫn quầy mới: để Bống tự làm
       if (st.task) {
         const { c, item } = st.task;
         if (this.over || c.state !== "waiting" || item.done) this.stationCancel();
@@ -1299,6 +1309,7 @@ window.BT = window.BT || { Screens: {} };
       }
       const z = CONFIG.zones.find((x) => x.id === st.zone);
       this.stationEl.classList.toggle("idle", !st.task);
+      this.stationEl.style.display = st.zone ? "" : "none";   // chỉ 1 quầy: không có chỗ đứng riêng
       UI.setText(this.stationLabel, z ? UI.t("stationAt", { z: z.name }) : UI.t("stationNone"));
       const name = st.task ? UI.recipe(st.task.item.id).name : UI.t("stationIdle");
       if (this.stationDish.dataset.name !== name) { this.stationDish.dataset.name = name; UI.setText(this.stationDish, name); }
