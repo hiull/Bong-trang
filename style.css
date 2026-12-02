@@ -1968,6 +1968,7 @@ html.rm *, html.rm *::before, html.rm *::after { animation-duration: 0.01ms !imp
 .mcard .mback.tarot-back { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 2px solid #E7C76A;
   background: radial-gradient(circle at 50% 50%, #8E5BD8 0 24%, transparent 25%), repeating-linear-gradient(45deg, #4B2C82 0 7px, #5A378F 7px 14px); font-size: 22px; }
 .mcard:not(.up) { background: #4B2C82; box-shadow: 0 3px 0 #2E1A55; }
+.mcard.up .mback.tarot-back { display: none; }   /* lật lên: ẩn mặt lưng để thấy hình */
 
 /* Nút Nhờ anh Hiếu */
 .hero-btn { padding: 2px; }
