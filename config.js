@@ -139,6 +139,9 @@ window.CONFIG = {
     tomoFlirtFromDay: 3,
     tomoFlirtPerDay: 3,
     tomoFlirtSecret: 10,
+    flirtAskSec: 20,                // anh đứng chờ cạnh quầy bao lâu; không chạm thì anh đi, câu đố để dành
+    tomoFlirtMaxPerDay: 3,
+    tomoFlirtGap: 1 / 3,            // các lượt thả thính cách nhau ít nhất chừng này tiến độ ca
     tomoFlirtWindow: [0.15, 0.9],   // rải các lượt ghé trong khoảng 15%–90% tiến độ ca      // Ngày bí mật: anh ghé 3 lần, còn lại là nhóm bạn
     friendFromDay: 4,
     friendWeight: 0.6,            // tỉ lệ bạn bè so với 1 loại khách thường
@@ -662,13 +665,17 @@ window.CONFIG = {
 
   // Màn "Có gì mới": save cũ thấy một lần mỗi khi đổi version. go = nút "Thử ngay" mở đâu.
   whatsNew: {
-    version: "2.4",
+    version: "2.5",
     items: [
-      { icon: "💕", title: "Anh Hiếu giúp bao nhiêu", text: "Thanh 5 mức ở màn Chuẩn bị và Cài đặt: từ Nghỉ tới Tối đa. Ở mức Tối đa anh đứng một quầy riêng, tự nhận đơn và làm trọn món, như có hai người cùng bán.", go: "settings" },
-      { icon: "✨", title: "Không trừ phần thưởng", text: "Món anh Hiếu làm giờ vẫn được tip đủ. Anh giúp nhiều hay ít, tiền, sao và tim vàng vẫn tính như thường.", go: null }
+      { icon: "💌", title: "Anh Hiếu bớt chen ngang", text: "Anh ghé thả thính 1 lần mỗi ca (chỉnh 0–3 lần trong Cài đặt → Sự kiện), các lượt cách xa nhau. Anh đứng chờ ở góc quầy, Bống rảnh thì chạm vào mới mở câu đố; không chạm thì anh để dành lần sau.", go: "settings" },
+      { icon: "🔮", title: "Khách nhờ bói không dừng ca", text: "Khách xin bói giờ để lại nút nhỏ \"Khách nhờ bói\". Chạm vào lúc rảnh mới mở, không chạm thì một lúc sau tự mất.", go: null }
     ],
     // Các bản trước: gập lại, xem ở thẻ cuối → "Các bản trước"
     older: [
+      { version: "2.4", items: [
+        { icon: "💕", title: "Anh Hiếu giúp bao nhiêu", text: "Thanh 5 mức ở màn Chuẩn bị và Cài đặt: từ Nghỉ tới Tối đa. Ở mức Tối đa anh đứng một quầy riêng, tự nhận đơn và làm trọn món, như có hai người cùng bán.", go: "settings" },
+        { icon: "✨", title: "Không trừ phần thưởng", text: "Món anh Hiếu làm giờ vẫn được tip đủ. Anh giúp nhiều hay ít, tiền, sao và tim vàng vẫn tính như thường.", go: null }
+      ] },
       { version: "2.3", items: [
         { icon: "📖", title: "Sổ sách tiệm", text: "Sổ tay → Sổ sách: biểu đồ thu nhập 10 ca gần nhất, món bán chạy và quầy hay làm sai.", go: "ledger" },
         { icon: "🔮", title: "Sổ 22 lá & Sổ khách quen", text: "Album có Sổ 22 lá ghi lá Ẩn chính đã gặp, và Sổ khách quen để đọc lại chuyện của từng khách.", go: null },
@@ -720,7 +727,7 @@ window.CONFIG = {
 
   // Góc bói bài: từ cấp fromLevel, xác suất rate mỗi ca có một khách xin bói (xuất hiện ở tiến độ window).
   // Giải hợp tâm trạng khách: +tipGood (k); không hợp: +tipOk
-  reading: { fromLevel: 3, rate: 0.5, window: [0.3, 0.8], tipGood: 15, tipOk: 5 },
+  reading: { fromLevel: 3, rate: 0.5, window: [0.3, 0.8], tipGood: 15, tipOk: 5, askSec: 15 },
 
   // Tủ giữ món: từ cấp fromLevel, slots ô; để quá staleSec giây thì nguội (trừ 1 sao)
   hold: { fromLevel: 6, slots: 2, staleSec: 40 },
@@ -1426,7 +1433,10 @@ window.CONFIG = {
     ev_rival: "Quán đối thủ",
     ev_spill: "Vũng nước đổ",
     ev_cat: "Mèo hoang",
-    ev_flirt: "Anh Hiếu ghé thả thính",
+    ev_flirt: "Anh Hiếu ghé thả thính (mỗi ca)",
+    evTimes: "{n} lần",
+    flirtAsk: "💌 Anh có lời nhắn",
+    rdAsk: "🔮 Khách nhờ bói",
     ev_helperMishap: "Anh Hiếu đến trễ, làm đổ",
     ev_rent: "Tiền thuê nhà",
     ev_date: "Hẹn hò sau ca",

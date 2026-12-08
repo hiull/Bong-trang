@@ -156,10 +156,16 @@ window.BT = window.BT || { Screens: {} };
       const G = CONFIG.gameplay;
       // Lượt anh Hiếu ghé chỉ để thả thính: các mốc tiến độ ca (0–1)
       const [w0, w1] = G.tomoFlirtWindow;
-      const nFlirt = this.secret ? G.tomoFlirtSecret : (this.dayNum >= G.tomoFlirtFromDay ? Math.min(G.tomoFlirtPerDay * 2, Math.round(G.tomoFlirtPerDay * BT.ev("flirt") - 0.01)) : 0);
+      const nFlirt = this.secret ? G.tomoFlirtSecret : (this.dayNum >= G.tomoFlirtFromDay ? Math.max(0, Math.min(G.tomoFlirtMaxPerDay, Math.round(BT.ev("flirt")))) : 0);
       this.flirtAt = [];
-      for (let k = 0; k < nFlirt; k++) this.flirtAt.push(this.secret ? w0 + (k + 0.5) * (w1 - w0) / nFlirt : UI.rand(w0, w1));
-      this.flirtAt.sort((a, b) => a - b);
+      if (this.secret) { for (let k = 0; k < nFlirt; k++) this.flirtAt.push(w0 + (k + 0.5) * (w1 - w0) / nFlirt); }
+      else if (nFlirt === 1) this.flirtAt.push(UI.rand(w0, w1));
+      else if (nFlirt > 1) {
+        // Cách nhau ít nhất tomoFlirtGap tiến độ ca; phần dư dịch ngẫu nhiên cả cụm
+        const gap = Math.min(G.tomoFlirtGap, (w1 - w0) / (nFlirt - 1));
+        const start = w0 + Math.random() * Math.max(0, (w1 - w0) - gap * (nFlirt - 1));
+        for (let k = 0; k < nFlirt; k++) this.flirtAt.push(start + k * gap);
+      }
       this.flirtDone = 0;
       this.flirtActive = false;
       this.flirtIndex = -1;
@@ -497,10 +503,15 @@ window.BT = window.BT || { Screens: {} };
       this.tickTutorial();
       const allServed = this.spawned >= this.total && this.groupPending === 0 && this.customers.filter((c) => !c.isCat).length === 0 && !(this.takeouts && this.takeouts.length);
       // Tới mốc thả thính (hoặc hết khách mà còn lượt chưa ghé) → anh Hiếu vào khi tiệm đang rảnh tay
+      // Ca vô tận: mặc định 1 lần ~ mỗi 36 khách (3 lần ~ mỗi 12 khách)
+      const nF = Math.round(BT.ev("flirt"));
       const due = this.endless
-        ? this.dayNum >= G.tomoFlirtFromDay && this.stats.served >= (this.flirtDone + 1) * CONFIG.endless.flirtEvery
+        ? nF > 0 && this.dayNum >= G.tomoFlirtFromDay && this.stats.served >= (this.flirtDone + 1) * CONFIG.endless.flirtEvery * G.tomoFlirtMaxPerDay / nF
         : this.flirtDone < this.flirtAt.length && (allServed || this.done / this.total >= this.flirtAt[this.flirtDone]);
-      if (due && !this.flirtActive && !this.storyPending && !UI.modals.length && !this.shakeLayer && !this.tut) this.startFlirt();
+      // Ngày bí mật: anh vào thẳng; ngày thường: anh đứng chờ, Bống chạm mới mở câu đố (không dừng ca)
+      if (due && !this.flirtActive && !this.storyPending && !UI.modals.length && !this.shakeLayer && !this.tut) { if (this.secret) this.startFlirt(); else this.flirtAsk(); }
+      if (this.flirtAskEl) { this.flirtAskLeft -= dt; if (this.flirtAskLeft <= 0 || allServed) this.flirtAskEnd(); }
+      this.tickReadAsks(dt);
       if (allServed && this.flirtDone >= this.flirtAt.length && !this.flirtActive) this.finish(false);
     }
 
@@ -1658,7 +1669,7 @@ window.BT = window.BT || { Screens: {} };
       const G = CONFIG.gameplay;
       if (!c.ledgerDone) { c.ledgerDone = true; c.items.forEach((it) => this.noteLedger("dishes", it.id, c.bulk > 1 ? c.bulk : 1)); }
       // Khách xin bói: nhận món xong thì nhờ Bống bói một lá
-      if (c.reading && !c.readDone && !this.over) { c.readDone = true; this.scope.timeout(() => { if (!this.over) this.openReading(c); }, 0); }
+      if (c.reading && !c.readDone && !this.over) { c.readDone = true; this.readAsk(c); }
       if (c.vip && !c.vipPaid) {
         c.vipPaid = true;
         const v = c.vip;
@@ -1847,10 +1858,68 @@ window.BT = window.BT || { Screens: {} };
     }
 
     // ---------------- Anh Hiếu ghé thả thính ----------------
-    startFlirt() {
+    // Anh Hiếu đứng chờ ở góc quầy; chạm thì mở câu đố, không chạm thì một lúc sau anh đi (câu đố để dành)
+    flirtAsk() {
+      if (!BT.Flirt.list().length) { this.flirtDone++; return; }
+      this.flirtActive = true;
+      const v = UI.el("button", "flirt-visitor ask");
+      v.type = "button";
+      v.setAttribute("aria-label", UI.t("flirtAsk"));
+      v.appendChild(UI.el("div", "flirt-bubble", UI.t("flirtAsk")));
+      v.appendChild(UI.icon("tomortle", "flirt-avatar"));
+      v.appendChild(UI.icon("bouquet", "flirt-flower"));
+      v.addEventListener("click", () => {
+        if (this.flirtAskEl !== v || this.isPaused()) return;
+        this.flirtAskEl = null;
+        v.classList.remove("ask");
+        this.startFlirt(v);
+      });
+      this.front.appendChild(v);
+      void v.offsetWidth;
+      v.classList.add("in");
+      BT.Audio.play("heart");
+      this.flirtAskEl = v;
+      this.flirtAskLeft = CONFIG.gameplay.flirtAskSec;
+    }
+    flirtAskEnd() {
+      const v = this.flirtAskEl;
+      this.flirtAskEl = null;
+      this.flirtDone++;
+      if (v) { v.classList.add("out"); this.scope.timeout(() => v.remove(), 600); }
+      this.flirtActive = false;
+    }
+
+    // Khách xin bói: không dừng ca; nút nhỏ chờ Bống chạm (askSec giây)
+    readAsk(c) {
+      const b = UI.el("button", "rd-ask", UI.t("rdAsk"));
+      b.type = "button";
+      const ask = { b, c, left: CONFIG.reading.askSec };
+      b.addEventListener("click", () => {
+        if (this.isPaused() || this.over) return;
+        this.readAsks = this.readAsks.filter((x) => x !== ask);
+        b.remove();
+        this.openReading(c);
+      });
+      this.readAsks = this.readAsks || [];
+      this.readAsks.push(ask);
+      (this.front || this.el).appendChild(b);
+      BT.Audio.play("pop");
+    }
+    tickReadAsks(dt) {
+      if (!this.readAsks || !this.readAsks.length) return;
+      this.readAsks = this.readAsks.filter((a) => {
+        a.left -= dt;
+        if (a.left > 0 && !this.over) return true;
+        a.b.classList.add("out");
+        this.scope.timeout(() => a.b.remove(), 400);
+        return false;
+      });
+    }
+
+    startFlirt(visitor) {
       const i = BT.Flirt.take();
       this.flirtDone++;
-      if (i < 0) return;
+      if (i < 0) { if (visitor) visitor.remove(); this.flirtActive = false; return; }
       const G = CONFIG.gameplay;
       const M = CONFIG.money;
       const item = BT.Flirt.list()[i];
@@ -1858,15 +1927,20 @@ window.BT = window.BT || { Screens: {} };
       this.flirtActive = true;
       this.pauseReasons.add("flirt");
 
-      // Anh bước vào đứng trước quầy
-      const v = UI.el("div", "flirt-visitor");
-      v.appendChild(UI.el("div", "flirt-bubble", UI.t("flirtGreet")));
-      v.appendChild(UI.icon("tomortle", "flirt-avatar"));
-      v.appendChild(UI.icon("bouquet", "flirt-flower"));
-      this.front.appendChild(v);
-      void v.offsetWidth;
-      v.classList.add("in");
-      BT.Audio.play("heart");
+      // Anh bước vào đứng trước quầy (hoặc anh đang đứng chờ thì dùng luôn)
+      const v = visitor || UI.el("div", "flirt-visitor");
+      if (!visitor) {
+        v.appendChild(UI.el("div", "flirt-bubble", UI.t("flirtGreet")));
+        v.appendChild(UI.icon("tomortle", "flirt-avatar"));
+        v.appendChild(UI.icon("bouquet", "flirt-flower"));
+        this.front.appendChild(v);
+        void v.offsetWidth;
+        v.classList.add("in");
+        BT.Audio.play("heart");
+      } else {
+        const bb = v.querySelector(".flirt-bubble");
+        if (bb) UI.setText(bb, UI.t("flirtGreet"));
+      }
 
       const body = UI.el("div", "flirt");
       const who = UI.el("div", "flirt-who");

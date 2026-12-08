@@ -37,7 +37,7 @@ window.BT = window.BT || { Screens: {} };
         // Mức từng sự kiện: 0 Tắt · 0.5 Ít · 1 Vừa · 2 Nhiều
         events: { shiftEvent: 1, rush: 1, vip: 1, rival: 1, spill: 1, cat: 1, flirt: 1, helperMishap: 1, rent: 1, date: 1, takeout: 1, bulk: 1, reading: 1 }, patienceBoost: 0,
         relaxMode: false, oneTapDeliver: false, oneTapAction: false, tapPour: false, easyGrill: false, slowCustomers: false,
-        fewerRequests: false, bookPause: false, moreHearts: false, softFail: false, threeTrays: false, autoSeasonSkin: true, textScale: 1, reduceMotion: false, colorHelp: false, helpLevel: 2 },
+        fewerRequests: false, bookPause: false, moreHearts: false, softFail: false, threeTrays: false, autoSeasonSkin: true, textScale: 1, reduceMotion: false, colorHelp: false, helpLevel: 2, flirtCountV: true },
       tutorialDone: { cards: false, day1: false, day2: false, day4: false, day7: false, day16: false },
       endingSeen: false,
       appVersionSeen: CONFIG.version,
@@ -86,6 +86,12 @@ window.BT = window.BT || { Screens: {} };
   // Bản lưu trước thanh mức giúp: suy ra mức từ công tắc "Anh Hiếu sửa món" và việc phụ
   function migrateHelp(data) {
     data.settings = data.settings || {};
+    // Thả thính: trước là mức (0 / 0,5 / 1 / 2), giờ là số lần mỗi ca (0–3)
+    if (!data.settings.flirtCountV) {
+      const ev = data.settings.events;
+      if (ev && typeof ev.flirt === "number") ev.flirt = ev.flirt <= 0 ? 0 : ev.flirt >= 2 ? 3 : 1;
+      data.settings.flirtCountV = true;
+    }
     if (data.settings.helpLevel !== undefined) return;
     const fix = data.settings.heroFix !== false;
     const off = data.helper && data.helper.role === "off";

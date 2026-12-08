@@ -461,7 +461,10 @@ window.BT = window.BT || { Screens: {} };
         if (!S.settings.events) S.settings.events = {};
         const evNames = [1, 2, 0, 0.5].map((v) => CONFIG.texts.evLevels[String(v)]);
         BT.EVENT_KEYS.forEach((key) => {
-          const btn = cycler(UI.t("ev_" + key), "ev-btn", [1, 2, 0, 0.5], evNames, () => BT.ev(key), (v) => { S.settings.events[key] = v; });
+          // Thả thính: chọn số lần mỗi ca; các sự kiện khác: mức
+          const btn = key === "flirt"
+            ? cycler(UI.t("ev_" + key), "ev-btn", [1, 2, 3, 0], [1, 2, 3, 0].map((v) => v ? UI.t("evTimes", { n: v }) : CONFIG.texts.evLevels["0"]), () => BT.ev(key), (v) => { S.settings.events[key] = v; })
+            : cycler(UI.t("ev_" + key), "ev-btn", [1, 2, 0, 0.5], evNames, () => BT.ev(key), (v) => { S.settings.events[key] = v; });
           btn.dataset.ev = key;
         });
         body.appendChild(UI.el("div", "set-footer", UI.t("footer")));

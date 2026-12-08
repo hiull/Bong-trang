@@ -2097,3 +2097,12 @@ html.ch .che-cup .layer[data-abbr]::after { content: attr(data-abbr); font: 800 
 .help-step.on { background: var(--pink); color: #fff; box-shadow: 0 2px 0 var(--pink-dark); }
 .help-desc { font-size: var(--fs-s); line-height: 1.35; min-height: 2.7em; }
 .helper-roles { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+
+/* Anh Hiếu đứng chờ thả thính (không dừng ca): góc trái phía trên, chạm để mở */
+.flirt-visitor.ask { left: 2%; top: 7.5%; bottom: auto; margin-left: 0; width: auto; max-width: 46%; flex-direction: row; align-items: center; gap: 2px; pointer-events: auto; cursor: pointer; border: 0; background: transparent; padding: 0; z-index: 12; font: inherit; color: inherit; box-shadow: none; }
+.flirt-visitor.ask .flirt-avatar { width: 40px; height: 40px; flex: none; animation: hop 1.4s ease-in-out infinite; }
+.flirt-visitor.ask .flirt-flower { display: none; }
+.flirt-visitor.ask .flirt-bubble { width: auto; font-size: 12px; padding: 3px 8px; margin: 0; white-space: nowrap; }
+/* Khách nhờ bói: nút nhỏ chờ chạm */
+.rd-ask { position: absolute; right: 2%; top: 7.5%; z-index: 12; padding: 6px 12px; border: 2px solid #B39DDB; border-radius: 999px; background: #F3ECFF; color: #5E35B1; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 0 3px 0 #9575CD; animation: sparkle 1.6s ease-in-out infinite; }
+.rd-ask.out { opacity: 0; transition: opacity 0.35s; }

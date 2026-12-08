@@ -371,3 +371,13 @@ Chữ trong `personal.js` và `config.js` vẫn viết emoji bình thường (v�
 - **Bản lưu cũ** tự chuyển: đã tắt "Anh Hiếu sửa món" thì về mức Ít (Nghỉ nếu việc phụ cũng là nghỉ); còn lại về mức Vừa.
 - **Anh không giúp** ở Bếp tập, Ngày bí mật và Thử thách tuần "Bống tự lo".
 - **Chỉnh số liệu:** các mức nằm ở `helpLevels`, tốc độ đứng quầy ở `helpStation` trong `config.js`.
+
+## 24. Anh Hiếu thả thính & khách xin bói không chen ngang
+- **Số lần thả thính mỗi ca** (Cài đặt → Sự kiện): Tắt / 1 / 2 / 3 lần. Mặc định 1 lần; trước đây là 3 lần. Bản lưu cũ tự chuyển: Tắt → Tắt, Ít/Vừa → 1 lần, Nhiều → 3 lần.
+- **Các lượt cách nhau ít nhất 1/3 ca**, không dồn sát nhau.
+- **Không dừng ca:** tới lượt thì anh đứng chờ ở góc trên bên trái ("💌 Anh có lời nhắn"). Bống chạm vào lúc rảnh thì mới mở câu đố, lúc đó game mới tạm dừng.
+  - Không chạm trong 20 giây thì anh đi. Câu đố được để dành cho lần sau, không mất.
+  - Ngày bí mật giữ nguyên như cũ: anh vào thẳng.
+- **Ca vô tận:** 1 lần ứng với khoảng mỗi 36 khách, 3 lần ứng với khoảng mỗi 12 khách.
+- **Khách xin bói:** sau khi nhận món, khách để lại nút "🔮 Khách nhờ bói" ở góc trên bên phải. Chạm vào mới mở màn bói; không chạm thì nút tự mất sau 15 giây.
+- **Chỉnh số liệu** trong `config.js`: `gameplay.flirtAskSec`, `gameplay.tomoFlirtGap`, `reading.askSec`.
