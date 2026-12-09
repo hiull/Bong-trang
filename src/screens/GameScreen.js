@@ -50,32 +50,41 @@ window.BT = window.BT || { Screens: {} };
       // Đơn mang về & đơn sỉ (ca thường, Thử thách)
       const normalRun = ["story", "replay", "daily"].includes(run.mode);
       const TK = CONFIG.takeout;
-      const nT = normalRun && run.level >= TK.fromLevel ? (run.level >= TK.moreFromLevel ? 2 : 1) : 0;
-      const kT = Math.min(4, Math.floor(nT * BT.ev("takeout") + Math.random()));
+      // Cài đặt → Sự kiện: số lần mỗi ca (phần lẻ là xác suất)
+      const kT = normalRun && run.level >= TK.fromLevel ? Math.min(4, BT.evCount("takeout")) : 0;
       this.takeoutPlan = [];
-      for (let k = 0; k < (nT ? kT : 0); k++) this.takeoutPlan.push(UI.rand(TK.window[0], TK.window[1]));
+      for (let k = 0; k < kT; k++) this.takeoutPlan.push(UI.rand(TK.window[0], TK.window[1]));
       this.takeoutPlan.sort((a, b) => a - b);
       this.takeouts = [];
       const BK = CONFIG.bulk;
-      this.bulkPlan = normalRun && run.level >= BK.fromLevel && Math.random() < BK.rate * BT.ev("bulk") ? UI.rand(BK.at[0], BK.at[1]) : false;
+      this.bulkPlan = normalRun && run.level >= BK.fromLevel && BT.evCount("bulk") > 0 ? UI.rand(BK.at[0], BK.at[1]) : false;
       this.bulkDone = false;
       // Góc bói bài
       const RD = CONFIG.reading;
-      this.readingPlan = normalRun && run.level >= RD.fromLevel && BT.ev("reading") > 0 && Math.random() < RD.rate * BT.ev("reading") ? UI.rand(RD.window[0], RD.window[1]) : false;
-      this.readingDone = false;   // anh Hiếu phụ tiệm ca này
+      // Khách xin bói: số khách mỗi ca, rải đều trong khoảng window
+      const nR = normalRun && run.level >= RD.fromLevel ? Math.min(3, BT.evCount("reading")) : 0;
+      this.readingPlan = [];
+      for (let k = 0; k < nR; k++) this.readingPlan.push(RD.window[0] + (k + Math.random()) * (RD.window[1] - RD.window[0]) / nR);   // anh Hiếu phụ tiệm ca này
       // Giờ cao điểm, khách đặc biệt, thú cưng, kỷ lục
-      this.rushPlan = !this.secret && !this.endless && ["story", "replay", "daily"].includes(run.mode) && run.level >= CONFIG.rush.fromLevel
-        && BT.ev("rush") > 0 && (BT.ev("rush") >= 1 || Math.random() < BT.ev("rush"));
+      // Giờ cao điểm: 1 đợt ở giữa ca; 2 đợt thì một đợt đầu, một đợt cuối
+      const nRush = !this.secret && !this.endless && ["story", "replay", "daily"].includes(run.mode) && run.level >= CONFIG.rush.fromLevel ? Math.min(2, BT.evCount("rush")) : 0;
+      this.rushPlan = nRush === 1 ? [CONFIG.rush.window.slice()] : nRush >= 2 ? CONFIG.rush.windows2.map((w) => w.slice()) : [];
       this.rush = null;
-      this.rushDone = false;
       this.vipCame = false;
+      // Khách đặc biệt: có hay không trong ca này, tới lúc nào
+      const V0 = CONFIG.vipGuests;
+      this.vipPlan = !this.secret && !this.endless && run.level >= V0.fromLevel && BT.evCount("vip") > 0 ? UI.rand(V0.window[0], V0.window[1]) : false;
+      // Mèo hoang: số con mỗi ca, tới theo tiến độ ca
+      const nCat = !this.secret && !this.endless && this.dayNum >= CONFIG.customerTypes.meo_hoang.openDay ? Math.min(3, BT.evCount("cat")) : 0;
+      this.catPlan = [];
+      for (let k = 0; k < nCat; k++) this.catPlan.push(0.15 + (k + Math.random()) * 0.7 / nCat);
       this.petUsed = {};
       this.emptyFor = 0;
       const recBest = (run.mode === "story" || run.mode === "replay") ? (BT.MS.stateOf(run.season).best[run.ms] || null) : null;
       this.recordIncome = recBest && recBest.income > 0 ? recBest.income : 0;
       this.recordBroken = false;
       const RV = CONFIG.rival;
-      this.rivalPlan = run.mode === "story" && !run.scripted && (run.season || 1) >= 2 && run.cfg.day >= RV.fromDay && Math.random() < RV.rate * BT.ev("rival");
+      this.rivalPlan = run.mode === "story" && !run.scripted && (run.season || 1) >= 2 && run.cfg.day >= RV.fromDay && BT.evCount("rival") > 0;
       this.rival = null;
       this.rivalDone = false;
       this.dayCfg = run.cfg;
@@ -139,9 +148,9 @@ window.BT = window.BT || { Screens: {} };
       const I = CONFIG.incidents;
       this.spillAt = -1;
       this.spillLeft = 0;
-      if (!this.secret && !this.endless && !this.practice && this.dayNum >= I.fromDay && Math.random() < I.spillRate * BT.ev("spill")) {
+      if (!this.secret && !this.endless && !this.practice && this.dayNum >= I.fromDay && BT.evCount("spill") > 0) {
         this.spillAt = Math.max(1, Math.round(this.total * UI.rand(I.spillAtProgress[0], I.spillAtProgress[1])));
-        this.catsToday = G.catMaxPerDay;
+        this.catPlan = [];   // ngày có vũng nước: không có mèo (như trước)
       }
       this.build(root);
       if (this.helperOn) BT.Helper.attach(this);
@@ -477,9 +486,11 @@ window.BT = window.BT || { Screens: {} };
       // Chế độ dễ: hàng gợi ý nguyên liệu (cập nhật vài lần mỗi giây)
       this.hintT = (this.hintT || 0) - dt;
       if (this.hintT <= 0) { this.hintT = 0.25; this.renderHints(); }
-      if (this.rushPlan && !this.rush && !this.rushDone && this.total !== Infinity) {
+      if (this.rushPlan.length && !this.rush && this.total !== Infinity) {
         const pr = this.done / this.total;
-        if (pr >= CONFIG.rush.window[0] && pr < CONFIG.rush.window[1]) this.rushOn();
+        // bỏ các đợt đã lỡ (ca trôi quá nhanh), vào đợt đang tới giờ
+        while (this.rushPlan.length && pr >= this.rushPlan[0][1]) this.rushPlan.shift();
+        if (this.rushPlan.length && pr >= this.rushPlan[0][0]) { this.rushPlan.shift(); this.rushOn(); }
       }
       this.tickRush(dt);
       // Đơn mang về & đơn sỉ theo tiến độ ca
@@ -490,9 +501,9 @@ window.BT = window.BT || { Screens: {} };
           const seat = this.seats.findIndex((s) => s === null);
           if (seat >= 0) { this.bulkDone = true; this.spawnBulk(null, null, seat); }   // khách thêm, không đếm vào lượt
         }
-        if (this.readingPlan !== false && !this.readingDone && pr >= this.readingPlan) {
+        if (this.readingPlan.length && pr >= this.readingPlan[0]) {
           const seat = this.seats.findIndex((s) => s === null);
-          if (seat >= 0) { this.readingDone = true; this.spawnReader(seat); }   // khách thêm
+          if (seat >= 0) { this.readingPlan.shift(); this.spawnReader(seat); }   // khách thêm
         }
       }
       this.tickTakeouts(dt);
@@ -617,7 +628,10 @@ window.BT = window.BT || { Screens: {} };
       }
       // Mèo hoang hiếm (không tính vào số khách của ngày)
       const cat = CONFIG.customerTypes.meo_hoang;
-      if (!this.secret && this.groupPending === 0 && this.dayNum >= cat.openDay && this.catsToday < G.catMaxPerDay && Math.random() < cat.rareRate * BT.ev("cat")) {
+      // Ca thường: theo lịch catPlan; Ca vô tận: mỗi lượt khách có xác suất nhỏ (theo Cài đặt)
+      const catDue = this.endless ? Math.random() < cat.rareRate * BT.ev("cat") : this.catPlan.length && this.done / this.total >= this.catPlan[0];
+      if (!this.secret && this.groupPending === 0 && this.dayNum >= cat.openDay && catDue) {
+        if (!this.endless) this.catPlan.shift();
         this.catsToday++;
         this.spawn(seat, "meo_hoang", { items: [] });
         this.spawnTimer = this.nextGap();
@@ -637,7 +651,7 @@ window.BT = window.BT || { Screens: {} };
       if (special && special.kind === "tomortle" && this.tomoCame >= this.tomoWanted) special = null;
       // Khách đặc biệt hiếm
       const V = CONFIG.vipGuests;
-      if (!special && !this.vipCame && !this.secret && !this.endless && this.groupPending === 0 && this.dayNum >= V.fromLevel && Math.random() < V.rate * BT.ev("vip")) {
+      if (!special && !this.vipCame && this.vipPlan !== false && this.groupPending === 0 && this.done / this.total >= this.vipPlan) {
         const month = new Date().getMonth() + 1;
         const pool = V.list.filter((v) => !v.months || v.months.includes(month));
         if (pool.length) {
@@ -774,7 +788,7 @@ window.BT = window.BT || { Screens: {} };
     // ---------------- Giờ cao điểm ----------------
     rushOn() {
       if (this.rush || this.over) return;
-      this.rush = { left: CONFIG.rush.sec * Math.max(1, BT.ev("rush")) };
+      this.rush = { left: CONFIG.rush.sec };
       this.rush.el = UI.el("div", "rush");
       this.el.appendChild(this.rush.el);
       UI.setText(this.rush.el, UI.t("rushBanner", { s: Math.ceil(this.rush.left) }));
@@ -2897,7 +2911,7 @@ window.BT = window.BT || { Screens: {} };
 
       // Hẹn hò sau ca: qua mốc lớn, hoặc ngẫu nhiên sau ca thắng
       const majorCleared = !!(progress && progress.cleared && (MS.get(progress.cleared) || {}).major);
-      const dateOffer = passed && !this.secret && BT.ev("date") > 0 && (majorCleared || Math.random() < CONFIG.dateGame.rate * BT.ev("date"));
+      const dateOffer = passed && !this.secret && BT.ev("date") > 0 && (majorCleared || BT.evCount("date") > 0);
       const summary = {
         badges, dateOffer, side, cardSeason: S.season || 1,
         day: this.dayId, run, title: UI.runTitle(run), endSeason: S.season || 1, passed, lostHearts, stars, secret: this.secret,

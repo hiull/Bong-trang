@@ -35,7 +35,7 @@ window.BT = window.BT || { Screens: {} };
       dailyQuests: { date: "", list: [] },
       settings: { music: true, sfx: true, vibrate: true, fullscreen: true, easyHints: false, lateAdd: true, showRecipe: true, realRecipes: false, heroFix: true, holdCabinet: true, rhythm: true,
         // Mức từng sự kiện: 0 Tắt · 0.5 Ít · 1 Vừa · 2 Nhiều
-        events: { shiftEvent: 1, rush: 1, vip: 1, rival: 1, spill: 1, cat: 1, flirt: 1, helperMishap: 1, rent: 1, date: 1, takeout: 1, bulk: 1, reading: 1 }, patienceBoost: 0,
+        events: { shiftEvent: 0.6, rush: 1, vip: 0.4, rival: 0.25, spill: 0.35, cat: 0.5, flirt: 1, helperMishap: 0.1, rent: 1, date: 0.25, takeout: 1.5, bulk: 0.6, reading: 0.5 }, evCountV: true, patienceBoost: 0,
         relaxMode: false, oneTapDeliver: false, oneTapAction: false, tapPour: false, easyGrill: false, slowCustomers: false,
         fewerRequests: false, bookPause: false, moreHearts: false, softFail: false, threeTrays: false, autoSeasonSkin: true, textScale: 1, reduceMotion: false, colorHelp: false, helpLevel: 2, flirtCountV: true, musicVol: 0.7, sfxVol: 1 },
       tutorialDone: { cards: false, day1: false, day2: false, day4: false, day7: false, day16: false },
@@ -86,6 +86,13 @@ window.BT = window.BT || { Screens: {} };
   // Bản lưu trước thanh mức giúp: suy ra mức từ công tắc "Anh Hiếu sửa món" và việc phụ
   function migrateHelp(data) {
     data.settings = data.settings || {};
+    // Sự kiện: trước là mức nhân (×0 / ×0,5 / ×1 / ×2), giờ là số lần mỗi ca (CONFIG.eventOptions[k].from)
+    if (!data.settings.evCountV) {
+      const ev = data.settings.events;
+      const O = (window.CONFIG && CONFIG.eventOptions) || {};
+      if (ev) Object.keys(ev).forEach((k) => { const f = O[k] && O[k].from; if (f && typeof ev[k] === "number" && f[ev[k]] !== undefined) ev[k] = f[ev[k]]; });
+      data.settings.evCountV = true;
+    }
     // Âm lượng: trước là công tắc Bật/Tắt, giờ là thanh 0–1
     if (data.settings.musicVol === undefined) data.settings.musicVol = data.settings.music === false ? 0 : 0.7;
     if (data.settings.sfxVol === undefined) data.settings.sfxVol = data.settings.sfx === false ? 0 : 1;
@@ -329,7 +336,15 @@ window.BT = window.BT || { Screens: {} };
   BT.ev = function (key) {
     const e = BT.Save.state && BT.Save.state.settings.events;
     const v = e ? e[key] : undefined;
-    return typeof v === "number" ? v : 1;
+    if (typeof v === "number") return v;
+    const o = window.CONFIG && CONFIG.eventOptions && CONFIG.eventOptions[key];
+    return o ? o.def : 1;
+  };
+  // Số lần sự kiện trong ca: phần nguyên + (phần lẻ là xác suất có thêm 1 lần)
+  BT.evCount = function (key) {
+    const v = Math.max(0, BT.ev(key));
+    const n = Math.floor(v);
+    return n + (Math.random() < v - n ? 1 : 0);
   };
   BT.assist = function (key) {
     const st = (Save.state && Save.state.settings) || {};

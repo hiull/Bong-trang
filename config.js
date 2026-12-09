@@ -797,22 +797,39 @@ window.CONFIG = {
     { id: "crispy3", text: "Nướng giòn 3 bánh", fromLevel: 4 }
   ],
 
+  // Sự kiện: mỗi lựa chọn là số lần trung bình mỗi ca (phần lẻ = xác suất, vd 0.5 = nửa số ca có 1 lần);
+  // riêng rent là hệ số tiền thuê. from: cách đổi từ mức cũ (×0 / ×0,5 / ×1 / ×2) của bản lưu trước
+  eventOptions: {
+    shiftEvent:   { values: [0, 0.3, 0.6, 1], labels: ["Không", "Thỉnh thoảng (3/10 ca)", "Thường (6/10 ca)", "Mỗi ca"], def: 0.6, from: { 0: 0, 0.5: 0.3, 1: 0.6, 2: 1 } },
+    rush:         { values: [0, 0.5, 1, 2], labels: ["Không", "Nửa số ca", "1 đợt", "2 đợt"], def: 1, from: { 0: 0, 0.5: 0.5, 1: 1, 2: 2 } },
+    vip:          { values: [0, 0.2, 0.4, 1], labels: ["Không", "1 trong 5 ca", "2 trong 5 ca", "Mỗi ca"], def: 0.4, from: { 0: 0, 0.5: 0.2, 1: 0.4, 2: 1 } },
+    rival:        { values: [0, 0.15, 0.25, 0.5], labels: ["Không", "Hiếm", "1 trong 4 ca", "Nửa số ca"], def: 0.25, from: { 0: 0, 0.5: 0.15, 1: 0.25, 2: 0.5 } },
+    spill:        { values: [0, 0.35, 0.7, 1], labels: ["Không", "1 trong 3 ca", "7 trong 10 ca", "Mỗi ca"], def: 0.35, from: { 0: 0, 0.5: 0.35, 1: 0.35, 2: 0.7 } },
+    cat:          { values: [0, 0.5, 1, 2], labels: ["Không", "Nửa số ca", "1 con mỗi ca", "2 con mỗi ca"], def: 0.5, from: { 0: 0, 0.5: 0.5, 1: 0.5, 2: 1 } },
+    flirt:        { values: [0, 1, 2, 3], labels: ["Tắt", "1 lần", "2 lần", "3 lần"], def: 1, from: null },
+    helperMishap: { values: [0, 0.1, 0.25], labels: ["Không", "1 trong 10 ca", "1 trong 4 ca"], def: 0.1, from: { 0: 0, 0.5: 0.1, 1: 0.1, 2: 0.25 } },
+    rent:         { values: [0, 0.5, 1, 1.5], labels: ["Không thu", "Nửa tiền", "Đủ tiền", "Gấp rưỡi"], def: 1, from: { 0: 0, 0.5: 0.5, 1: 1, 2: 1.5 } },
+    date:         { values: [0, 0.25, 0.5, 1], labels: ["Không", "1 trong 4 ca", "Nửa số ca", "Sau mọi ca"], def: 0.25, from: { 0: 0, 0.5: 0.25, 1: 0.25, 2: 0.5 } },
+    takeout:      { values: [0, 1, 1.5, 2, 3], labels: ["Không", "1 đơn", "1–2 đơn", "2 đơn", "3 đơn"], def: 1.5, from: { 0: 0, 0.5: 1, 1: 1.5, 2: 3 } },
+    bulk:         { values: [0, 0.3, 0.6, 1], labels: ["Không", "1 trong 3 ca", "6 trong 10 ca", "Mỗi ca"], def: 0.6, from: { 0: 0, 0.5: 0.3, 1: 0.6, 2: 1 } },
+    reading:      { values: [0, 0.5, 1, 2], labels: ["Không", "Nửa số ca", "1 khách mỗi ca", "2 khách mỗi ca"], def: 0.5, from: { 0: 0, 0.5: 0.5, 1: 0.5, 2: 1 } }
+  },
   // Chế độ nhanh trong Cài đặt: đặt sẵn trợ giúp + mức sự kiện
   presets: {
     relax: {
       settings: { relaxMode: true, oneTapDeliver: false, oneTapAction: false, tapPour: false, easyGrill: false, slowCustomers: false, fewerRequests: false,
         bookPause: false, moreHearts: false, softFail: false, threeTrays: false, easyHints: false, lateAdd: true, showRecipe: true, realRecipes: false, patienceBoost: 0.5, helpLevel: 3 },
-      events: { shiftEvent: 0.5, rush: 0.5, vip: 1, rival: 0, spill: 0, cat: 1, flirt: 1, helperMishap: 0, rent: 0.5, date: 2, takeout: 0.5, bulk: 0.5, reading: 1 }
+      events: { shiftEvent: 0.3, rush: 0.5, vip: 0.4, rival: 0, spill: 0, cat: 0.5, flirt: 1, helperMishap: 0, rent: 0.5, date: 0.5, takeout: 1, bulk: 0.3, reading: 0.5 }
     },
     normal: {
       settings: { relaxMode: false, oneTapDeliver: false, oneTapAction: false, tapPour: false, easyGrill: false, slowCustomers: false, fewerRequests: false,
         bookPause: false, moreHearts: false, softFail: false, threeTrays: false, easyHints: false, lateAdd: true, showRecipe: true, realRecipes: false, patienceBoost: 0, helpLevel: 2 },
-      events: { shiftEvent: 1, rush: 1, vip: 1, rival: 1, spill: 1, cat: 1, flirt: 1, helperMishap: 1, rent: 1, date: 1, takeout: 1, bulk: 1, reading: 1 }
+      events: { shiftEvent: 0.6, rush: 1, vip: 0.4, rival: 0.25, spill: 0.35, cat: 0.5, flirt: 1, helperMishap: 0.1, rent: 1, date: 0.25, takeout: 1.5, bulk: 0.6, reading: 0.5 }
     },
     hard: {
       settings: { relaxMode: false, oneTapDeliver: false, oneTapAction: false, tapPour: false, easyGrill: false, slowCustomers: false, fewerRequests: false,
         bookPause: false, moreHearts: false, softFail: false, threeTrays: false, easyHints: false, lateAdd: false, showRecipe: false, realRecipes: true, patienceBoost: 0, helpLevel: 1 },
-      events: { shiftEvent: 2, rush: 2, vip: 2, rival: 2, spill: 2, cat: 1, flirt: 1, helperMishap: 1, rent: 1, date: 1, takeout: 2, bulk: 2, reading: 1 }
+      events: { shiftEvent: 1, rush: 2, vip: 1, rival: 0.5, spill: 0.7, cat: 0.5, flirt: 1, helperMishap: 0.1, rent: 1, date: 0.25, takeout: 3, bulk: 1, reading: 0.5 }
     }
   },
 
@@ -840,10 +857,10 @@ window.CONFIG = {
   ],
 
   // Giờ cao điểm: một đợt mỗi ca (khi tiến độ nằm trong window), khách nhanh gấp đôi, tip ×2
-  rush: { fromLevel: 4, window: [0.4, 0.6], sec: 20, spawnFactor: 0.5, tipMult: 2 },
+  rush: { fromLevel: 4, window: [0.4, 0.6], windows2: [[0.25, 0.4], [0.65, 0.8]], sec: 20, spawnFactor: 0.5, tipMult: 2 },
   // Khách đặc biệt hiếm (tối đa 1 người mỗi ca). reward: thưởng (k) khi phục vụ xong.
   vipGuests: {
-    rate: 0.04, fromLevel: 5,
+    rate: 0.04, fromLevel: 5, window: [0.2, 0.8],
     list: [
       { id: "critic", name: "Nhà phê bình ẩm thực", avatar: "🧑‍💼", doodle: "office_m", patience: 24, tip: [5, 8], self: "tôi", call: "chủ quán", reward: 50,
         lines: ["Tôi đến chấm điểm tiệm này. Cho tôi món ngon nhất nhé."] },

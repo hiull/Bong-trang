@@ -127,14 +127,15 @@ window.BT = window.BT || { Screens: {} };
       rnd = rnd || Math.random;
       const E = CONFIG.shiftEvents;
       // Cài đặt → Sự kiện: tắt thì luôn trời nắng bình thường; Ít/Nhiều nhân trọng số các sự kiện khác
-      const m = BT.ev("shiftEvent");
-      if (m <= 0) return "sunny";
-      const w = (id) => (id === "sunny" ? E[id].w : E[id].w * m);
-      let ids = Object.keys(E).filter((id) => E[id].fromLevel <= level);
+      // Cài đặt → Sự kiện: tỉ lệ số ca có sự kiện (không phải nắng thường); có thì chọn theo trọng số
+      const p = BT.ev("shiftEvent");
+      if (p <= 0) return "sunny";
+      let ids = Object.keys(E).filter((id) => id !== "sunny" && E[id].fromLevel <= level);
       if (ids.length > 1 && prev) ids = ids.filter((id) => id !== prev);
-      const total = ids.reduce((s, id) => s + w(id), 0);
+      if (!ids.length || rnd() >= p) return "sunny";
+      const total = ids.reduce((s, id) => s + E[id].w, 0);
       let r = rnd() * total;
-      for (const id of ids) { r -= w(id); if (r < 0) return id; }
+      for (const id of ids) { r -= E[id].w; if (r < 0) return id; }
       return ids[ids.length - 1];
     },
 
