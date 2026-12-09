@@ -667,7 +667,8 @@ window.CONFIG = {
   whatsNew: {
     version: "2.7",
     items: [
-      { icon: "✨", title: "Sự kiện theo số lần", text: "Cài đặt → Sự kiện giờ chọn đúng số lần mỗi ca: giờ cao điểm 0–2 đợt, mèo 0–2 con, khách xin bói 0–2 khách, đơn mang về 0–3 đơn… thay cho Tắt/Ít/Vừa/Nhiều.", go: "settings" }
+      { icon: "✨", title: "Sự kiện theo số lần", text: "Cài đặt → Sự kiện giờ chọn đúng số lần mỗi ca: giờ cao điểm 0–2 đợt, mèo 0–2 con, khách xin bói 0–2 khách, đơn mang về 0–3 đơn… thay cho Tắt/Ít/Vừa/Nhiều.", go: "settings" },
+      { icon: "💕", title: "Sửa vài lỗi nhỏ", text: "Ngày anh Hiếu bận luôn có ghi chú ở màn Chuẩn bị; bấm Chia sẻ ảnh hai lần không bị trùng; vuốt trong Cài đặt mượt hơn.", go: null }
     ],
     // Các bản trước: gập lại, xem ở thẻ cuối → "Các bản trước"
     older: [
