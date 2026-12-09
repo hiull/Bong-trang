@@ -430,7 +430,9 @@ window.BT = window.BT || { Screens: {} };
         if (c.state !== "waiting" || c.isCat) return;
         if (c.heroFixing) { c.patience = Math.max(c.patience, c.max * CONFIG.heroFix.keepPatience); return; }
         if (c.type && c.type.kind === "tomortle") return;
-        if (c.pct() < CONFIG.heroFix.rescueAt && c.pending().length) this.heroTask(c, c.pending()[0], "rescue");
+        // Cứu khách sắp bỏ đi: bỏ qua món anh đang làm ở quầy riêng (không tốn lượt cứu)
+        const rp = c.pending().find((x) => !x.stationClaim);
+        if (c.pct() < CONFIG.heroFix.rescueAt && rp) this.heroTask(c, rp, "rescue");
         // Mức Nhiều trở lên: khách chờ quá autoAt thì anh tự làm (khi đang rảnh)
         else if (this.helpCfg.autoAt && !this.tut && c.pct() < 1 - this.helpCfg.autoAt && !this.heroCur && !this.heroQueue.length) {
           const it = c.pending().find((x) => !x.stationClaim && !this.bongHas(x));

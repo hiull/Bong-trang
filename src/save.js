@@ -98,7 +98,8 @@ window.BT = window.BT || { Screens: {} };
     if (data.settings.helpLevel !== undefined) return;
     const fix = data.settings.heroFix !== false;
     const off = data.helper && data.helper.role === "off";
-    data.settings.helpLevel = fix ? 2 : off ? 0 : 1;
+    // Đang ở chế độ Thư giãn (có anh sửa món) → mức Nhiều, để chế độ nhanh vẫn nhận ra là Thư giãn
+    data.settings.helpLevel = fix ? (data.settings.relaxMode && !off ? 3 : 2) : off ? 0 : 1;
   }
 
   function merge(base, saved) {
@@ -172,6 +173,7 @@ window.BT = window.BT || { Screens: {} };
       this.state = defaults();
       if (this.available) { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + "_bk"); } catch (e) { /* bỏ qua */ } }
       if (BT.applyTextScale) BT.applyTextScale();
+      if (BT.Audio && BT.Audio.applySettings) BT.Audio.applySettings();   // âm lượng mặc định áp dụng ngay
     },
 
     // Ghi lại tiền & kho ở đầu ngày để nút "Làm lại ngày" quay về đúng chỗ này.

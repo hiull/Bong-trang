@@ -85,11 +85,12 @@ window.BT = window.BT || { Screens: {} };
           if (n >= 2) UI.setText(autoNote, UI.t("helperBoth", { r: BT.Helper.rolesFor(run).map((r) => UI.t("helperRole_" + r)).join(" · ") }));
         };
         hp.appendChild(UI.helpSlider(syncRoles));
+        // Ngày anh Hiếu bận: luôn báo, ở mọi mức giúp
+        if (run.cfg.helperOff) hp.appendChild(UI.el("div", "info-note helper-busy", UI.t("helperBusyNote")));
         hp.appendChild(autoNote);
         hp.appendChild(rolesBox);
         rolesBox.appendChild(UI.el("div", "helper-pick-title", UI.t("helperPick")));
-        if (run.cfg.helperOff) rolesBox.appendChild(UI.el("div", "info-note", UI.t("helperBusyNote")));
-        else {
+        if (!run.cfg.helperOff) {
           const row = UI.el("div", "helper-pick-row");
           const cur = BT.Helper.roleFor(lv);
           BT.Helper.roles(lv).forEach((role) => {

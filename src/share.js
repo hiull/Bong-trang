@@ -102,10 +102,11 @@ window.BT = window.BT || { Screens: {} };
         if (!pending && file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) pending = navigator.share({ files: [file], title: T("shareTitle") });
         if (pending) { await pending; return "shared"; }
       } catch (e) {
-        if (e && e.name === "AbortError") return "cancelled";
+        if (e && (e.name === "AbortError" || e.name === "InvalidStateError")) return "cancelled";
       }
+      if (!blob) throw new Error("blob");   // không tạo được ảnh (thiếu bộ nhớ…): báo lỗi, không lưu file rỗng
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob || new Blob());
+      a.href = URL.createObjectURL(blob);
       a.download = name;
       document.body.appendChild(a);
       a.click();
