@@ -74,17 +74,33 @@ window.BT = window.BT || { Screens: {} };
       return cv;
     },
 
+    // Vẽ sẵn ảnh (gọi khi mở Tổng kết): Safari chỉ mở bảng Chia sẻ ngay trong lượt chạm, không chờ vẽ được
+    prepare(s) {
+      const job = { s, file: null, blob: null };
+      job.ready = this.draw(s).then((cv) => new Promise((res) => cv.toBlob(res, "image/png"))).then((blob) => {
+        job.blob = blob;
+        const name = "bong-trang-" + Date.now() + ".png";
+        job.name = name;
+        job.file = blob && typeof File !== "undefined" ? new File([blob], name, { type: "image/png" }) : null;
+        return job;
+      }).catch(() => job);
+      this.cache = job;
+      return job.ready;
+    },
+
     // "shared" | "downloaded" | "cancelled"
     async share(s) {
-      const cv = await this.draw(s);
-      const blob = await new Promise((res) => cv.toBlob(res, "image/png"));
-      const name = "bong-trang-" + Date.now() + ".png";
-      const file = blob && typeof File !== "undefined" ? new File([blob], name, { type: "image/png" }) : null;
+      // Ảnh đã vẽ sẵn → gọi bảng Chia sẻ ngay (trước mọi await) để còn trong lượt chạm
+      let job = this.cache && this.cache.s === s && this.cache.file ? this.cache : null;
+      let pending = null;
+      if (job && navigator.share && navigator.canShare && navigator.canShare({ files: [job.file] })) pending = navigator.share({ files: [job.file], title: T("shareTitle") });
+      if (!job) { job = await this.prepare(s); }
+      const blob = job.blob;
+      const name = job.name || "bong-trang-" + Date.now() + ".png";
+      const file = job.file;
       try {
-        if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: T("shareTitle") });
-          return "shared";
-        }
+        if (!pending && file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) pending = navigator.share({ files: [file], title: T("shareTitle") });
+        if (pending) { await pending; return "shared"; }
       } catch (e) {
         if (e && e.name === "AbortError") return "cancelled";
       }
@@ -93,7 +109,7 @@ window.BT = window.BT || { Screens: {} };
       a.download = name;
       document.body.appendChild(a);
       a.click();
-      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 40000);   // Safari/Firefox có thể còn đang đọc file
       return "downloaded";
     }
   };
