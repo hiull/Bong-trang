@@ -381,3 +381,13 @@ Chữ trong `personal.js` và `config.js` vẫn viết emoji bình thường (v�
 - **Ca vô tận:** 1 lần ứng với khoảng mỗi 36 khách, 3 lần ứng với khoảng mỗi 12 khách.
 - **Khách xin bói:** sau khi nhận món, khách để lại nút "🔮 Khách nhờ bói" ở góc trên bên phải. Chạm vào mới mở màn bói; không chạm thì nút tự mất sau 15 giây.
 - **Chỉnh số liệu** trong `config.js`: `gameplay.flirtAskSec`, `gameplay.tomoFlirtGap`, `reading.askSec`.
+
+## 25. Âm lượng, ảnh tổng kết & Vòng mới+ dễ thở hơn
+- **Âm lượng** (Cài đặt → Chung): thanh kéo 0–100% riêng cho nhạc nền và tiếng hiệu ứng, thay cho nút Bật/Tắt.
+  - Kéo nhạc về 0 là tắt nhạc; kéo lên lại thì nhạc phát tiếp đúng bài.
+  - Bản lưu cũ đang tắt nhạc hoặc tiếng thì về 0%, còn lại nhạc 70%, tiếng 100%.
+- **Chia sẻ ảnh** (màn Tổng kết, trừ Ngày bí mật): tạo ngay trên máy một tấm ảnh vuông 1080×1080, gồm tên tiệm, tên ca, doanh thu / mục tiêu, sao, số khách, món bán chạy nhất trong ca và ngày.
+  - Trên điện thoại ảnh mở bằng bảng Chia sẻ; máy không chia sẻ được thì ảnh được tải về.
+  - Code vẽ ảnh ở `src/share.js`.
+- **Vòng mới+:** mỗi vòng mục tiêu chỉ +4%, khách bớt kiên nhẫn 3% (sàn 0,92), đến dày hơn 2% (sàn 0,92). Trước đây là +12% / 6% / 5%.
+  - Bot mô phỏng: Vòng 2 gần như ngang vòng đầu; Vòng 6 cuối Mùa 2–3 đạt khoảng 0,75–0,8 lần tỉ lệ của vòng đầu.

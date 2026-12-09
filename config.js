@@ -665,13 +665,18 @@ window.CONFIG = {
 
   // Màn "Có gì mới": save cũ thấy một lần mỗi khi đổi version. go = nút "Thử ngay" mở đâu.
   whatsNew: {
-    version: "2.5",
+    version: "2.6",
     items: [
-      { icon: "💌", title: "Anh Hiếu bớt chen ngang", text: "Anh ghé thả thính 1 lần mỗi ca (chỉnh 0–3 lần trong Cài đặt → Sự kiện), các lượt cách xa nhau. Anh đứng chờ ở góc quầy, Bống rảnh thì chạm vào mới mở câu đố; không chạm thì anh để dành lần sau.", go: "settings" },
-      { icon: "🔮", title: "Khách nhờ bói không dừng ca", text: "Khách xin bói giờ để lại nút nhỏ \"Khách nhờ bói\". Chạm vào lúc rảnh mới mở, không chạm thì một lúc sau tự mất.", go: null }
+      { icon: "🎵", title: "Chỉnh âm lượng", text: "Cài đặt → Chung giờ có hai thanh kéo: nhạc nền và tiếng hiệu ứng, từ 0 đến 100%.", go: "settings" },
+      { icon: "⭐", title: "Chia sẻ ảnh tổng kết", text: "Hết ca bấm \"Chia sẻ ảnh\" để gửi một tấm ảnh nhỏ: doanh thu, sao, số khách và món bán chạy nhất.", go: null },
+      { icon: "✨", title: "Vòng mới+ dễ thở hơn", text: "Mỗi vòng mới chỉ khó hơn một chút: mục tiêu +4%, khách bớt kiên nhẫn ít hơn.", go: null }
     ],
     // Các bản trước: gập lại, xem ở thẻ cuối → "Các bản trước"
     older: [
+      { version: "2.5", items: [
+        { icon: "💌", title: "Anh Hiếu bớt chen ngang", text: "Anh ghé thả thính 1 lần mỗi ca (chỉnh 0–3 lần trong Cài đặt → Sự kiện), các lượt cách xa nhau. Anh đứng chờ ở góc quầy, Bống rảnh thì chạm vào mới mở câu đố; không chạm thì anh để dành lần sau.", go: "settings" },
+        { icon: "🔮", title: "Khách nhờ bói không dừng ca", text: "Khách xin bói giờ để lại nút nhỏ \"Khách nhờ bói\". Chạm vào lúc rảnh mới mở, không chạm thì một lúc sau tự mất.", go: null }
+      ] },
       { version: "2.4", items: [
         { icon: "💕", title: "Anh Hiếu giúp bao nhiêu", text: "Thanh 5 mức ở màn Chuẩn bị và Cài đặt: từ Nghỉ tới Tối đa. Ở mức Tối đa anh đứng một quầy riêng, tự nhận đơn và làm trọn món, như có hai người cùng bán.", go: "settings" },
         { icon: "✨", title: "Không trừ phần thưởng", text: "Món anh Hiếu làm giờ vẫn được tip đủ. Anh giúp nhiều hay ít, tiền, sao và tim vàng vẫn tính như thường.", go: null }
