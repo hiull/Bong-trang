@@ -908,7 +908,7 @@ window.BT = window.BT || { Screens: {} };
     // Ca vô tận: đổi biến cố
     switchEvent() {
       const d = this.dayCfg;
-      const ev = BT.MS.pickEvent(this.dayNum, d.weather);
+      const ev = BT.MS.pickEvent(this.dayNum, d.weather, null, true);
       ["tipMult", "drinkWeight", "ratingWeight", "grillWeight", "groupOf"].forEach((k) => { delete d[k]; });
       d.tipMult = 1;
       const E = CONFIG.shiftEvents[ev] || {};

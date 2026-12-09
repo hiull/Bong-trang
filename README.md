@@ -391,3 +391,27 @@ Chữ trong `personal.js` và `config.js` vẫn viết emoji bình thường (v�
   - Code vẽ ảnh ở `src/share.js`.
 - **Vòng mới+:** mỗi vòng mục tiêu chỉ +4%, khách bớt kiên nhẫn 3% (sàn 0,92), đến dày hơn 2% (sàn 0,92). Trước đây là +12% / 6% / 5%.
   - Bot mô phỏng: Vòng 2 gần như ngang vòng đầu; Vòng 6 cuối Mùa 2–3 đạt khoảng 0,75–0,8 lần tỉ lệ của vòng đầu.
+
+## 26. Sự kiện chọn theo số lần mỗi ca
+- **Cài đặt → Sự kiện:** mỗi sự kiện chọn đúng số lần hoặc tỉ lệ số ca, thay cho Tắt/Ít/Vừa/Nhiều. Mặc định là chế độ Bình thường.
+
+| Sự kiện | Lựa chọn (mặc định) |
+|---|---|
+| Sự kiện đầu ca | Không · Thỉnh thoảng (3/10 ca) · **Thường (6/10 ca)** · Mỗi ca |
+| Giờ cao điểm | Không · Nửa số ca · **1 đợt** · 2 đợt |
+| Khách đặc biệt | Không · 1 trong 5 ca · **2 trong 5 ca** · Mỗi ca |
+| Quán đối thủ | Không · Hiếm · **1 trong 4 ca** · Nửa số ca |
+| Vũng nước | Không · **1 trong 3 ca** · 7 trong 10 ca · Mỗi ca |
+| Mèo hoang | Không · **Nửa số ca** · 1 con mỗi ca · 2 con mỗi ca |
+| Anh Hiếu thả thính | Tắt · **1 lần** · 2 lần · 3 lần |
+| Anh Hiếu đến trễ / làm đổ | Không · **1 trong 10 ca** · 1 trong 4 ca |
+| Tiền thuê nhà | Không thu · Nửa tiền · **Đủ tiền** · Gấp rưỡi |
+| Hẹn hò sau ca | Không · **1 trong 4 ca** · Nửa số ca · Sau mọi ca |
+| Đơn mang về | Không · 1 đơn · **1–2 đơn** · 2 đơn · 3 đơn |
+| Đơn sỉ | Không · 1 trong 3 ca · **6 trong 10 ca** · Mỗi ca |
+| Khách xin bói | Không · **Nửa số ca** · 1 khách mỗi ca · 2 khách mỗi ca |
+
+- Mèo, khách xin bói, khách đặc biệt, giờ cao điểm và đơn mang về được xếp lịch theo tiến độ ca, nên ra đúng số lần đã chọn. Với 2 đợt, giờ cao điểm có một đợt đầu ca và một đợt cuối ca.
+- Ca vô tận vẫn đổi biến cố định kỳ; mỗi lần đổi luôn ra một biến cố, trừ khi chọn "Không".
+- Bản lưu cũ tự chuyển (ví dụ: mức Nhiều của giờ cao điểm thành 2 đợt).
+- Các lựa chọn nằm ở `eventOptions` trong `config.js`.

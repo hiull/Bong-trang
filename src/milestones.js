@@ -123,7 +123,8 @@ window.BT = window.BT || { Screens: {} };
       return { before, after: { index: st.index, progress: st.progress }, cleared };
     },
 
-    pickEvent(level, prev, rnd) {
+    // force: Ca vô tận đổi biến cố giữa ca → luôn ra một biến cố (nếu không chọn Không)
+    pickEvent(level, prev, rnd, force) {
       rnd = rnd || Math.random;
       const E = CONFIG.shiftEvents;
       // Cài đặt → Sự kiện: tắt thì luôn trời nắng bình thường; Ít/Nhiều nhân trọng số các sự kiện khác
@@ -132,7 +133,8 @@ window.BT = window.BT || { Screens: {} };
       if (p <= 0) return "sunny";
       let ids = Object.keys(E).filter((id) => id !== "sunny" && E[id].fromLevel <= level);
       if (ids.length > 1 && prev) ids = ids.filter((id) => id !== prev);
-      if (!ids.length || rnd() >= p) return "sunny";
+      if (!ids.length || (!force && rnd() >= p)) return "sunny";
+      if (force && ids.length === 1 && ids[0] === prev) return "sunny";   // chỉ có một biến cố: đổi qua lại với nắng
       const total = ids.reduce((s, id) => s + E[id].w, 0);
       let r = rnd() * total;
       for (const id of ids) { r -= E[id].w; if (r < 0) return id; }

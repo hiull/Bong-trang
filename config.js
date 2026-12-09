@@ -665,14 +665,17 @@ window.CONFIG = {
 
   // Màn "Có gì mới": save cũ thấy một lần mỗi khi đổi version. go = nút "Thử ngay" mở đâu.
   whatsNew: {
-    version: "2.6",
+    version: "2.7",
     items: [
-      { icon: "🎵", title: "Chỉnh âm lượng", text: "Cài đặt → Chung giờ có hai thanh kéo: nhạc nền và tiếng hiệu ứng, từ 0 đến 100%.", go: "settings" },
-      { icon: "⭐", title: "Chia sẻ ảnh tổng kết", text: "Hết ca bấm \"Chia sẻ ảnh\" để gửi một tấm ảnh nhỏ: doanh thu, sao, số khách và món bán chạy nhất.", go: null },
-      { icon: "✨", title: "Vòng mới+ dễ thở hơn", text: "Mỗi vòng mới chỉ khó hơn một chút: mục tiêu +4%, khách bớt kiên nhẫn ít hơn.", go: null }
+      { icon: "✨", title: "Sự kiện theo số lần", text: "Cài đặt → Sự kiện giờ chọn đúng số lần mỗi ca: giờ cao điểm 0–2 đợt, mèo 0–2 con, khách xin bói 0–2 khách, đơn mang về 0–3 đơn… thay cho Tắt/Ít/Vừa/Nhiều.", go: "settings" }
     ],
     // Các bản trước: gập lại, xem ở thẻ cuối → "Các bản trước"
     older: [
+      { version: "2.6", items: [
+        { icon: "🎵", title: "Chỉnh âm lượng", text: "Cài đặt → Chung giờ có hai thanh kéo: nhạc nền và tiếng hiệu ứng, từ 0 đến 100%.", go: "settings" },
+        { icon: "⭐", title: "Chia sẻ ảnh tổng kết", text: "Hết ca bấm \"Chia sẻ ảnh\" để gửi một tấm ảnh nhỏ: doanh thu, sao, số khách và món bán chạy nhất.", go: null },
+        { icon: "✨", title: "Vòng mới+ dễ thở hơn", text: "Mỗi vòng mới chỉ khó hơn một chút: mục tiêu +4%, khách bớt kiên nhẫn ít hơn.", go: null }
+      ] },
       { version: "2.5", items: [
         { icon: "💌", title: "Anh Hiếu bớt chen ngang", text: "Anh ghé thả thính 1 lần mỗi ca (chỉnh 0–3 lần trong Cài đặt → Sự kiện), các lượt cách xa nhau. Anh đứng chờ ở góc quầy, Bống rảnh thì chạm vào mới mở câu đố; không chạm thì anh để dành lần sau.", go: "settings" },
         { icon: "🔮", title: "Khách nhờ bói không dừng ca", text: "Khách xin bói giờ để lại nút nhỏ \"Khách nhờ bói\". Chạm vào lúc rảnh mới mở, không chạm thì một lúc sau tự mất.", go: null }
