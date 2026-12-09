@@ -99,9 +99,9 @@ window.BT = window.BT || { Screens: {} };
     applySettings() {
       if (!this.ctx) return;
       const s = BT.Save.state.settings;
-      this.sfxGain.gain.value = s.sfx ? 1 : 0;
-      this.musicGain.gain.value = s.music ? 1 : 0;
-      if (!s.music) this.stopMusic();
+      this.sfxGain.gain.value = BT.vol("sfx");
+      this.musicGain.gain.value = BT.vol("music");
+      if (BT.vol("music") <= 0) this.stopMusic();
       else if (this.wanted && this.playing !== this.wanted) this.music(this.wanted, true);
     },
 
@@ -142,7 +142,7 @@ window.BT = window.BT || { Screens: {} };
     },
 
     play(name) {
-      if (!this.ctx || !BT.Save.state.settings.sfx) return;
+      if (!this.ctx || BT.vol("sfx") <= 0) return;
       const s = SFX[name];
       if (!s) return;
       try {
@@ -174,7 +174,7 @@ window.BT = window.BT || { Screens: {} };
     // ---------- Nhạc nền ----------
     music(name, force) {
       this.wanted = name;
-      if (!this.ctx || !BT.Save.state.settings.music) return;
+      if (!this.ctx || BT.vol("music") <= 0) return;
       if (this.playing === name && !force) return;
       this.stopMusic();
       if (!name || !MUSIC[name]) return;

@@ -419,8 +419,32 @@ window.BT = window.BT || { Screens: {} };
           return btn;
         };
         // ---- Tab Chung ----
-        toggle("music", UI.t("setMusic"));
-        toggle("sfx", UI.t("setSfx"));
+        // Âm lượng nhạc & hiệu ứng (0–100%)
+        const volRow = (kind, label) => {
+          const row = UI.el("div", "set-row vol-row");
+          const key = kind + "Vol";
+          const name = UI.el("span", "set-label", label);
+          const val = UI.el("span", "vol-val");
+          const r = document.createElement("input");
+          r.type = "range"; r.min = "0"; r.max = "100"; r.step = "10";
+          r.setAttribute("aria-label", label);
+          const draw = () => { const v = Math.round(BT.vol(kind) * 100); r.value = String(v); val.textContent = v + "%"; };
+          const apply = (final) => {
+            const v = Math.round(Number(r.value)) / 100;
+            S.settings[key] = v;
+            S.settings[kind] = v > 0;
+            val.textContent = Math.round(v * 100) + "%";
+            BT.Audio.applySettings();
+            if (final) { BT.Save.persist(); if (kind === "sfx") BT.Audio.play("tap"); }
+          };
+          r.addEventListener("input", () => apply(false));
+          r.addEventListener("change", () => apply(true));
+          draw();
+          row.appendChild(name); row.appendChild(r); row.appendChild(val);
+          pane.appendChild(row);
+        };
+        volRow("music", UI.t("setMusicVol"));
+        volRow("sfx", UI.t("setSfxVol"));
         if (navigator.vibrate) toggle("vibrate", UI.t("setVibrate"));
         if (BT.Fullscreen.supported()) toggle("fullscreen", UI.t("setFullscreen"));
         toggle("autoSeasonSkin", UI.t("setAutoSeasonSkin"));
