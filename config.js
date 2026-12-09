@@ -895,7 +895,7 @@ window.CONFIG = {
 
   // 15 Ngày bán hàng + Ngày bí mật (Mục 10). target = mục tiêu doanh thu (k).
   // Vòng mới+: mỗi vòng mục tiêu +12%, khách kém kiên nhẫn 6% (sàn 0.82), đến dày hơn 5% (sàn 0.85); tính tối đa 5 vòng
-  ngPlus: { targetStep: 0.05, patienceStep: 0.03, patienceMin: 0.9, spawnStep: 0.02, spawnMin: 0.92, maxRound: 5 },
+  ngPlus: { targetStep: 0.04, patienceStep: 0.03, patienceMin: 0.92, spawnStep: 0.02, spawnMin: 0.92, maxRound: 5 },
   // Sổ sách tiệm: giữ bao nhiêu ca, biểu đồ hiện bao nhiêu ca
   ledger: { keep: 30, show: 10 },
   // Trải bài tuần: giữ bao nhiêu tuần trong Sổ trải bài
