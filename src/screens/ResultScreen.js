@@ -186,6 +186,11 @@ window.BT = window.BT || { Screens: {} };
       const row2 = UI.el("div", "foot-row");
       if (s.endless || (s.run && s.run.mode === "daily")) row2.appendChild(UI.button(UI.t("btnToMenu"), "btn-white", () => router.backTo("Menu")));
       else row2.appendChild(UI.button(UI.t("btnToMap"), "btn-white", () => router.backTo("Map")));
+      // Chia sẻ ảnh tổng kết (trừ Ngày bí mật)
+      if (!s.secret) row2.appendChild(UI.button(UI.t("shareBtn"), "btn-purple share-btn", () => {
+        BT.Audio.play("tap");
+        BT.ShareCard.share(s).then((r) => { if (r === "downloaded") UI.toast(UI.t("shareSaved"), 2400); }).catch(() => UI.toast(UI.t("shareFail"), 2400));
+      }));
       foot.appendChild(row2);
       el.appendChild(foot);
       root.appendChild(el);

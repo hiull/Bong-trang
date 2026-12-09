@@ -17,6 +17,7 @@ const PRECACHE = [
   "src/milestones.js",
   "src/helper.js",
   "src/fun.js",
+  "src/share.js",
   "src/safety.js",
   "src/audio.js",
   "src/components/UI.js",

@@ -2787,7 +2787,7 @@ window.BT = window.BT || { Screens: {} };
         weekly: this.run.weekly || null, weekBest: claim.weekBest, weekBestN: this.run.weekly ? S.endless.week.best : 0,
         memory: newMemory, ending, minor, card2, memory2: newMemory2, helperChapter, petCoins, units, progress, need: MS.need(progress.before.index), levelUp,
         income, kept: income, target: 0, revenue: this.stats.revenue, tips: this.stats.tips, expense: this.stats.expense,
-        net: income - this.stats.expense, total: served, walkouts: this.stats.walkouts, avgRating: avg
+        net: income - this.stats.expense, total: served, walkouts: this.stats.walkouts, avgRating: avg, topDish: this.topDish || null
       };
       this.el.appendChild(UI.el("div", "end-banner", UI.t(this.hearts <= 0 ? "endlessOver" : "endlessStop")));
       BT.Audio.play("win");
@@ -2802,6 +2802,8 @@ window.BT = window.BT || { Screens: {} };
       const M = CONFIG.money;
       const d = this.dayCfg;
       const income = this.income();
+      // Món bán chạy nhất trong ca (cho ảnh tổng kết)
+      if (this.ledgerAdd) { const D = this.ledgerAdd.dishes; this.topDish = Object.keys(D).filter((id) => CONFIG.recipes.some((r) => r.id === id)).sort((a, b) => D[b] - D[a])[0] || null; }
       this.commitLedger();
       if (!this.practice) BT.Fun.addLedgerShift({ t: UI.runTitle(this.run), inc: income, tgt: this.endless ? 0 : (d.target || 0), served: this.stats.served, walk: this.stats.walkouts });
       if (this.endless) { this.finishEndless(income); return; }
@@ -2902,7 +2904,7 @@ window.BT = window.BT || { Screens: {} };
         income, kept, target: d.target,
         revenue: this.stats.revenue, tips: this.stats.tips, expense: this.stats.expense,
         net: kept - this.stats.expense,
-        served: this.stats.served, total: this.total, walkouts: this.stats.walkouts, avgRating: avg
+        served: this.stats.served, total: this.total, walkouts: this.stats.walkouts, avgRating: avg, topDish: this.topDish || null
       };
 
       const banner = UI.el("div", "end-banner" + (lostHearts ? " lose" : ""), lostHearts ? UI.t("endLose") : UI.t("endWin"));
