@@ -709,6 +709,7 @@ window.BT = window.BT || { Screens: {} };
       if (empty) out.push(r.base);
       if (req.pour && (empty || !t.poured)) out.push(req.pour);
       if (req.scoop && (empty || !t.scooped || t.fill < CONFIG.gameplay.scoopBand[0] - 1e-9)) out.push(req.scoop);
+      if (req.batter && (empty || !t.batter)) out.push(req.batter);
       if (r.zone === "che") out.push(...req.layers.slice(empty ? 0 : t.layers.length));
       else {
         const ids = Object.keys(req.need).sort((a, b) => (a === "trung_cut" ? -1 : b === "trung_cut" ? 1 : 0));
@@ -902,11 +903,11 @@ window.BT = window.BT || { Screens: {} };
     canMake(r) {
       if (r.combo) {
         const all = [];
-        r.combo.forEach((id) => { const x = UI.recipe(id); all.push(x.base, ...(x.toppings || []), ...(x.finish || []).map((f) => String(f).replace(/^(rot|muc):/, ""))); });
+        r.combo.forEach((id) => { const x = UI.recipe(id); all.push(x.base, ...(x.toppings || []), ...(x.finish || []).map((f) => String(f).replace(/^(rot|muc|trang):/, ""))); });
         const miss = [...new Set(all.filter((id) => id && CONFIG.ingredients[id] && BT.Save.stock(id) <= 0))];
         return miss.reduce((sum, id) => sum + UI.ing(id).price, 0) <= this.S.wallet;
       }
-      const ids = [r.base].concat(r.toppings || [], (r.finish || []).map((f) => String(f).replace(/^(rot|muc):/, "")))
+      const ids = [r.base].concat(r.toppings || [], (r.finish || []).map((f) => String(f).replace(/^(rot|muc|trang):/, "")))
         .filter((id) => id && CONFIG.ingredients[id]);
       const missing = [...new Set(ids)].filter((id) => BT.Save.stock(id) <= 0);
       return missing.reduce((sum, id) => sum + UI.ing(id).price, 0) <= this.S.wallet;
@@ -1109,7 +1110,7 @@ window.BT = window.BT || { Screens: {} };
         const key = {
           notOrdered: "wrongNotOrdered", missing: "wrongMissing", extra: "wrongExtra", notMixed: "wrongNotMixed",
           notRolled: "wrongNotRolled", notCooked: "wrongNotCooked", burnt: "wrongBurnt", notCrispy: "wrongNotCrispy",
-          order: "wrongOrder", underfill: "wrongUnderfill", spilt: "wrongSpilt"
+          order: "wrongOrder", underfill: "wrongUnderfill", spilt: "wrongSpilt", notSpread: "wrongNotSpread"
         }[bad.reason];
         if (bad.reason === "order") UI.toast(UI.t("badOrder", { ing: UI.ing(bad.ing).name }));
         c.react(UI.t(key, vars), "😕", G.reactionShowSec);
@@ -1176,6 +1177,7 @@ window.BT = window.BT || { Screens: {} };
       Object.keys(req.sauces || {}).forEach((id) => add(id, req.sauces[id]));
       if (req.pour) add(req.pour, 1);
       if (req.scoop) add(req.scoop, 1);
+      if (req.batter) add(req.batter, 1);
       return use;
     }
     heroLack(use) { return Object.keys(use).find((id) => BT.Save.stock(id) < use[id]) || null; }
@@ -1430,7 +1432,8 @@ window.BT = window.BT || { Screens: {} };
         hold: () => this.el.querySelector(".hold-box"),
         takeout: () => this.el.querySelector(".takeout-card"),
         bulk: () => this.lastBulk && this.lastBulk.el,
-        chien: () => this.el.querySelector('.tab[data-zone="chien"]')
+        chien: () => this.el.querySelector('.tab[data-zone="chien"]'),
+        trang: () => this.el.querySelector('.tray [data-action="spread"]')
       };
       this.pauseReasons.add("tip");
       UI.coach.show({
@@ -1616,7 +1619,7 @@ window.BT = window.BT || { Screens: {} };
     }
     bulkIngs(id) {
       const r = UI.recipe(id);
-      return [r.base].concat(r.toppings, (r.finish || []).map((f) => String(f).replace(/^(rot|muc):/, ""))).filter((x) => CONFIG.ingredients[x]);
+      return [r.base].concat(r.toppings, (r.finish || []).map((f) => String(f).replace(/^(rot|muc|trang):/, ""))).filter((x) => CONFIG.ingredients[x]);
     }
     bulkLack(id, extra) {
       const need = {};
@@ -2374,6 +2377,7 @@ window.BT = window.BT || { Screens: {} };
       this.select(tray);
       this.S.inventory[ingId] = BT.Save.stock(ingId) - 1;
       this.grid.refresh();
+      if (ingId === "bot_gao" && tray.base === "noi_trang") this.scope.timeout(() => this.firstTip("trang"), CONFIG.gameplay.flySec * 1000 + 50);   // lần đầu tráng bánh cuốn
       // Lần đầu: nhắc chạm lại để bỏ cái vừa thêm
       if (!this.S.tutorialDone.tip_retap && !this.practice) {
         this.S.tutorialDone.tip_retap = true;
@@ -2429,9 +2433,114 @@ window.BT = window.BT || { Screens: {} };
       UI.toast(UI.t("bought", { q: M.quickBuyQty, name: UI.ing(ingId).name }));
     }
 
+    // ---------------- Tráng bánh cuốn: vẽ vòng tròn trên mặt nồi ----------------
+    // Đếm góc quay quanh tâm nồi (xuôi hay ngược đều được); đủ spreadTurns vòng là xong.
+    // Xoay đủ chậm và đều → "Ngon tuyệt!" (tray.perfect). Giảm chuyển động: mặt nồi tĩnh, vẫn đếm vòng.
+    openSpread(tray) {
+      if (!tray.canSpread()) return;
+      const G = CONFIG.gameplay;
+      const done = () => {
+        tray.spread = true;
+        tray.render();
+        this.updateHint();
+        BT.Audio.play("tie");
+      };
+      if (BT.assist("oneTapAction")) { done(); return; }
+      if (this.shakeLayer) this.shakeLayer.close();
+      const turns = G.spreadTurns;
+      const layer = UI.el("div", "shake-layer spread-layer");
+      layer.appendChild(UI.el("div", "shake-title", UI.t("trangTitle")));
+      const zone = UI.el("div", "shake-zone spread-zone");
+      const pan = UI.el("div", "spread-pan");
+      const batter = UI.el("div", "spread-batter");
+      pan.appendChild(batter);
+      pan.appendChild(UI.el("div", "spread-guide"));
+      zone.appendChild(pan);
+      layer.appendChild(zone);
+      const meter = UI.el("div", "meter");
+      const fill = UI.el("div", "meter-fill");
+      meter.appendChild(fill);
+      layer.appendChild(meter);
+      const hint = UI.el("div", "shake-hint", UI.t("trangHint", { n: turns }));
+      layer.appendChild(hint);
+      layer.appendChild(UI.button(UI.t("btnLater"), "btn-white small", () => close()));
+      layer.style.setProperty("--shake-top", this.counter.offsetTop + "px");
+      this.el.appendChild(layer);
+      const Q = Math.PI / 2;
+      let total = 0;          // góc đã quay (radian, có dấu)
+      let last = null;        // góc lần trước
+      let down = null;
+      let t0 = 0;
+      let qAt = 0;            // lúc qua mốc 1/4 vòng gần nhất
+      let qDone = 0;
+      const quarters = [];
+      let finished = false;
+      const show = () => {
+        const p = Math.min(1, Math.abs(total) / (turns * 2 * Math.PI));
+        fill.style.width = (p * 100) + "%";
+        batter.style.opacity = String(0.25 + 0.75 * p);
+        batter.style.transform = "scale(" + (0.35 + 0.65 * p).toFixed(3) + ")";
+      };
+      const close = () => {
+        if (!layer.parentNode) return;
+        layer.remove();
+        if (this.shakeLayer === layer) this.shakeLayer = null;
+        tray.render();
+        this.updateHint();
+      };
+      const complete = () => {
+        finished = true;
+        const sec = (performance.now() - t0) / 1000;
+        const even = quarters.length >= 2 && Math.max(...quarters) <= G.spreadEven * Math.min(...quarters);
+        if (sec >= G.spreadMinSec && even) {
+          tray.perfect = true;
+          layer.classList.add("perfect");
+          zone.appendChild(UI.el("div", "perfect-pop", UI.t("perfectShake")));
+          BT.Audio.vibrate(G.vibrateGood);
+          BT.Audio.play("star");
+        }
+        tray.spread = true;
+        UI.setText(hint, UI.t("trangDone"));
+        layer.classList.add("done");
+        BT.Audio.play("tie");
+        this.scope.timeout(close, 450);
+      };
+      const angle = (e) => {
+        const b = pan.getBoundingClientRect();
+        return Math.atan2(e.clientY - (b.top + b.height / 2), e.clientX - (b.left + b.width / 2));
+      };
+      zone.addEventListener("pointerdown", (e) => {
+        if (finished) return;
+        down = e.pointerId;
+        last = angle(e);
+        if (!t0) { t0 = performance.now(); qAt = t0; }
+        try { zone.setPointerCapture(e.pointerId); } catch (err) { /* bỏ qua */ }
+      });
+      zone.addEventListener("pointermove", (e) => {
+        if (down !== e.pointerId || finished || this.isPaused()) return;
+        const a = angle(e);
+        let d = a - last;
+        if (d > Math.PI) d -= 2 * Math.PI;
+        if (d < -Math.PI) d += 2 * Math.PI;
+        last = a;
+        total += d;
+        const q = Math.floor(Math.abs(total) / Q);
+        if (q > qDone) { const now = performance.now(); quarters.push((now - qAt) / (q - qDone)); qAt = now; qDone = q; }
+        show();
+        if (Math.abs(total) >= turns * 2 * Math.PI) complete();
+      });
+      const up = (e) => { if (down === e.pointerId) down = null; };
+      zone.addEventListener("pointerup", up);
+      zone.addEventListener("pointercancel", up);
+      layer.close = close;
+      this.shakeLayer = layer;
+      show();
+    }
+
     // ---------------- Lắc bịch / Cuốn bánh ----------------
     openGesture(tray, mode) {
       if (this.over) return;
+      if (mode === "spread") { this.openSpread(tray); return; }
       if (mode === "shake" && !tray.canShake()) return;
       if (mode === "roll" && !tray.canRoll()) return;
       // Lắc, cuốn một chạm

@@ -106,6 +106,7 @@ window.BT = window.BT || { Screens: {} };
             const list = [r.base];
             if (req.pour) list.push(req.pour);
             if (req.scoop) list.push(req.scoop);   // Gánh Bắc: bát → múc
+            if (req.batter) list.push(req.batter);   // bánh cuốn: nồi tráng → bột
             const tops = [];
             Object.keys(req.need).forEach((id) => { for (let i = 0; i < req.need[id]; i++) tops.push(id); });
             if (req.layers) tops.push(...req.layers);   // quầy chè: các lớp theo thứ tự

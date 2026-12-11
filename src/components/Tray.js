@@ -87,6 +87,8 @@ window.BT = window.BT || { Screens: {} };
       this.scooped = null;  // Gánh Bắc: nồi đã múc vào bát
       this.fill = 0;        // mức trong bát 0 → 1
       this.spilt = false;   // múc quá 100% → tràn bát
+      this.batter = false;  // bánh cuốn: đã cho bột vào nồi tráng
+      this.spread = false;  // bánh cuốn: đã tráng (xoay đủ vòng)
     }
 
     isEmpty() { return !this.base; }
@@ -98,7 +100,8 @@ window.BT = window.BT || { Screens: {} };
     }
 
     canShake() { return !!this.base && (this.zone === "tron" || this.zone === "chien") && !this.tied; }
-    canRoll() { return !!this.base && this.zone === "cuon" && !this.rolled && Object.keys(this.items).length > 0; }
+    canRoll() { return !!this.base && (this.zone === "cuon" || (this.base === "noi_trang" && this.spread)) && !this.rolled && Object.keys(this.items).length > 0; }
+    canSpread() { return this.zone === "bac" && this.base === "noi_trang" && this.batter && !this.spread; }
     needsCrack() { return this.zone === "nuong" && !!this.items.trung_cut && !this.cracked && !this.burnt; }
 
     // Thêm nguyên liệu. Trả về { ok } hoặc { ok:false, msg }.
@@ -115,7 +118,13 @@ window.BT = window.BT || { Screens: {} };
       if (this.lastAdded() !== ingId) return false;
       // Rổ chiên đã lắc / bánh đã cuốn: vẫn bỏ được tương, nước chấm vừa rưới
       const lastFinish = this.finish.length && this.finish[this.finish.length - 1] === ingId;
-      if (this.isDone() && !(lastFinish && (this.zone === "chien" || this.zone === "cuon") && !this.cooking)) return false;
+      if (this.isDone() && !(lastFinish && (this.zone === "chien" || this.zone === "cuon" || this.zone === "bac") && !this.cooking)) return false;
+      if (ingId === "bot_gao" && this.base === "noi_trang" && this.batter) {
+        if (this.spread) return false;
+        this.batter = false;
+        this.history.pop();
+        return true;
+      }
       if (this.base === ingId && this.history.length === 1) { if (this.scooped) return false; this.clear(); return true; }
       if (this.layers.length && this.layers[this.layers.length - 1] === ingId) this.layers.pop();
       else if (this.finish.length && this.finish[this.finish.length - 1] === ingId) this.finish.pop();
@@ -210,6 +219,24 @@ window.BT = window.BT || { Screens: {} };
           return { ok: true };
 
         case "bac":
+          if (this.base === "noi_trang") {
+            // Nồi tráng: bột → tráng → nhân → cuốn → bước kết
+            if (ingId === "bot_gao") {
+              if (this.batter) return fail(this.spread ? "alreadyTrang" : "finishTwice", { ing: ing.short });
+              this.batter = true;
+              return { ok: true };
+            }
+            if (roleOf(ingId, "bac") === "finish") {
+              if (!this.rolled) return fail("needRoll");
+              if (this.finish.includes(ingId)) return fail("finishTwice", { ing: ing.short });
+              this.finish.push(ingId);
+              return { ok: true };
+            }
+            if (this.rolled) return fail("alreadyRolled");
+            if (!this.batter) return fail("needBatter");
+            if (!this.spread) return fail("needTrang");
+            return topping();
+          }
           // Bát sứ: nồi phải GIỮ để múc (Tray.scoop); bước kết (nước đường, hành ngò…) sau khi múc
           if (CONFIG.gameplay.scoopSec[ingId] !== undefined) return fail("holdToScoop");
           if (this.spilt) return fail("spiltTrash");
@@ -331,7 +358,7 @@ window.BT = window.BT || { Screens: {} };
         if (this.burnt) {
           add("⬛", 1, "burnt-cake");
           add("💨", 1);
-        } else if (this.zone === "cuon" && this.rolled) {
+        } else if ((this.zone === "cuon" || this.zone === "bac") && this.rolled) {
           add("🌯", 1, "big");
         } else if (this.zone === "nuong" && this.folded) {
           add("🌮", 1, "big");
@@ -340,12 +367,13 @@ window.BT = window.BT || { Screens: {} };
         }
         if (this.zone === "nuoc" && this.poured) add(UI.ing(this.poured).emoji, 1, "", this.poured);
         if (this.zone === "bac" && this.scooped) add(UI.ing(this.scooped).emoji, 1, "", this.scooped);
+        if (this.zone === "bac" && this.batter && !this.rolled) add(UI.ing("bot_gao").emoji, 1, this.spread ? "spread" : "", "bot_gao");
         if (this.zone === "che" && this.layers.length) {
           const cup = UI.el("div", "che-cup");
           this.layers.forEach((id) => { const l = UI.el("span", "layer"); l.style.setProperty("--c", UI.ing(id).color || "#EEE"); l.title = UI.ing(id).name; l.dataset.abbr = UI.abbr(id); cup.appendChild(l); });
           items.appendChild(cup);
         }
-        if (!this.burnt && !(this.zone === "cuon" && this.rolled) && !(this.zone === "nuong" && this.folded)) {
+        if (!this.burnt && !((this.zone === "cuon" || this.zone === "bac") && this.rolled) && !(this.zone === "nuong" && this.folded)) {
           Object.keys(this.items).forEach((id) => {
             const cls = id === "trung_cut" && this.zone === "nuong" && this.cracked ? "cracked" : "";
             add(id === "trung_cut" && cls ? "🍳" : UI.ing(id).emoji, this.items[id], cls, id);
@@ -383,6 +411,7 @@ window.BT = window.BT || { Screens: {} };
 
       if (this.canShake()) el.appendChild(this.actionBtn(UI.t("shakeBtn"), "shake"));
       if (this.canRoll()) el.appendChild(this.actionBtn(UI.t("rollBtn"), "roll"));
+      if (this.canSpread()) el.appendChild(this.actionBtn(UI.t("trangBtn"), "spread"));
       if (this.needsCrack()) el.appendChild(UI.el("div", "crack-hint", UI.t("holdToCrack")));
     }
 
@@ -406,6 +435,7 @@ window.BT = window.BT || { Screens: {} };
     if (r.zone === "nuong") r.finish.forEach((s) => { if (s === "mayo" || s === "tuong_ot") sauces[s] = (sauces[s] || 0) + 1; });
     const pour = (r.finish.find((s) => s.indexOf("rot:") === 0) || "").slice(4) || null;
     const scoop = (r.finish.find((s) => s.indexOf("muc:") === 0) || "").slice(4) || null;
+    const batter = (r.finish.find((s) => s.indexOf("trang:") === 0) || "").slice(6) || null;
     let crispy = false;
     // Quầy chè: thứ tự lớp theo công thức (áp yêu cầu bỏ / gấp đôi)
     let layers = null;
@@ -432,11 +462,11 @@ window.BT = window.BT || { Screens: {} };
         else need.sa_te = q.n;
       }
     });
-    return { r, need, finishIngs, sauces, pour, scoop, crispy, layers };
+    return { r, need, finishIngs, sauces, pour, scoop, batter, crispy, layers };
   };
 
   Tray.evaluate = function (tray, dish) {
-    const { r, need, finishIngs, sauces, pour, scoop, crispy, layers } = Tray.requirements(dish);
+    const { r, need, finishIngs, sauces, pour, scoop, batter, crispy, layers } = Tray.requirements(dish);
     const fail = (reason, ing) => ({ ok: false, reason, ing });
     if (!tray.base || tray.base !== r.base) return fail("notOrdered");
     if (tray.zone === "che") {
@@ -458,6 +488,10 @@ window.BT = window.BT || { Screens: {} };
       if (tray.scooped !== scoop) return fail("notOrdered");
       if (tray.fill < CONFIG.gameplay.scoopBand[0] - 1e-9) return fail("underfill");
     }
+    if (batter) {
+      if (!tray.batter) return fail("missing", batter);
+      if (!tray.spread) return fail("notSpread");
+    }
     if (tray.zone === "nuoc") {
       if (!tray.poured) return fail("missing", pour);
       if (tray.poured !== pour) return fail("notOrdered");
@@ -468,7 +502,7 @@ window.BT = window.BT || { Screens: {} };
     for (const id of Object.keys(tray.items)) {
       if (tray.items[id] > (need[id] || 0)) return fail("extra", id);
     }
-    if (tray.zone === "cuon" && !tray.rolled) return fail("notRolled");
+    if ((tray.zone === "cuon" || tray.base === "noi_trang") && !tray.rolled) return fail("notRolled");
     if (tray.zone === "nuong" && !tray.folded) return fail("notCooked");
     for (const id of finishIngs) if (!tray.finish.includes(id)) return fail("missing", id);
     for (const id of tray.finish) if (!finishIngs.includes(id)) return fail("extra", id);
