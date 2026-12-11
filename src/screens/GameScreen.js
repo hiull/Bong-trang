@@ -374,6 +374,7 @@ window.BT = window.BT || { Screens: {} };
         onTap: (id, cell) => this.onStationTap(id, cell),
         onQuickBuy: (id) => this.onQuickBuy(id),
         canHold: (id) => this.canHold(id),
+        canTopUp: (id) => this.canTopUp(id),
         onHoldDone: (id, cell) => this.onStationTap(id, cell, true),
         onScoop: (id, frac, cell) => this.onScoop(id, frac, cell),
         scoopStart: () => (this.selected && this.selected.zone === "bac" ? this.selected.fill : 0),
@@ -711,12 +712,13 @@ window.BT = window.BT || { Screens: {} };
       if (req.pour && (empty || !t.poured)) out.push(req.pour);
       if (req.scoop && (empty || !t.scooped || t.fill < CONFIG.gameplay.scoopBand[0] - 1e-9)) out.push(req.scoop);
       if (req.batter && (empty || !t.batter)) out.push(req.batter);
+      if (req.batter && !empty && t.batter && !t.spread) return out;   // bánh cuốn: bước kế là nút Tráng bánh, chưa gợi ý nhân
       if (r.zone === "che") out.push(...req.layers.slice(empty ? 0 : t.layers.length));
       else {
         const ids = Object.keys(req.need).sort((a, b) => (a === "trung_cut" ? -1 : b === "trung_cut" ? 1 : 0));
         ids.forEach((id) => { const n = req.need[id] - (empty ? 0 : t.items[id] || 0); for (let k = 0; k < n; k++) out.push(id); });
       }
-      if (!(r.zone === "chien" && (empty || !t.tied))) req.finishIngs.forEach((id) => { if (empty || !t.finish.includes(id)) out.push(id); });   // xe chiên: lắc rổ xong mới rưới tương
+      if (!(r.zone === "chien" && (empty || !t.tied)) && !(req.batter && !empty && !t.rolled)) req.finishIngs.forEach((id) => { if (empty || !t.finish.includes(id)) out.push(id); });   // xe chiên: lắc rổ xong mới rưới tương
       Object.keys(req.sauces).forEach((id) => { const n = req.sauces[id] - (empty ? 0 : t.sauces[id] || 0); for (let k = 0; k < n; k++) out.push(id); });
       return out;
     }
@@ -1374,6 +1376,8 @@ window.BT = window.BT || { Screens: {} };
         if (miss >= 1 && miss <= 2 && !(c.bulk > 1)) {
           kind = "topup";
           req.finishIngs.forEach((id) => { if (!tray.finish.includes(id)) add[id] = (add[id] || 0) + 1; });
+          if (req.scoop && !tray.scooped) add[req.scoop] = (add[req.scoop] || 0) + 1;    // Gánh Bắc: phần múc từ nồi
+          if (req.batter && !tray.batter) add[req.batter] = (add[req.batter] || 0) + 1;  // bánh cuốn: bột gạo
           use = add;
         }
       }
@@ -2308,6 +2312,12 @@ window.BT = window.BT || { Screens: {} };
       return { tray: t };
     }
 
+    // Bát đang chọn đã múc dở từ nồi này (chưa tràn, chưa cho bước kết): múc thêm không tốn phần, nồi hết vẫn múc được
+    canTopUp(ingId) {
+      const t = this.selected;
+      return !!t && t.zone === "bac" && t.scooped === ingId && !t.spilt && !t.finish.length;
+    }
+
     canHold(ingId) {
       if (this.isPaused()) return UI.t("pauseTitle");
       const { tray } = this.targetFor(ingId);
@@ -2330,7 +2340,7 @@ window.BT = window.BT || { Screens: {} };
     onStationTap(ingId, cell, fromHold) {
       if (this.isPaused()) return;
       if (this.endless && BT.Save.stock(ingId) <= 0) this.autoRestock(ingId);
-      if (BT.Save.stock(ingId) <= 0) { UI.toast(UI.t("outOfStock", { ing: UI.ing(ingId).short })); if (cell) UI.shake(cell); return; }
+      if (BT.Save.stock(ingId) <= 0 && !this.canTopUp(ingId)) { UI.toast(UI.t("outOfStock", { ing: UI.ing(ingId).short })); if (cell) UI.shake(cell); return; }
       if (CONFIG.gameplay.scoopSec[ingId] !== undefined) {
         // Gánh Bắc: múc một chạm (trợ giúp Rót một chạm) → đúng mức scoopTapFill
         if (!BT.assist("tapPour")) { UI.toast(UI.t("holdToScoop")); return; }

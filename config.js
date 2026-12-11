@@ -2066,7 +2066,7 @@ window.CONFIG = {
       tabChe: "Khách gọi chè nè! Chạm tab 🍧 Chè để sang Quầy chè",
       layer: "Lớp {n}: chạm {name}. Chè phải xếp đúng thứ tự từ dưới lên nha!",
       cheTop: "Xong các lớp rồi, thêm {name} lên trên",
-      tabBac: "Khách gọi món Bắc nè! Chạm tab 🥣 Gánh Bắc để sang gánh hàng",
+      tabBac: "Khách gọi món Bắc nè! Chạm tab 🍚 Bắc để sang gánh hàng",
       scoop: "Nhấn GIỮ ô {name}: mức trong bát dâng lên. Buông tay khi mức nằm trong vạch xanh nha!",
       bacTop: "Thêm {name} vào bát",
       base: "Chạm {name} để bắt đầu",
@@ -2086,7 +2086,7 @@ window.CONFIG = {
       rollZone: "Vuốt từ dưới lên trên bánh tráng",
       dip: "Chạm Nước chấm me 🫙"
     },
-    stepNames: { lac: "💫 Lắc", nuong: "🔥 Canh lửa", gap: "🫓 Gấp bánh", cuon: "🌯 Cuốn", "rot:tra": "🫖 Rót trà (giữ 2 giây)", "rot:nuoc_mia": "🎋 Rót nước mía (giữ 2 giây)", "muc:pho": "🍮 Múc tào phớ (giữ tới vạch)", "muc:sup_cua": "🍲 Múc súp cua (giữ tới vạch)", "muc:nuoc_cham_bun": "🫗 Múc nước chấm (giữ tới vạch)", "trang:bot_gao": "🍶 Cho bột, tráng bánh (xoay 2 vòng)" },
+    stepNames: { lac: "💫 Lắc", nuong: "🔥 Canh lửa", gap: "🫓 Gấp bánh", cuon: "🌯 Cuốn", "rot:tra": "🫖 Rót trà (giữ 2 giây)", "rot:nuoc_mia": "🎋 Rót nước mía (giữ 2 giây)", "muc:pho": "🍮 Múc tào phớ (giữ tới vạch)", "muc:sup_cua": "🍲 Múc súp cua (giữ tới vạch)", "muc:nuoc_cham_bun": "🫗 Múc nước chấm (giữ tới vạch)", "trang:bot_gao": "🏺 Cho bột, tráng bánh (xoay 2 vòng)" },
     zonePrev: "Khu trước",
     zoneNext: "Khu sau",
     loveLabel: "Năng lượng yêu thương",

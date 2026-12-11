@@ -188,9 +188,11 @@ window.BT = window.BT || { Screens: {} };
       if (!cell || !this.isHold(cell.dataset.ing)) return;
       if (BT.assist("tapPour")) return; // rót một chạm: để chạm thường xử lý
       const id = cell.dataset.ing;
-      if (BT.Save.stock(id) <= 0) return; // để click báo hết hàng
+      // để click báo hết hàng — trừ khi múc thêm vào bát đang múc dở từ nồi này (múc thêm không tốn phần)
+      if (BT.Save.stock(id) <= 0 && !(this.isScoop(id) && this.handlers.canTopUp && this.handlers.canTopUp(id))) return;
       const msg = this.handlers.canHold(id);
       if (msg) { UI.toast(msg); UI.shake(cell); return; }
+      this.heldAt = { id, t: performance.now() };   // click ngay sau lần giữ này thuộc về lần giữ, không phải chạm thường
       cell.classList.add("holding");
       BT.Audio.play("tap");
       if (this.isScoop(id)) {
@@ -218,6 +220,9 @@ window.BT = window.BT || { Screens: {} };
       const cell = e.target.closest(".station");
       if (!cell) return;
       const id = cell.dataset.ing;
+      const held = this.heldAt && this.heldAt.id === id && performance.now() - this.heldAt.t < 6000;   // giữ lâu nhất vài giây
+      this.heldAt = null;
+      if (held) return;   // vừa giữ rót / múc xong (kể cả khi lần đó dùng phần cuối): không tính là chạm
       if (this.isHold(id) && BT.Save.stock(id) > 0 && !BT.assist("tapPour")) return; // trạm nhấn giữ không nhận chạm thường (trừ khi bật Rót một chạm)
       const now = performance.now();
       if (now - (this.lastTap[id] || 0) < CONFIG.gameplay.stationDebounceMs) return; // chống bấm đúp nhầm
