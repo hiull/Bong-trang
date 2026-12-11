@@ -105,6 +105,7 @@ window.BT = window.BT || { Screens: {} };
             const req = BT.Tray.requirements(it);
             const list = [r.base];
             if (req.pour) list.push(req.pour);
+            if (req.scoop) list.push(req.scoop);   // Gánh Bắc: bát → múc
             const tops = [];
             Object.keys(req.need).forEach((id) => { for (let i = 0; i < req.need[id]; i++) tops.push(id); });
             if (req.layers) tops.push(...req.layers);   // quầy chè: các lớp theo thứ tự

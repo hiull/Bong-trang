@@ -84,6 +84,9 @@ window.BT = window.BT || { Screens: {} };
       this.layers = [];    // quầy chè: các lớp theo đúng thứ tự chạm
       this.perfect = false; // lắc/cuốn trúng nhịp (Ngon tuyệt!)
       this.history = [];    // thứ tự nguyên liệu đã thêm (chạm lại để bỏ cái vừa thêm)
+      this.scooped = null;  // Gánh Bắc: nồi đã múc vào bát
+      this.fill = 0;        // mức trong bát 0 → 1
+      this.spilt = false;   // múc quá 100% → tràn bát
     }
 
     isEmpty() { return !this.base; }
@@ -113,7 +116,7 @@ window.BT = window.BT || { Screens: {} };
       // Rổ chiên đã lắc / bánh đã cuốn: vẫn bỏ được tương, nước chấm vừa rưới
       const lastFinish = this.finish.length && this.finish[this.finish.length - 1] === ingId;
       if (this.isDone() && !(lastFinish && (this.zone === "chien" || this.zone === "cuon") && !this.cooking)) return false;
-      if (this.base === ingId && this.history.length === 1) { this.clear(); return true; }
+      if (this.base === ingId && this.history.length === 1) { if (this.scooped) return false; this.clear(); return true; }
       if (this.layers.length && this.layers[this.layers.length - 1] === ingId) this.layers.pop();
       else if (this.finish.length && this.finish[this.finish.length - 1] === ingId) this.finish.pop();
       else if (this.sauces[ingId]) { this.sauces[ingId]--; if (!this.sauces[ingId]) delete this.sauces[ingId]; }
@@ -206,6 +209,19 @@ window.BT = window.BT || { Screens: {} };
           this.layers.push(ingId);
           return { ok: true };
 
+        case "bac":
+          // Bát sứ: nồi phải GIỮ để múc (Tray.scoop); bước kết (nước đường, hành ngò…) sau khi múc
+          if (CONFIG.gameplay.scoopSec[ingId] !== undefined) return fail("holdToScoop");
+          if (this.spilt) return fail("spiltTrash");
+          if (roleOf(ingId, "bac") === "finish") {
+            if (!this.scooped) return fail("needScoop");
+            if (this.finish.includes(ingId)) return fail("finishTwice", { ing: ing.short });
+            this.finish.push(ingId);
+            return { ok: true };
+          }
+          if (this.finish.length) return fail("afterFinish");
+          return topping();
+
         case "nuong":
           if (this.burnt) return fail("burntTrash");
           if (ingId === "mayo" || ingId === "tuong_ot") {
@@ -225,6 +241,24 @@ window.BT = window.BT || { Screens: {} };
           return topping();
       }
       return topping();
+    }
+
+    // Gánh Bắc: múc thêm frac (0–1) từ nồi id vào bát. Trả { ok, state: "under"|"good"|"full"|"spilt", first } hoặc { ok:false, msg }.
+    scoop(id, frac) {
+      const fail = (key) => ({ ok: false, msg: UI.t(key) });
+      if (this.zone !== "bac" || this.base !== "bat_su") return fail("needBowl");
+      if (this.spilt) return fail("spiltTrash");
+      if (this.finish.length) return fail("afterFinish");
+      if (this.scooped && this.scooped !== id) return fail("otherPot");
+      const first = !this.scooped;
+      this.scooped = id;
+      this.fill += Math.max(0, frac);
+      const band = CONFIG.gameplay.scoopBand;
+      let state;
+      if (this.fill > 1) { this.fill = 1; this.spilt = true; state = "spilt"; }
+      else state = this.fill < band[0] ? "under" : this.fill <= band[1] + 1e-9 ? "good" : "full";
+      this.perfect = state === "good";
+      return { ok: true, state, first };
     }
 
     crack() {
@@ -279,6 +313,7 @@ window.BT = window.BT || { Screens: {} };
       el.classList.toggle("empty", this.isEmpty());
       el.classList.toggle("tied", this.tied);
       el.classList.toggle("burnt", this.burnt);
+      el.classList.toggle("spilt", this.spilt);
       el.dataset.zone = this.zone || "";
 
       const bag = UI.el("div", "bag");
@@ -304,6 +339,7 @@ window.BT = window.BT || { Screens: {} };
           add(UI.ing(this.base).emoji, 1, "", this.base);
         }
         if (this.zone === "nuoc" && this.poured) add(UI.ing(this.poured).emoji, 1, "", this.poured);
+        if (this.zone === "bac" && this.scooped) add(UI.ing(this.scooped).emoji, 1, "", this.scooped);
         if (this.zone === "che" && this.layers.length) {
           const cup = UI.el("div", "che-cup");
           this.layers.forEach((id) => { const l = UI.el("span", "layer"); l.style.setProperty("--c", UI.ing(id).color || "#EEE"); l.title = UI.ing(id).name; l.dataset.abbr = UI.abbr(id); cup.appendChild(l); });
@@ -319,6 +355,8 @@ window.BT = window.BT || { Screens: {} };
         Object.keys(this.sauces).forEach((id) => add(UI.ing(id).emoji, this.sauces[id], "", id));
         if (this.zone === "nuong" && this.folded && this.quality === "good") add("✨", 1);
         bag.appendChild(items);
+        if (this.zone === "bac" && this.base === "bat_su") bag.appendChild(Tray.bowlLevel(this.fill, this.spilt));
+        if (this.spilt) bag.appendChild(UI.el("div", "bowl-spilt", "💦 " + UI.t("bowlSpilt")));
       }
       el.appendChild(bag);
 
@@ -367,6 +405,7 @@ window.BT = window.BT || { Screens: {} };
     const sauces = {};
     if (r.zone === "nuong") r.finish.forEach((s) => { if (s === "mayo" || s === "tuong_ot") sauces[s] = (sauces[s] || 0) + 1; });
     const pour = (r.finish.find((s) => s.indexOf("rot:") === 0) || "").slice(4) || null;
+    const scoop = (r.finish.find((s) => s.indexOf("muc:") === 0) || "").slice(4) || null;
     let crispy = false;
     // Quầy chè: thứ tự lớp theo công thức (áp yêu cầu bỏ / gấp đôi)
     let layers = null;
@@ -393,11 +432,11 @@ window.BT = window.BT || { Screens: {} };
         else need.sa_te = q.n;
       }
     });
-    return { r, need, finishIngs, sauces, pour, crispy, layers };
+    return { r, need, finishIngs, sauces, pour, scoop, crispy, layers };
   };
 
   Tray.evaluate = function (tray, dish) {
-    const { r, need, finishIngs, sauces, pour, crispy, layers } = Tray.requirements(dish);
+    const { r, need, finishIngs, sauces, pour, scoop, crispy, layers } = Tray.requirements(dish);
     const fail = (reason, ing) => ({ ok: false, reason, ing });
     if (!tray.base || tray.base !== r.base) return fail("notOrdered");
     if (tray.zone === "che") {
@@ -413,6 +452,12 @@ window.BT = window.BT || { Screens: {} };
       }
     }
     if (tray.zone === "nuong" && tray.burnt) return fail("burnt");
+    if (tray.zone === "bac" && tray.spilt) return fail("spilt");
+    if (scoop) {
+      if (!tray.scooped) return fail("missing", scoop);
+      if (tray.scooped !== scoop) return fail("notOrdered");
+      if (tray.fill < CONFIG.gameplay.scoopBand[0] - 1e-9) return fail("underfill");
+    }
     if (tray.zone === "nuoc") {
       if (!tray.poured) return fail("missing", pour);
       if (tray.poured !== pour) return fail("notOrdered");
@@ -434,6 +479,20 @@ window.BT = window.BT || { Screens: {} };
     }
     if (r.finish.includes("lac") && !tray.tied) return fail("notMixed");
     return { ok: true, crispy: tray.zone === "nuong" && tray.quality === "good" };
+  };
+
+  // Thước mức trong bát: phần đã múc + vạch xanh (vùng đạt)
+  Tray.bowlLevel = function (fill, spilt) {
+    const band = CONFIG.gameplay.scoopBand;
+    const box = UI.el("div", "bowl-level" + (spilt ? " is-spilt" : ""));
+    const b = UI.el("div", "bowl-band");
+    b.style.bottom = (band[0] * 100) + "%";
+    b.style.height = ((band[1] - band[0]) * 100) + "%";
+    box.appendChild(b);
+    const f = UI.el("div", "bowl-fill");
+    f.style.height = (Math.min(1, fill) * 100).toFixed(1) + "%";
+    box.appendChild(f);
+    return box;
   };
 
   Tray.roleOf = roleOf;

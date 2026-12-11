@@ -13,7 +13,7 @@ window.CONFIG = {
   build: {
     stage: 6,
     maxPlayableDay: 15,
-    playableZones: ["tron", "nuong", "cuon", "nuoc", "che", "chien"],
+    playableZones: ["tron", "nuong", "cuon", "nuoc", "che", "chien", "bac"],
     secretPlayable: true
   },
 
@@ -119,6 +119,10 @@ window.CONFIG = {
 
     // Quầy nước: nhấn giữ để rót (giây)
     holdSec: { tra: 2.0, nuoc_mia: 2.0 },
+    // Gánh Bắc: giữ ô nồi để múc vào bát — giây từ 0 lên đầy bát; vạch xanh = vùng đạt (buông trong vạch là "Ngon tuyệt!")
+    scoopSec: { pho: 1.6, sup_cua: 1.6, nuoc_cham_bun: 1.4 },
+    scoopBand: [0.7, 0.9],
+    scoopTapFill: 0.8,
     // Bếp nướng
     crackHoldSec: 0.8,                         // nhấn giữ vỉ để tán trứng
     cookSec: 6,                                // kim chạy hết thanh lửa trong 6 giây
@@ -342,7 +346,8 @@ window.CONFIG = {
     { id: "cuon", icon: "🌯", name: "Cuốn", openDay: 7, container: "Thớt tre" },
     { id: "nuoc", icon: "🧋", name: "Nước", openDay: 2, container: "Ly nhựa" },
     { id: "che", icon: "🍧", name: "Chè", openDay: 16, container: "Cốc chè" },
-    { id: "chien", icon: "🍢", name: "Chiên", openDay: 31, container: "Rổ chiên" }
+    { id: "chien", icon: "🍢", name: "Chiên", openDay: 31, container: "Rổ chiên" },
+    { id: "bac", icon: "🥣", name: "Gánh Bắc", tab: "Bắc", openDay: 46, container: "Bát sứ" }
   ],
 
   // Vai trò nguyên liệu theo khu: đế (cho đầu tiên) / kết thúc (cho sau cùng)
@@ -352,14 +357,15 @@ window.CONFIG = {
     cuon: { base: ["bt_phoi_suong"], finish: ["nuoc_cham"] },
     nuoc: { base: ["ly"], finish: ["tra", "nuoc_mia", "da"] },
     che: { base: ["coc_che"], finish: ["da", "dua_nao"] },
-    chien: { base: ["ro_chien"], finish: ["tuong_ot", "tuong_me", "sot_pho_mai"] }
+    chien: { base: ["ro_chien"], finish: ["tuong_ot", "tuong_me", "sot_pho_mai"] },
+    bac: { base: ["bat_su", "noi_trang"], finish: ["nuoc_duong", "hanh_ngo", "hanh_phi", "nuoc_cham", "cha_lua"] }
   },
 
   // Nguyên liệu (Mục 7.2). price = giá nhập 5 phần. short = tên ngắn dùng trong câu thoại.
   ingredients: {
     bt_soi:        { name: "Bánh tráng sợi",          short: "bánh tráng sợi", emoji: "🍜", zones: ["tron"], openDay: 1, price: 5 },
     kho_bo:        { name: "Khô bò",                  short: "khô bò",         emoji: "🥩", zones: ["tron", "cuon"], openDay: 1, price: 15 },
-    trung_cut:     { name: "Trứng cút",               short: "trứng cút",      emoji: "🥚", zones: ["tron", "nuong"], openDay: 1, price: 8 },
+    trung_cut:     { name: "Trứng cút",               short: "trứng cút",      emoji: "🥚", zones: ["tron", "nuong", "bac"], openDay: 1, price: 8 },
     xoai:          { name: "Xoài xanh bào",           short: "xoài",           emoji: "🥭", zones: ["tron"], openDay: 1, price: 6 },
     rau_ram:       { name: "Rau răm",                 short: "rau răm",        emoji: "🌿", zones: ["tron", "cuon"], openDay: 1, price: 3 },
     dau_phong:     { name: "Đậu phộng rang",          short: "đậu phộng",      emoji: "🥜", zones: ["tron", "nuong"], openDay: 1, price: 4 },
@@ -380,7 +386,7 @@ window.CONFIG = {
     cha_bong:      { name: "Chà bông",                short: "chà bông",       emoji: "🟫", zones: ["nuong", "cuon"], openDay: 6, price: 10 },
     bt_phoi_suong: { name: "Bánh tráng phơi sương",   short: "bánh tráng phơi sương", emoji: "📃", zones: ["cuon"], openDay: 7, price: 6 },
     thit_luoc:     { name: "Thịt luộc",               short: "thịt luộc",      emoji: "🥓", zones: ["cuon"], openDay: 7, price: 15 },
-    rau_song:      { name: "Rau sống",                short: "rau sống",       emoji: "🥬", zones: ["cuon"], openDay: 7, price: 4 },
+    rau_song:      { name: "Rau sống",                short: "rau sống",       emoji: "🥬", zones: ["cuon", "bac"], openDay: 7, price: 4 },
     nuoc_cham:     { name: "Nước chấm me",            short: "nước chấm",      emoji: "🫙", zones: ["cuon"], openDay: 7, price: 5 },
     nuoc_mia:      { name: "Nước mía",                short: "nước mía",       emoji: "🎋", zones: ["nuoc"], openDay: 8, price: 8 },
     pho_mai:       { name: "Phô mai",                 short: "phô mai",        emoji: "🧀", zones: ["nuong"], openDay: 9, price: 15 },
@@ -398,18 +404,30 @@ window.CONFIG = {
     trung_muoi:    { name: "Trứng muối",              short: "trứng muối",     emoji: "🌝", zones: ["nuong"], openDay: 4, price: 8, months: [9, 10] },
     gung:          { name: "Gừng tươi",               short: "gừng",           emoji: "🫚", zones: ["nuoc"], openDay: 2, price: 3, months: [11, 12] },
     tom_kho:       { name: "Tép (tôm khô)",           short: "tép",            emoji: "🦐", zones: ["tron"], openDay: 10, price: 12 },
-    tran_chau:     { name: "Trân châu",               short: "trân châu",      emoji: "⚫", zones: ["nuoc", "che"], openDay: 11, price: 6 },
+    tran_chau:     { name: "Trân châu",               short: "trân châu",      emoji: "⚫", zones: ["nuoc", "che", "bac"], openDay: 11, price: 6, abbr: "TCh" },
     // Quầy chè (Mùa 2). color = màu dải lớp trong cốc.
     coc_che: { name: "Cốc chè", short: "cốc", emoji: "🥃", zones: ["che"], openDay: 16, price: 2, color: "#F3E5D8" },
     dau_xanh: { name: "Đậu xanh", short: "đậu xanh", emoji: "🟢", zones: ["che"], openDay: 16, price: 5, color: "#E8D27A" },
     sua_chua: { name: "Sữa chua", short: "sữa chua", emoji: "🥛", zones: ["che"], openDay: 16, price: 8, color: "#FFF8EE" },
-    nuoc_cot_dua: { name: "Nước cốt dừa", short: "nước cốt dừa", emoji: "🥥", zones: ["che"], openDay: 16, price: 6, color: "#FFFDF5" },
+    nuoc_cot_dua: { name: "Nước cốt dừa", short: "nước cốt dừa", emoji: "🥥", zones: ["che", "bac"], openDay: 16, price: 6, color: "#FFFDF5" },
     dau_do: { name: "Đậu đỏ", short: "đậu đỏ", emoji: "🫘", zones: ["che"], openDay: 17, price: 5, color: "#A2453B" },
     suong_sao: { name: "Sương sáo", short: "sương sáo", emoji: "🌑", zones: ["che"], openDay: 18, price: 5, color: "#3B3030" },
     mit: { name: "Mít", short: "mít", emoji: "🍈", zones: ["che"], openDay: 19, price: 10, color: "#F6C445" },
     thach: { name: "Thạch rau câu", short: "thạch", emoji: "💠", zones: ["che"], openDay: 20, price: 6, color: "#7FD1C7" },
     nep_cam: { name: "Nếp cẩm", short: "nếp cẩm", emoji: "🟣", zones: ["che"], openDay: 21, price: 7, color: "#6B2E5C" },
-    dua_nao: { name: "Dừa nạo", short: "dừa nạo", emoji: "☁️", zones: ["che"], openDay: 24, price: 6, color: "#FFFFFF" }
+    dua_nao: { name: "Dừa nạo", short: "dừa nạo", emoji: "☁️", zones: ["che"], openDay: 24, price: 6, color: "#FFFFFF" },
+    // Mùa 4 · Gánh Bắc. Nồi (pho, sup_cua, nuoc_cham_bun) là ô GIỮ để múc vào bát (gameplay.scoopSec).
+    bat_su:         { name: "Bát sứ",            short: "bát",            emoji: "🥣", zones: ["bac"], openDay: 46, price: 2, abbr: "Bát" },
+    pho:            { name: "Nồi tào phớ",       short: "tào phớ",        emoji: "🍮", zones: ["bac"], openDay: 46, price: 6 },
+    nuoc_duong:     { name: "Nước đường gừng",   short: "nước đường",     emoji: "🍯", zones: ["bac"], openDay: 46, price: 3 },
+    sup_cua:        { name: "Nồi súp cua",       short: "súp cua",        emoji: "🍲", zones: ["bac"], openDay: 47, price: 8 },
+    thit_cua:       { name: "Thịt cua",          short: "thịt cua",       emoji: "🦀", zones: ["bac"], openDay: 47, price: 14, abbr: "Cua" },
+    hanh_ngo:       { name: "Hành ngò",          short: "hành ngò",       emoji: "🍃", zones: ["bac"], openDay: 47, price: 3 },
+    bun_tuoi:       { name: "Bún tươi",          short: "bún",            emoji: "🍝", zones: ["bac"], openDay: 50, price: 5, abbr: "Bún" },
+    do_chua:        { name: "Đồ chua",           short: "đồ chua",        emoji: "🥕", zones: ["bac"], openDay: 50, price: 3 },
+    nuoc_cham_bun:  { name: "Nồi nước chấm bún", short: "nước chấm bún",  emoji: "🫗", zones: ["bac"], openDay: 50, price: 5 },
+    trung_bac_thao: { name: "Trứng bắc thảo",    short: "trứng bắc thảo", emoji: "🫒", zones: ["bac"], openDay: 54, price: 10 },
+    thach_la_dua:   { name: "Thạch lá dứa",      short: "thạch lá dứa",   emoji: "🟩", zones: ["bac"], openDay: 58, price: 6 }
   },
 
   // Công thức 16 món (Mục 7.3).
@@ -511,7 +529,21 @@ window.CONFIG = {
     { id: "combo_dem_he", name: "Combo Đêm Hè", short: "Combo Đêm Hè", emoji: "🌕", zone: "combo", base: null,
       toppings: [], finish: [], combo: ["xien_thap_cam", "sua_chua_da"], price: 55, openDay: 41 },
     { id: "combo_mua_he", name: "Combo Mùa Hè", short: "Combo Mùa Hè", emoji: "🌴", zone: "combo", base: null,
-      toppings: [], finish: [], combo: ["che_thai", "tra_tac"], price: 40, openDay: 27 }
+      toppings: [], finish: [], combo: ["che_thai", "tra_tac"], price: 40, openDay: 27 },
+    // Mùa 4 · Gánh Bắc (bát sứ): "muc:<nồi>" = giữ ô nồi múc tới vạch. Topping thêm trước/sau khi múc; bước kết sau khi múc.
+    // peak = tháng khách gọi nhiều hơn (vẫn bán quanh năm)
+    { id: "tao_pho", name: "Tào phớ nước đường", short: "Tào phớ", emoji: "🍮", zone: "bac", base: "bat_su",
+      toppings: [], finish: ["muc:pho", "nuoc_duong"], price: 15, openDay: 46, peak: [5, 6, 7, 8] },
+    { id: "sup_cua_bat", name: "Súp cua", short: "Súp cua", emoji: "🍲", zone: "bac", base: "bat_su",
+      toppings: ["trung_cut", "thit_cua"], finish: ["muc:sup_cua", "hanh_ngo"], price: 25, openDay: 47, peak: [11, 12] },
+    { id: "bun_bat", name: "Bún bát", short: "Bún bát", emoji: "🍝", zone: "bac", base: "bat_su",
+      toppings: ["bun_tuoi", "rau_song", "do_chua"], finish: ["muc:nuoc_cham_bun"], price: 20, openDay: 50 },
+    { id: "tao_pho_tran_chau", name: "Tào phớ trân châu", short: "Phớ trân châu", emoji: "🍮", zone: "bac", base: "bat_su",
+      toppings: ["tran_chau"], finish: ["muc:pho", "nuoc_duong"], price: 22, openDay: 52, peak: [5, 6, 7, 8] },
+    { id: "sup_cua_bac_thao", name: "Súp cua trứng bắc thảo", short: "Súp bắc thảo", emoji: "🍲", zone: "bac", base: "bat_su",
+      toppings: ["trung_cut", "thit_cua", "trung_bac_thao"], finish: ["muc:sup_cua", "hanh_ngo"], price: 32, openDay: 54, peak: [11, 12] },
+    { id: "tao_pho_la_dua", name: "Tào phớ lá dứa", short: "Phớ lá dứa", emoji: "🍮", zone: "bac", base: "bat_su",
+      toppings: ["thach_la_dua", "nuoc_cot_dua"], finish: ["muc:pho"], price: 28, openDay: 58, peak: [5, 6, 7, 8] }
   ],
 
   // Loại khách (Mục 8.1). patience = giây kiên nhẫn gốc. tip = [thấp nhất, cao nhất].
@@ -549,7 +581,8 @@ window.CONFIG = {
     2: { zone: "nuoc", key: "day2" },
     4: { zone: "nuong", key: "day4" },
     7: { zone: "cuon", key: "day7" },
-    16: { zone: "che", key: "day16" }
+    16: { zone: "che", key: "day16" },
+    46: { zone: "bac", key: "day46" }
   },
 
   // Yêu cầu riêng của khách (Mục 7.4)
@@ -993,19 +1026,19 @@ window.CONFIG = {
     { day: 43, customers: 24, target: 1120, spawn: [2.64, 3.4], patienceMult: 0.98, unlock: [], weather: "rain", tipMult: 1, grillWeight: 2 },
     { day: 44, customers: 25, target: 1170, spawn: [2.61, 3.35], patienceMult: 0.98, unlock: [], weather: "festival", tipMult: 1.5 },
     { day: 45, customers: 25, target: 1180, spawn: [2.6, 3.3], patienceMult: 0.98, unlock: ["xien_hen_ho"], weather: "sunset", tipMult: 1 },
-    { day: 46, customers: 20, target: 920, spawn: [3.0, 4.0], patienceMult: 1.0, unlock: [], weather: "sunny", tipMult: 1, hints: true },
-    { day: 47, customers: 20, target: 920, spawn: [2.97, 3.95], patienceMult: 1.0, unlock: [], weather: "windy", tipMult: 1 },
+    { day: 46, customers: 20, target: 920, spawn: [3.0, 4.0], patienceMult: 1.0, unlock: ["tao_pho"], weather: "sunny", tipMult: 1, hints: true },
+    { day: 47, customers: 20, target: 920, spawn: [2.97, 3.95], patienceMult: 1.0, unlock: ["sup_cua_bat"], weather: "windy", tipMult: 1 },
     { day: 48, customers: 21, target: 980, spawn: [2.94, 3.9], patienceMult: 1.0, unlock: [], weather: "payday", tipMult: 2 },
     { day: 49, customers: 21, target: 980, spawn: [2.91, 3.85], patienceMult: 1.0, unlock: [], weather: "hot", tipMult: 1, drinkWeight: 2 },
-    { day: 50, customers: 22, target: 1030, spawn: [2.89, 3.8], patienceMult: 1.0, unlock: [], weather: "sunny", tipMult: 1 },
+    { day: 50, customers: 22, target: 1030, spawn: [2.89, 3.8], patienceMult: 1.0, unlock: ["bun_bat"], weather: "sunny", tipMult: 1 },
     { day: 51, customers: 22, target: 1040, spawn: [2.86, 3.75], patienceMult: 1.0, unlock: [], weather: "reviewer", tipMult: 1, ratingWeight: 3 },
-    { day: 52, customers: 23, target: 1090, spawn: [2.83, 3.7], patienceMult: 1.0, unlock: [], weather: "rain", tipMult: 1, grillWeight: 2 },
+    { day: 52, customers: 23, target: 1090, spawn: [2.83, 3.7], patienceMult: 1.0, unlock: ["tao_pho_tran_chau"], weather: "rain", tipMult: 1, grillWeight: 2 },
     { day: 53, customers: 23, target: 1090, spawn: [2.8, 3.65], patienceMult: 1.0, unlock: [], weather: "windy", tipMult: 1 },
-    { day: 54, customers: 23, target: 1100, spawn: [2.77, 3.6], patienceMult: 0.98, unlock: [], weather: "school", tipMult: 1, groupOf: 3 },
+    { day: 54, customers: 23, target: 1100, spawn: [2.77, 3.6], patienceMult: 0.98, unlock: ["sup_cua_bac_thao"], weather: "school", tipMult: 1, groupOf: 3 },
     { day: 55, customers: 24, target: 1150, spawn: [2.74, 3.55], patienceMult: 0.98, unlock: [], weather: "payday", tipMult: 2 },
     { day: 56, customers: 24, target: 1160, spawn: [2.71, 3.5], patienceMult: 0.98, unlock: [], weather: "hot", tipMult: 1, drinkWeight: 2 },
     { day: 57, customers: 25, target: 1210, spawn: [2.69, 3.45], patienceMult: 0.98, unlock: [], weather: "sunny", tipMult: 1 },
-    { day: 58, customers: 25, target: 1210, spawn: [2.66, 3.4], patienceMult: 0.98, unlock: [], weather: "rain", tipMult: 1, grillWeight: 2 },
+    { day: 58, customers: 25, target: 1210, spawn: [2.66, 3.4], patienceMult: 0.98, unlock: ["tao_pho_la_dua"], weather: "rain", tipMult: 1, grillWeight: 2 },
     { day: 59, customers: 26, target: 1270, spawn: [2.63, 3.35], patienceMult: 0.98, unlock: [], weather: "festival", tipMult: 1.5 },
     { day: 60, customers: 26, target: 1270, spawn: [2.6, 3.3], patienceMult: 0.98, unlock: [], weather: "sunset", tipMult: 1 },
     { day: "secret", customers: 15, target: 0, spawn: [3, 4], patienceMult: 1.00, unlock: [], weather: "secret", tipMult: 1, cannotLose: true }
@@ -1348,6 +1381,16 @@ window.CONFIG = {
     needPour: "Rót trà hoặc nước mía trước nha",
     alreadyPoured: "Ly này rót rồi nè",
     holdToPour: "Nhấn giữ 2 giây để rót",
+    holdToScoop: "Nhấn giữ ô nồi để múc, buông khi mức tới vạch xanh",
+    needScoop: "Múc vào bát trước nha",
+    needBowl: "Chạm Bát sứ trước rồi múc nha",
+    otherPot: "Bát này múc nồi khác rồi nè",
+    spiltTrash: "Bát tràn rồi, bỏ vào thùng rác làm bát mới nha",
+    scoopUnder: "Chưa đủ, giữ múc thêm chút nữa nha",
+    scoopGood: "Vừa vạch, ngon tuyệt!",
+    scoopFull: "Hơi đầy, vẫn được nha",
+    scoopSpilt: "Ối, tràn bát rồi!",
+    bowlSpilt: "Tràn bát",
     pourCancel: "Thả sớm quá, giữ lâu hơn chút nha",
     needCup: "Chạm Ly nhựa trước nha",
     eggInHand: "Đang cầm 1 trứng cút, chạm mèo để cho ăn 🐈",
@@ -1366,6 +1409,8 @@ window.CONFIG = {
     wrongNotCooked: "Bánh chưa nướng xong nè!",
     wrongBurnt: "Bánh cháy đen rồi {call} ơi!",
     wrongNotCrispy: "{Self} dặn nướng giòn mà!",
+    wrongUnderfill: "Bát còn vơi quá {call} ơi!",
+    wrongSpilt: "Bát tràn hết ra rồi {call} ơi!",
     groupArrive: "Học sinh tan trường kéo tới nè! 🎒",
     weatherChip: "{icon} {label}",
     zoneHeader: "{icon} Khu {name}",
@@ -1650,6 +1695,8 @@ window.CONFIG = {
     setRelaxNote: "Đang bật trong Chế độ thư giãn",
     patienceLevels: ["Bình thường", "+25%", "+50%"],
     hintHold: "Giữ ô {name} để rót",
+    hintScoop: "Giữ ô {name} để múc",
+    scoopLabel: "✋ múc",
     landlordTitle: "Bác Sáu chủ nhà ghé",
     landlordAmount: "Tiền mặt bằng: {x}",
     landlordOwed: "(gồm {x} còn nợ)",
@@ -1925,6 +1972,9 @@ window.CONFIG = {
       tabChe: "Khách gọi chè nè! Chạm tab 🍧 Chè để sang Quầy chè",
       layer: "Lớp {n}: chạm {name}. Chè phải xếp đúng thứ tự từ dưới lên nha!",
       cheTop: "Xong các lớp rồi, thêm {name} lên trên",
+      tabBac: "Khách gọi món Bắc nè! Chạm tab 🥣 Gánh Bắc để sang gánh hàng",
+      scoop: "Nhấn GIỮ ô {name}: mức trong bát dâng lên. Buông tay khi mức nằm trong vạch xanh nha!",
+      bacTop: "Thêm {name} vào bát",
       base: "Chạm {name} để bắt đầu",
       toppings: "Chạm các topping giống trong bong bóng của khách (thứ tự tuỳ ý)",
       tac: "Đủ topping rồi, vắt Tắc 🍋 nha",
@@ -1942,7 +1992,7 @@ window.CONFIG = {
       rollZone: "Vuốt từ dưới lên trên bánh tráng",
       dip: "Chạm Nước chấm me 🫙"
     },
-    stepNames: { lac: "💫 Lắc", nuong: "🔥 Canh lửa", gap: "🫓 Gấp bánh", cuon: "🌯 Cuốn", "rot:tra": "🫖 Rót trà (giữ 2 giây)", "rot:nuoc_mia": "🎋 Rót nước mía (giữ 2 giây)" },
+    stepNames: { lac: "💫 Lắc", nuong: "🔥 Canh lửa", gap: "🫓 Gấp bánh", cuon: "🌯 Cuốn", "rot:tra": "🫖 Rót trà (giữ 2 giây)", "rot:nuoc_mia": "🎋 Rót nước mía (giữ 2 giây)", "muc:pho": "🍮 Múc tào phớ (giữ tới vạch)", "muc:sup_cua": "🍲 Múc súp cua (giữ tới vạch)", "muc:nuoc_cham_bun": "🫗 Múc nước chấm (giữ tới vạch)" },
     zonePrev: "Khu trước",
     zoneNext: "Khu sau",
     loveLabel: "Năng lượng yêu thương",
