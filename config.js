@@ -1115,11 +1115,11 @@ window.CONFIG = {
     { day: 53, customers: 23, target: 1090, spawn: [2.8, 3.65], patienceMult: 1.0, unlock: [], weather: "windy", tipMult: 1 },
     { day: 54, customers: 23, target: 1050, spawn: [2.77, 3.6], patienceMult: 0.98, unlock: ["sup_cua_bac_thao"], weather: "school", tipMult: 1, groupOf: 3 },
     { day: 55, customers: 24, target: 1060, spawn: [2.85, 3.65], patienceMult: 1.0, unlock: [], weather: "payday", tipMult: 2 },
-    { day: 56, customers: 24, target: 1160, spawn: [2.71, 3.5], patienceMult: 0.98, unlock: ["banh_cuon_cha_lua"], weather: "hot", tipMult: 1, drinkWeight: 2 },
-    { day: 57, customers: 25, target: 1050, spawn: [2.69, 3.45], patienceMult: 0.98, unlock: [], weather: "sunny", tipMult: 1 },
-    { day: 58, customers: 25, target: 1210, spawn: [2.66, 3.4], patienceMult: 0.98, unlock: ["tao_pho_la_dua"], weather: "rain", tipMult: 1, grillWeight: 2 },
+    { day: 56, customers: 24, target: 1080, spawn: [2.78, 3.58], patienceMult: 1.0, unlock: ["banh_cuon_cha_lua"], weather: "hot", tipMult: 1, drinkWeight: 2 },
+    { day: 57, customers: 25, target: 1050, spawn: [2.76, 3.55], patienceMult: 1.0, unlock: [], weather: "sunny", tipMult: 1 },
+    { day: 58, customers: 25, target: 1060, spawn: [2.74, 3.52], patienceMult: 1.0, unlock: ["tao_pho_la_dua"], weather: "rain", tipMult: 1, grillWeight: 2 },
     { day: 59, customers: 26, target: 1060, spawn: [2.75, 3.5], patienceMult: 1.0, unlock: [], weather: "festival", tipMult: 1.5 },
-    { day: 60, customers: 26, target: 1270, spawn: [2.6, 3.3], patienceMult: 0.98, unlock: [], weather: "sunset", tipMult: 1 },
+    { day: 60, customers: 26, target: 1150, spawn: [2.72, 3.45], patienceMult: 1.0, unlock: [], weather: "sunset", tipMult: 1 },
     { day: "secret", customers: 15, target: 0, spawn: [3, 4], patienceMult: 1.00, unlock: [], weather: "secret", tipMult: 1, cannotLose: true }
   ],
 
