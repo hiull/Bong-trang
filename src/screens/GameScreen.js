@@ -157,7 +157,8 @@ window.BT = window.BT || { Screens: {} };
       this.loop();
       this.countdown();
       if (run.weekly) this.scope.timeout(() => UI.toast(run.weekly.label, 3200), 400);
-      BT.Audio.music(this.dayCfg.weather === CONFIG.audio.rainWeather ? "rain" : ((this.run && this.run.season) || 1) >= 3 && !this.endless ? "chien" : "game");
+      const sid = (this.run && this.run.season) || 1;
+      BT.Audio.music(this.dayCfg.weather === CONFIG.audio.rainWeather ? "rain" : this.endless ? "game" : sid >= 4 ? "bac" : sid >= 3 ? "chien" : "game");
     }
 
     // Lên lịch khách đặc biệt: Hiếu (Tomortle), khách quen có cốt truyện, khách ruột
@@ -2420,7 +2421,7 @@ window.BT = window.BT || { Screens: {} };
       else {
         UI.toast(UI.t(r.state === "under" ? "scoopUnder" : r.state === "good" ? "scoopGood" : "scoopFull"));
         UI.splash(UI.center(t.el), UI.ing(ingId).color || "#F3E2C7");
-        BT.Audio.play("pour");
+        BT.Audio.play("ladle");
       }
       this.updateHint();
     }
@@ -2448,7 +2449,7 @@ window.BT = window.BT || { Screens: {} };
         tray.spread = true;
         tray.render();
         this.updateHint();
-        BT.Audio.play("tie");
+        BT.Audio.play("steam");
       };
       if (BT.assist("oneTapAction")) { done(); return; }
       if (this.shakeLayer) this.shakeLayer.close();
@@ -2507,7 +2508,7 @@ window.BT = window.BT || { Screens: {} };
         tray.spread = true;
         UI.setText(hint, UI.t("trangDone"));
         layer.classList.add("done");
-        BT.Audio.play("tie");
+        BT.Audio.play("steam");
         this.scope.timeout(close, 450);
       };
       const angle = (e) => {
@@ -2518,7 +2519,7 @@ window.BT = window.BT || { Screens: {} };
         if (finished) return;
         down = e.pointerId;
         last = angle(e);
-        if (!t0) { t0 = performance.now(); qAt = t0; }
+        if (!t0) { t0 = performance.now(); qAt = t0; BT.Audio.play("steam"); }   // đổ bột lên nồi: hơi bốc xèo
         try { zone.setPointerCapture(e.pointerId); } catch (err) { /* bỏ qua */ }
       });
       zone.addEventListener("pointermove", (e) => {

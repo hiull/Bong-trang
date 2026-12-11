@@ -1,7 +1,7 @@
 // audio.js — Âm thanh bằng Web Audio API, toàn bộ tạo bằng code (không cần file, không lo bản quyền).
 // • Hiệu ứng: tiếng chạm, thêm nguyên liệu, xèo xèo, lắc, đập trứng, cuốn, rót, chín, cháy, xu, sai,
 //   giận, sao, thắng, thua, mở thư, trái tim… Tiếng chạm/thêm dùng pool tối đa 4 kênh để không bị rè.
-// • Nhạc nền: 4 bản lặp (tiệm, trong ca, trời mưa, màn kết thúc) phát bằng bộ xếp nốt nhỏ.
+// • Nhạc nền: các bản lặp (tiệm, trong ca, trời mưa, xe chiên Mùa 3, góc phố Mùa 4, màn kết thúc) phát bằng bộ xếp nốt nhỏ.
 // • Chỉ bật sau lần chạm đầu tiên; ẩn tab thì tạm dừng, quay lại thì resume (tạo lại nếu đã đóng).
 window.BT = window.BT || { Screens: {} };
 
@@ -32,7 +32,10 @@ window.BT = window.BT || { Screens: {} };
     // Mùa 3 · Xe cá viên chiên: thả viên vào dầu, lắc rổ kim loại, chiên xèo xèo
     fryDrop:   { n: { dur: 0.4, type: "highpass", freq: 3200, q: 0.6, vol: 0.11 }, t: [[200, 0.07, "sine", 0.09, 90]], pool: true },
     fryShake:  { n: { dur: 0.07, type: "bandpass", freq: 4200, q: 4, vol: 0.16 }, t: [[2600, 0.03, "square", 0.022], [3100, 0.03, "square", 0.018]], pool: true },
-    frySizzle: { n: { dur: 1.2, type: "highpass", freq: 3600, q: 0.4, vol: 0.09 } }
+    frySizzle: { n: { dur: 1.2, type: "highpass", freq: 3600, q: 0.4, vol: 0.09 } },
+    // Mùa 4 · Góc phố Hà Nội: múc tào phớ / súp (sóng nước trầm), hơi nồi hấp khi tráng bánh cuốn
+    ladle: { n: { dur: 0.32, type: "bandpass", freq: 650, q: 3, vol: 0.17, sweep: 380 }, t: [[460, 0.1, "sine", 0.05, 300]], pool: true },
+    steam: { n: { dur: 0.9, type: "highpass", freq: 2400, q: 0.3, vol: 0.08, sweep: 5200 } }
   };
 
   // ---------- Nhạc nền: 4 ô nhịp × 8 nốt móc đơn, hợp âm mỗi ô nhịp ----------
@@ -48,6 +51,9 @@ window.BT = window.BT || { Screens: {} };
     // Mùa 3: xe chiên đầu hẻm buổi tối, giai điệu ngũ cung vui tai
     chien: { bpm: 112, lead: "triangle", vol: 0.05, chords: [Am, Dm, F, G],
       melody: [69, _, 72, 74, _, 72, 69, _, 67, _, 69, _, 72, _, _, _, 65, _, 69, 72, _, 74, 72, _, 71, _, 67, _, 69, _, _, _] },
+    // Mùa 4: góc phố Hà Nội buổi sớm, ngũ cung chậm rãi, tiếng sáo (sine)
+    bac: { bpm: 96, lead: "sine", vol: 0.06, chords: [Dm, Am, F, C],
+      melody: [74, _, 72, 69, _, 67, 69, _, 72, _, _, 74, _, 72, 69, _, 67, _, 65, 67, _, 69, 72, _, 69, _, 67, _, 62, _, _, _] },
     ending: { bpm: 72, lead: "triangle", vol: 0.06, chords: [F, G, Em, Am],
       melody: [77, _, 76, _, 77, _, 81, _, 79, _, _, 77, 76, _, 74, _, 76, _, 79, _, 83, _, 81, 79, 81, _, _, _, 76, _, _, _] }
   };
