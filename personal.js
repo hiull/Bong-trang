@@ -200,7 +200,7 @@ window.PERSONAL = {
   // Thư kết Mùa 4 (màn kết sau mốc cuối Mùa 4)
   ending4: "Bốn mùa rồi đó em. Từ gánh bánh tráng đầu hẻm, quầy chè, xe cá viên, giờ tới cả gánh hàng món Bắc. Em múc tào phớ khéo hơn anh, tráng bánh cuốn mỏng hơn anh, mà cười với khách thì không ai bằng. Cảm ơn bà chủ đã cùng anh đi hết bốn mùa này. Mùa sau, mình lại mở tiệm tiếp nha.",
   // Đủ 15 Tim vàng Mùa 4
-  bonusMessage4: "15 Trái tim vàng Mùa 4! Bà chủ xứng đáng một bữa món Bắc ngoài đời. Chụp màn hình này gửi anh nha, anh bao tào phớ với bún chả 🥣💛",
+  bonusMessage4: "15 Trái tim vàng Mùa 4! Bà chủ xứng đáng một bữa món Bắc ngoài đời. Chụp màn hình này gửi anh nha, anh bao tào phớ với bún chả 🍮💛",
   // Thẻ công thức Mùa 4 (mở khi qua mỗi mốc lớn Mùa 4, theo thứ tự)
   recipeCards4: [
     { title: "Tào phớ nước đường", text: "Múc từng lớp phớ mỏng như lụa, chan nước đường thơm gừng. Mát từ miệng tới tim." },

@@ -2068,6 +2068,9 @@ html.rm *, html.rm *::before, html.rm *::after { animation-duration: 0.01ms !imp
 .decor-bien_xe_chien { top: 30%; right: 4%; font-size: max(26px, calc(var(--u) * 46)); transform: rotate(8deg); }
 .decor-ghe_nhua { left: 14%; bottom: 3%; font-size: max(24px, calc(var(--u) * 40)); }
 .decor-ve_so { right: 30%; bottom: 5%; font-size: max(20px, calc(var(--u) * 32)); transform: rotate(-10deg); }
+.decor-ganh_tre { left: 46%; bottom: 3%; font-size: max(26px, calc(var(--u) * 44)); }
+.decor-den_long_pho { top: 24%; left: 5%; font-size: max(24px, calc(var(--u) * 40)); transform-origin: 50% 0; animation: swing 3.4s ease-in-out infinite; }
+.decor-tach_tra { right: 40%; bottom: 6%; font-size: max(18px, calc(var(--u) * 28)); }
 
 /* Sổ sách tiệm */
 .ledger { display: flex; flex-direction: column; gap: 6px; text-align: left; max-height: 64vh; overflow-y: auto; }

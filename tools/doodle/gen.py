@@ -1451,6 +1451,163 @@ def _(ic):
         ic.line([(31, y - 2), (50, y - 5)], C["dgrey"], 1.6)
     ic.star(20, 32, 4, C["gold"])
 
+# ---------- Mùa 4 · Góc phố Hà Nội ----------
+def bowl(ic, inside=None, color=C["white"], rim="#7FB3D5"):
+    ic.poly([(8, 30), (56, 30), (50, 48), (40, 54), (24, 54), (14, 48)], color)
+    ic.ellipse(32, 30, 24, 7, inside or C["cream"])
+    ic.line([(14, 40), (50, 40)], rim, 1.8)
+    ic.rrect(24, 54, 16, 4, 2, color)
+
+@icon("bat_su", "🍚")
+def _(ic):
+    bowl(ic, C["cream"])
+    ic.dot(26, 44, 1.6, "#7FB3D5").dot(32, 46, 1.6, "#7FB3D5").dot(38, 44, 1.6, "#7FB3D5")
+
+@icon("tao_pho", "🍮")
+def _(ic):
+    bowl(ic, "#FFF8E8")
+    ic.ellipse(32, 29, 18, 4.5, "#E9B45A", stroke=False)
+    ic.ellipse(26, 28, 5, 1.6, C["white"], stroke=False, offset=False)
+    ic.ellipse(38, 30, 4, 1.4, C["white"], stroke=False, offset=False)
+
+@icon("nuoc_duong", "🍯")
+def _(ic):
+    ic.rrect(16, 22, 32, 34, 10, "#E9A23B")
+    ic.rrect(18, 14, 28, 9, 3, C["brown"])
+    ic.line([(20, 36), (44, 36)], "#FFD27A", 2)
+    ic.shine(23, 42)
+
+@icon("sup_cua", "🍲")
+def _(ic):
+    ic.poly([(8, 28), (56, 28), (52, 50), (12, 50)], C["dgrey"])
+    ic.ellipse(32, 28, 24, 7, "#F3C37A")
+    ic.line([(4, 34), (8, 34)], OUT, 3).line([(56, 34), (60, 34)], OUT, 3)
+    ic.circle(26, 27, 3, C["white"]).circle(38, 28, 2.4, C["orange"])
+    for (x, y) in [(20, 18), (32, 14), (44, 18)]:
+        ic.arc(x, y, 3, 200, 340, color=C["grey"], sw=1.8)
+
+@icon("thit_cua", "🦀")
+def _(ic):
+    ic.ellipse(32, 38, 17, 11, "#F26B4A")
+    ic.circle(14, 24, 6, "#F26B4A").circle(50, 24, 6, "#F26B4A")
+    ic.line([(18, 30), (22, 34)], OUT, 2).line([(46, 30), (42, 34)], OUT, 2)
+    for x in (18, 24, 40, 46):
+        ic.line([(x, 46), (x + (-3 if x < 32 else 3), 54)], OUT, 2)
+    ic.dot(27, 33, 2).dot(37, 33, 2)
+
+@icon("bun_tuoi", "🍝")
+def _(ic):
+    ic.ellipse(32, 42, 24, 12, C["white"])
+    for i, y in enumerate((34, 38, 42, 46)):
+        ic.arc(22 + i * 4, y, 7, 200, 340, color="#E8DCC8", sw=2)
+    ic.arc(36, 36, 8, 20, 160, color="#E8DCC8", sw=2)
+
+@icon("do_chua", "🥕")
+def _(ic):
+    ic.poly([(14, 50), (40, 16), (48, 24)], C["orange"])
+    ic.line([(26, 38), (32, 40)], "#D9822B", 1.6).line([(34, 28), (40, 30)], "#D9822B", 1.6)
+    ic.blob(46, 16, 7, C["green"], lobes=4)
+    ic.rrect(38, 40, 16, 6, 3, C["white"], rot=-20)
+
+@icon("nuoc_cham_bun", "🫗")
+def _(ic):
+    ic.poly([(14, 24), (46, 24), (42, 54), (18, 54)], "#F7C873")
+    ic.ellipse(30, 24, 16, 4, "#F5D9A8")
+    ic.dot(24, 40, 2.2, C["red"]).dot(34, 44, 1.8, C["red"]).dot(30, 34, 1.6, C["white"])
+    ic.poly([(46, 24), (54, 18), (52, 28)], "#F7C873")
+
+@icon("bac_thao", "🫒")
+def _(ic):
+    ic.ellipse(32, 36, 18, 15, "#4E5B31")
+    ic.ellipse(32, 36, 9, 8, "#8A6A2A")
+    ic.ellipse(25, 28, 4, 2.5, "#9AAE6C", stroke=False, offset=False)
+
+@icon("thach_la_dua", "🟩")
+def _(ic):
+    for (x, y) in [(14, 30), (34, 26), (22, 42), (40, 42)]:
+        ic.rrect(x, y, 14, 14, 3, "#7BC96F")
+        ic.shine(x + 4, y + 5, 3)
+
+@icon("noi_trang", "♨️", "♨")
+def _(ic):
+    ic.rrect(10, 34, 44, 22, 6, C["dgrey"])
+    ic.ellipse(32, 34, 23, 6, C["white"])
+    ic.line([(6, 40), (10, 40)], OUT, 3).line([(54, 40), (58, 40)], OUT, 3)
+    for x in (22, 32, 42):
+        ic.line([(x, 26), (x - 3, 20), (x, 14), (x - 3, 8)], C["grey"], 2)
+
+@icon("bot_gao", "🏺")
+def _(ic):
+    ic.poly([(22, 14), (42, 14), (40, 20), (50, 34), (46, 54), (18, 54), (14, 34), (24, 20)], "#E7D2B0")
+    ic.ellipse(32, 14, 10, 3, C["white"])
+    ic.line([(18, 38), (46, 38)], C["brown"], 1.6)
+
+@icon("thit_bam", "🍖")
+def _(ic):
+    ic.blob(32, 38, 17, "#E58A7A", lobes=7, depth=0.14)
+    for (x, y) in [(26, 34), (36, 32), (30, 42), (40, 42), (22, 42)]:
+        ic.dot(x, y, 1.8, "#C2584A")
+
+@icon("moc_nhi", "🍄")
+def _(ic):
+    ic.blob(28, 36, 15, "#4E342E", lobes=5, depth=0.25)
+    ic.blob(40, 40, 10, "#6D4C41", lobes=5, depth=0.25)
+    ic.arc(28, 36, 7, 200, 340, color="#8D6E63", sw=1.6)
+
+@icon("cha_lua", "🍥")
+def _(ic):
+    ic.ellipse(32, 36, 22, 16, "#F4E3C8")
+    ic.ellipse(32, 36, 22, 16, "#F4E3C8")
+    ic.ellipse(32, 36, 15, 10, "#EADBBE", stroke=False, offset=False)
+    ic.line([(12, 30), (16, 24)], C["dgreen"], 2)
+    ic.dot(26, 34, 1.2, C["dgrey"]).dot(38, 38, 1.2, C["dgrey"])
+
+@icon("cha_song", "🧆")
+def _(ic):
+    for (x, y) in [(22, 40), (40, 40), (31, 28)]:
+        ic.circle(x, y, 10, "#B5523B")
+        ic.arc(x, y, 5, 200, 320, color="#7A3424", sw=1.6)
+
+@icon("mo_hanh", "🫛")
+def _(ic):
+    ic.ellipse(32, 40, 22, 12, "#FFE58A")
+    for (x, y) in [(22, 38), (30, 42), (38, 37), (42, 44), (26, 45)]:
+        ic.circle(x, y, 2.6, C["green"])
+
+@icon("ganh_tre", "⚖️", "⚖")
+def _(ic):
+    ic.line([(6, 18), (58, 22)], "#C9A15A", 3.4)
+    for x in (12, 52):
+        ic.line([(x, 20), (x - 6, 38)], OUT, 1.4).line([(x, 20), (x + 6, 38)], OUT, 1.4)
+        ic.ellipse(x, 44, 11, 8, "#D7B36A")
+        ic.line([(x - 9, 44), (x + 9, 44)], C["brown"], 1.4)
+
+@icon("den_long_pho", "🎑")
+def _(ic):
+    ic.line([(32, 4), (32, 12)], OUT, 1.6)
+    ic.rrect(22, 10, 20, 5, 2, C["brown"])
+    ic.ellipse(32, 32, 18, 18, "#FFD166")
+    ic.line([(32, 14), (32, 50)], "#E09F3E", 1.4).arc(32, 32, 9, 270, 450, color="#E09F3E", sw=1.4)
+    ic.rrect(22, 48, 20, 5, 2, C["brown"])
+    ic.line([(32, 53), (32, 60)], C["red"], 2)
+
+@icon("ba_tu")
+def _(ic):
+    body(ic, "#5C7F67", collar=C["cream"])
+    face(ic)
+    hair_cap(ic, C["grey"])
+    ic.rrect(13, 13, 38, 7, 3, "#3E2723")
+    ic.rrect(38, 50, 12, 10, 3, C["white"]).line([(50, 53), (53, 55)], OUT, 1.6)
+
+@icon("chu_thang")
+def _(ic):
+    body(ic, "#4A6FA5", collar=C["white"])
+    face(ic)
+    hair_cap(ic, C["black"])
+    ic.poly([(10, 20), (32, 4), (54, 20)], "#E8D29A")
+    ic.line([(22, 33), (42, 33)], C["black"], 1.8)
+    ic.circle(46, 56, 6, C["grey"])
+
 if __name__ == "__main__":
     import sys
     out = sys.argv[1]

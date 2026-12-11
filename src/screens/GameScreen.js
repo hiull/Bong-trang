@@ -974,7 +974,10 @@ window.BT = window.BT || { Screens: {} };
       // Khách quen thích thử món sáng tạo của tiệm
       const customs = this.dishPool.filter((r) => r.custom);
       if (customs.length && Math.random() < CONFIG.customDish.regularChance) dish = UI.pick(customs).id;
-      return this.spawn(seat, null, { items: [{ id: dish, reqs: this.makeRequests(dish) }] },
+      // Món ruột là combo (vd. chú Thắng gọi Bún chả): gọi đủ các món trong combo
+      const dr = UI.recipe(dish);
+      const order = dr.combo ? { items: dr.combo.map((id) => ({ id, reqs: [] })), combo: true, comboId: dish } : { items: [{ id: dish, reqs: this.makeRequests(dish) }] };
+      return this.spawn(seat, null, order,
         { typeDef, tag: def.name.split(" ").slice(0, 2).join(" "), loyal, regularId: plan.id, chapter: plan.chapter });
     }
 

@@ -340,6 +340,57 @@ window.CONFIG = {
             { label: "Bà giữ sức khoẻ nha bà, con nhớ bà lắm", effect: { tip: 10 } },
             { label: "Con giữ tờ vé số của bà làm kỷ niệm nha", effect: { decor: "ve_so" } }
           ] }
+      ] },
+    // Mùa 4 · Góc phố Hà Nội
+    ba_tu: {
+      name: "Bà Tư Hàng Nước", avatar: "👵", doodle: "ba_tu", self: "bà", call: "cháu", dish: "tao_pho",
+      patience: 34, tip: [1, 3], startDay: 46, gap: 2,
+      chapters: [
+        { fromLevel: 46, text: "Bà bán hàng nước đầu ngõ này mấy chục năm rồi cháu ạ. Thấy gánh tào phớ mới mở, bà sang ăn một bát cho mát.",
+          choices: [
+            { label: "Cháu múc cho bà bát thật đầy nha", effect: { tip: 3 } },
+            { label: "Bà ngồi nghỉ chân, cháu rót cốc trà đá", effect: { customer: 1 } }
+          ] },
+        { fromLevel: 49, text: "Hồi trẻ bà cũng gánh tào phớ đi khắp phố đấy. Nhìn cháu múc là bà biết tay nghề rồi.",
+          choices: [
+            { label: "Bà chỉ cháu mẹo múc cho khéo đi bà", effect: { tip: 5 } },
+            { label: "Bà kể chuyện phố ngày xưa cho cháu nghe nha", effect: { wallet: 10 } }
+          ] },
+        { fromLevel: 53, text: "Ngõ nhà bà sắp sửa đường, bà phải dọn hàng nước sang đầu phố bên kia. Xa hơn tí, nhưng bà vẫn sang ăn tào phớ của cháu.",
+          choices: [
+            { label: "Cháu để dành bà bát ngon nhất", effect: { customer: 1 } },
+            { label: "Bà đi đường cẩn thận, cháu thêm nước đường cho bà", effect: { tip: 5 } }
+          ] },
+        { fromLevel: 57, text: "Bà có tuổi rồi, con cháu bắt nghỉ bán. Bà mang cái tách trà bà dùng mấy chục năm sang tặng cháu đây.",
+          choices: [
+            { label: "Bà giữ sức khoẻ nha bà, cháu nhớ bà lắm", effect: { tip: 10 } },
+            { label: "Cháu đặt tách trà của bà trên quầy nha", effect: { decor: "tach_tra" } }
+          ] }
+      ] },
+    chu_thang: {
+      name: "Chú Thắng Xe Thồ", avatar: "🧔", doodle: "chu_thang", self: "chú", call: "cháu", dish: "combo_bun_cha",
+      patience: 32, tip: [2, 4], startDay: 51, gap: 2,
+      chapters: [
+        { fromLevel: 51, text: "Chú chở hàng xe thồ cả ngày, trưa nào cũng phải một suất bún chả mới đủ sức đạp tiếp.",
+          choices: [
+            { label: "Cháu nướng chả xém cạnh cho chú", effect: { tip: 3 } },
+            { label: "Chú dựng xe nghỉ trưa ở đây luôn", effect: { customer: 1 } }
+          ] },
+        { fromLevel: 54, text: "Sáng nay chú chở nguyên xe hoa đào ra chợ, thơm cả đường. Ăn xong suất này chú chở chuyến nữa.",
+          choices: [
+            { label: "Cháu thêm chả cho chú lấy sức", effect: { tip: 5 } },
+            { label: "Chú chở đào ngang tiệm cho cháu ngắm với", effect: { customer: 1 } }
+          ] },
+        { fromLevel: 57, text: "Con gái chú vừa thi đỗ cấp ba! Chú mua trước một suất mang về, cuối tuần chú đèo nó ra tiệm ăn.",
+          choices: [
+            { label: "Chúc mừng chú! Cháu thêm nước chấm cho bé", effect: { tip: 5 } },
+            { label: "Cuối tuần cháu để dành bàn đẹp cho hai bố con", effect: { wallet: 10 } }
+          ] },
+        { fromLevel: 60, text: "Chú đổi sang xe máy chở hàng rồi, không đạp xe thồ nữa. Nhưng trưa nào đi ngang chú vẫn ghé ăn bún chả.",
+          choices: [
+            { label: "Chú đi đường cẩn thận nha chú", effect: { tip: 10 } },
+            { label: "Trưa nào tiệm cũng để dành chú một suất", effect: { customer: 1 } }
+          ] }
       ] }
   },
 
@@ -351,7 +402,7 @@ window.CONFIG = {
     { id: "nuoc", icon: "🧋", name: "Nước", openDay: 2, container: "Ly nhựa" },
     { id: "che", icon: "🍧", name: "Chè", openDay: 16, container: "Cốc chè" },
     { id: "chien", icon: "🍢", name: "Chiên", openDay: 31, container: "Rổ chiên" },
-    { id: "bac", icon: "🥣", name: "Gánh Bắc", tab: "Bắc", openDay: 46, container: "Bát sứ" }
+    { id: "bac", icon: "🍚", name: "Gánh Bắc", tab: "Bắc", openDay: 46, container: "Bát sứ" }
   ],
 
   // Vai trò nguyên liệu theo khu: đế (cho đầu tiên) / kết thúc (cho sau cùng)
@@ -421,7 +472,7 @@ window.CONFIG = {
     nep_cam: { name: "Nếp cẩm", short: "nếp cẩm", emoji: "🟣", zones: ["che"], openDay: 21, price: 7, color: "#6B2E5C" },
     dua_nao: { name: "Dừa nạo", short: "dừa nạo", emoji: "☁️", zones: ["che"], openDay: 24, price: 6, color: "#FFFFFF" },
     // Mùa 4 · Gánh Bắc. Nồi (pho, sup_cua, nuoc_cham_bun) là ô GIỮ để múc vào bát (gameplay.scoopSec).
-    bat_su:         { name: "Bát sứ",            short: "bát",            emoji: "🥣", zones: ["bac"], openDay: 46, price: 2, abbr: "Bát" },
+    bat_su:         { name: "Bát sứ",            short: "bát",            emoji: "🍚", zones: ["bac"], openDay: 46, price: 2, abbr: "Bát" },
     pho:            { name: "Nồi tào phớ",       short: "tào phớ",        emoji: "🍮", zones: ["bac"], openDay: 46, price: 6 },
     nuoc_duong:     { name: "Nước đường gừng",   short: "nước đường",     emoji: "🍯", zones: ["bac"], openDay: 46, price: 3 },
     sup_cua:        { name: "Nồi súp cua",       short: "súp cua",        emoji: "🍲", zones: ["bac"], openDay: 47, price: 8 },
@@ -434,7 +485,7 @@ window.CONFIG = {
     thach_la_dua:   { name: "Thạch lá dứa",      short: "thạch lá dứa",   emoji: "🟩", zones: ["bac"], openDay: 58, price: 6 },
     // Bánh cuốn: Nồi tráng → Bột gạo → Tráng bánh (xoay vòng) → nhân → Cuốn → hành phi, chả lụa, nước chấm
     noi_trang:      { name: "Nồi tráng",         short: "nồi tráng",      emoji: "♨️", zones: ["bac"], openDay: 48, price: 2 },
-    bot_gao:        { name: "Bột gạo",           short: "bột gạo",        emoji: "🍶", zones: ["bac"], openDay: 48, price: 4 },
+    bot_gao:        { name: "Bột gạo",           short: "bột gạo",        emoji: "🏺", zones: ["bac"], openDay: 48, price: 4 },
     thit_bam:       { name: "Thịt băm",          short: "thịt băm",       emoji: "🍖", zones: ["bac"], openDay: 48, price: 10 },
     moc_nhi:        { name: "Mộc nhĩ",           short: "mộc nhĩ",        emoji: "🍄", zones: ["bac"], openDay: 48, price: 4 },
     cha_lua:        { name: "Chả lụa",           short: "chả lụa",        emoji: "🍥", zones: ["bac"], openDay: 56, price: 12 },
@@ -642,7 +693,7 @@ window.CONFIG = {
     { id: 1, name: "Mùa 1 · Tiệm nhỏ đầu hẻm", majorDays: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], minorPerMajor: 1 },
     { id: 2, name: "Mùa 2 · Quầy chè đầu hẻm", majorDays: [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30], minorPerMajor: 1, icon: "🍧" },
     { id: 3, name: "Mùa 3 · Xe cá viên chiên", majorDays: [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], minorPerMajor: 1, icon: "🍢" },
-    { id: 4, name: "Mùa 4 · Góc phố Hà Nội", majorDays: [46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60], minorPerMajor: 1, icon: "🥣" }
+    { id: 4, name: "Mùa 4 · Góc phố Hà Nội", majorDays: [46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60], minorPerMajor: 1, icon: "🍚" }
   ],
   milestones: {
     shiftsBase: 2,            // số "ca chuẩn" cần cho mốc đầu tiên
@@ -1094,7 +1145,11 @@ window.CONFIG = {
     // Mùa 3 · Xe chiên: bán từ khi mở Mùa 3 (fromSeason); vé số chỉ nhận từ bà Sáu (gift)
     { id: "bien_xe_chien", name: "Bảng hiệu xe chiên", emoji: "🍢", price: 250, fromSeason: 3 },
     { id: "ghe_nhua", name: "Ghế nhựa đỏ vỉa hè", emoji: "🪑", price: 150, fromSeason: 3 },
-    { id: "ve_so", name: "Tờ vé số may mắn của bà Sáu", emoji: "🎫", price: 0, gift: true }
+    { id: "ve_so", name: "Tờ vé số may mắn của bà Sáu", emoji: "🎫", price: 0, gift: true },
+    // Mùa 4 · Góc phố Hà Nội: bán từ khi mở Mùa 4; tách trà chỉ nhận từ bà Tư
+    { id: "ganh_tre", name: "Gánh hàng tre", emoji: "⚖️", price: 250, fromSeason: 4 },
+    { id: "den_long_pho", name: "Đèn lồng phố cổ", emoji: "🎑", price: 180, fromSeason: 4 },
+    { id: "tach_tra", name: "Tách trà của bà Tư", emoji: "🍵", price: 0, gift: true }
   ],
 
   pets: {
