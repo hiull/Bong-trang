@@ -195,6 +195,33 @@ window.PERSONAL = {
   // Ảnh kỷ niệm Mùa 3 (anh tự thêm nếu muốn, giống memories2)
   memories3: [],
 
+  // ---------------- Mùa 4 · Góc phố Hà Nội ----------------
+  season4Intro: "Bà chủ ơi, anh thấy dạo này em hay xem video món Bắc quá, nên anh dọn thêm một gánh hàng nhỏ ở góc phố. Bát tào phớ mát lạnh, nồi súp cua nóng hổi, bánh cuốn tráng tại chỗ, thêm suất bún chả thơm mùi than. Mình bán thử một mùa kiểu Hà Nội nha!",
+  // Thư kết Mùa 4 (màn kết sau mốc cuối Mùa 4)
+  ending4: "Bốn mùa rồi đó em. Từ gánh bánh tráng đầu hẻm, quầy chè, xe cá viên, giờ tới cả gánh hàng món Bắc. Em múc tào phớ khéo hơn anh, tráng bánh cuốn mỏng hơn anh, mà cười với khách thì không ai bằng. Cảm ơn bà chủ đã cùng anh đi hết bốn mùa này. Mùa sau, mình lại mở tiệm tiếp nha.",
+  // Đủ 15 Tim vàng Mùa 4
+  bonusMessage4: "15 Trái tim vàng Mùa 4! Bà chủ xứng đáng một bữa món Bắc ngoài đời. Chụp màn hình này gửi anh nha, anh bao tào phớ với bún chả 🥣💛",
+  // Thẻ công thức Mùa 4 (mở khi qua mỗi mốc lớn Mùa 4, theo thứ tự)
+  recipeCards4: [
+    { title: "Tào phớ nước đường", text: "Múc từng lớp phớ mỏng như lụa, chan nước đường thơm gừng. Mát từ miệng tới tim." },
+    { title: "Súp cua", text: "Nồi súp sánh vừa, thịt cua xé sợi, trứng cút trắng tròn, rắc chút hành ngò. Ấm bụng ngày se lạnh." },
+    { title: "Bánh cuốn", text: "Bột tráng thật mỏng trên nồi hơi, cuộn nhân thịt mộc nhĩ, rắc hành phi. Mỏng tới mức nhìn thấy nhân." },
+    { title: "Chả nướng", text: "Chả viên ướp nước mắm, đường, hành khô, nướng than hoa cho xém cạnh. Mùi khói là mùi phố." },
+    { title: "Bún bát", text: "Bún rối, rau sống, đồ chua, chan nước chấm chua ngọt vừa vặn. Ít quá thì nhạt, nhiều quá thì tràn." },
+    { title: "Combo Bún chả", text: "Một đĩa chả nướng, một bát bún chan nước chấm. Bữa trưa kiểu Hà Nội không cần gì thêm." },
+    { title: "Tào phớ trân châu", text: "Thêm trân châu dai dai vào bát tào phớ. Cũ mà mới, ai ăn cũng thích." },
+    { title: "Múc cho khéo", text: "Múc tào phớ phải nhẹ tay, mỗi lần một lớp mỏng, không thì phớ vỡ. Vạch xanh trên bát là vừa đẹp." },
+    { title: "Súp cua trứng bắc thảo", text: "Trứng bắc thảo cắt múi cau thả vào bát súp. Vị lạ mà quen." },
+    { title: "Tráng bánh cho mỏng", text: "Xoay đều tay hai vòng, bột láng khắp mặt nồi. Vội quá thì dày, chậm quá thì khô." },
+    { title: "Bánh cuốn chả lụa", text: "Bánh cuốn nóng thêm mấy lát chả lụa. Món sáng của những người dậy sớm." },
+    { title: "Nước chấm pha tay", text: "Nước mắm, đường, giấm, tỏi, ớt, đun ấm rồi để nguội. Mỗi nhà một vị, tiệm mình một vị." },
+    { title: "Tào phớ lá dứa", text: "Nước cốt dừa béo, thạch lá dứa xanh, trên lớp phớ trắng. Phiên bản mùa hè của tiệm." },
+    { title: "Gánh hàng tre", text: "Đôi quang gánh tre, một đầu nồi tào phớ, một đầu nồi súp. Gánh cả góc phố trên vai." },
+    { title: "Góc phố của mình", text: "Không cần ra Hà Nội, góc phố nhỏ này cũng có đủ vị Bắc. Vì có em bán, có anh ăn." }
+  ],
+  // Ảnh kỷ niệm Mùa 4 (anh tự thêm nếu muốn)
+  memories4: [],
+
   // ---------------- Anh Hiếu phụ tiệm (Mùa 2) ----------------
   // Câu anh nói khi đang phụ tiệm (bong bóng thoại)
   helperLines: [

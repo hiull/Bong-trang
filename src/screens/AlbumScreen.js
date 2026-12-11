@@ -18,7 +18,7 @@ window.BT = window.BT || { Screens: {} };
       const info = UI.el("div", "album-info");
       info.appendChild(UI.el("div", "pill", UI.t("albumCount", { a: unlocked.length, b: total })));
       info.appendChild(UI.el("div", "pill gold", UI.t("goldHearts", { a: S.goldHearts, b: maxDay })));
-      [2, 3].forEach((sid) => { const sx = S["s" + sid]; if (sx && sx.started) info.appendChild(UI.el("div", "pill gold", UI.t("goldHearts" + sid, { a: sx.goldHearts, b: maxDay }))); });
+      CONFIG.seasons.filter((x) => x.id > 1).map((x) => x.id).forEach((sid) => { const sx = S["s" + sid]; if (sx && sx.started) info.appendChild(UI.el("div", "pill gold", UI.t("goldHearts" + sid, { a: sx.goldHearts, b: maxDay }))); });
       el.appendChild(info);
 
       const scroll = UI.el("div", "album-scroll");
@@ -139,8 +139,8 @@ window.BT = window.BT || { Screens: {} };
         });
         scroll.appendChild(hc);
       }
-      // Mùa 2, 3: Sổ công thức + kỷ niệm của mùa (tự mở cho mốc lớn đã qua nếu người tặng thêm sau)
-      [2, 3].forEach((sid) => {
+      // Mùa 2 trở đi: Sổ công thức + kỷ niệm của mùa (tự mở cho mốc lớn đã qua nếu người tặng thêm sau)
+      CONFIG.seasons.filter((x) => x.id > 1).map((x) => x.id).forEach((sid) => {
         const sx = S["s" + sid];
         if (!sx || !sx.started) return;
         const MS = BT.MS;
@@ -153,7 +153,7 @@ window.BT = window.BT || { Screens: {} };
         const cards = P["recipeCards" + sid] || [];
         const cbook = UI.el("button", "flirt-book-card cards" + sid + "-book-card");
         cbook.type = "button";
-        cbook.appendChild(UI.el("span", "fb-icon", sid === 3 ? "🍢" : "🍧"));
+        cbook.appendChild(UI.el("span", "fb-icon", BT.MS.season(sid).icon || "🍧"));
         cbook.appendChild(UI.el("span", "fb-label", UI.t("cards" + sid + "Count", { a: sx.cards.length, b: cards.length })));
         cbook.addEventListener("click", () => {
           BT.Audio.play("pop");
@@ -193,7 +193,7 @@ window.BT = window.BT || { Screens: {} };
           buttons: [{ label: UI.t("btnClose"), cls: "btn-pink" }] });
       });
       scroll.appendChild(bonus);
-      [2, 3].forEach((sid) => {
+      CONFIG.seasons.filter((x) => x.id > 1).map((x) => x.id).forEach((sid) => {
         const sx = S["s" + sid];
         if (!sx || !sx.started) return;
         const open2 = sx.goldHearts >= maxDay;

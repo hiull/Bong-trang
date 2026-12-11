@@ -18,6 +18,7 @@ window.BT = window.BT || { Screens: {} };
       msBySeason: {},     // tiến độ các mùa không đang chơi
       s2: { cards: [], memories: [], endingSeen: false, bonusSeen: false, goldHearts: 0, started: false }, // mùa 2
       s3: { cards: [], memories: [], endingSeen: false, bonusSeen: false, goldHearts: 0, started: false }, // mùa 3
+      s4: { cards: [], memories: [], endingSeen: false, bonusSeen: false, goldHearts: 0, started: false }, // mùa 4
       wallet: CONFIG.money.startWallet,
       xp: 0,
       days: {},

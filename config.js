@@ -584,8 +584,9 @@ window.CONFIG = {
   // Mùa & mốc: 15 ngày bên dưới là 15 mốc lớn; giữa các mốc lớn có mốc nhỏ (minorPerMajor).
   seasons: [
     { id: 1, name: "Mùa 1 · Tiệm nhỏ đầu hẻm", majorDays: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], minorPerMajor: 1 },
-    { id: 2, name: "Mùa 2 · Quầy chè đầu hẻm", majorDays: [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30], minorPerMajor: 1 },
-    { id: 3, name: "Mùa 3 · Xe cá viên chiên", majorDays: [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], minorPerMajor: 1 }
+    { id: 2, name: "Mùa 2 · Quầy chè đầu hẻm", majorDays: [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30], minorPerMajor: 1, icon: "🍧" },
+    { id: 3, name: "Mùa 3 · Xe cá viên chiên", majorDays: [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], minorPerMajor: 1, icon: "🍢" },
+    { id: 4, name: "Mùa 4 · Góc phố Hà Nội", majorDays: [46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60], minorPerMajor: 1, icon: "🥣" }
   ],
   milestones: {
     shiftsBase: 2,            // số "ca chuẩn" cần cho mốc đầu tiên
@@ -637,6 +638,7 @@ window.CONFIG = {
     { id: "season1", name: "Tiệm nhỏ đầu hẻm", desc: "Đi hết Mùa 1", stat: "season1", n: 1, reward: 150 },
     { id: "season2", name: "Quầy chè đầu hẻm", desc: "Đi hết Mùa 2", stat: "season2", n: 1, reward: 200 },
     { id: "season3", name: "Xe cá viên đầu hẻm", desc: "Đi hết Mùa 3", stat: "season3", n: 1, reward: 250 },
+    { id: "season4", name: "Góc phố Hà Nội", desc: "Đi hết Mùa 4", stat: "season4", n: 1, reward: 300 },
     { id: "tarot22", name: "Đủ bộ Ẩn chính", desc: "Gặp đủ 22 lá Ẩn chính", stat: "tarotSeen", n: 22, reward: 150 },
     { id: "ng1", name: "Mở tiệm lần hai", desc: "Bắt đầu Vòng 2", stat: "ngplus", n: 1, reward: 150 },
     { id: "ng2", name: "Lần ba vẫn thương", desc: "Bắt đầu Vòng 3", stat: "ngplus", n: 2, reward: 200 },
@@ -991,6 +993,21 @@ window.CONFIG = {
     { day: 43, customers: 24, target: 1120, spawn: [2.64, 3.4], patienceMult: 0.98, unlock: [], weather: "rain", tipMult: 1, grillWeight: 2 },
     { day: 44, customers: 25, target: 1170, spawn: [2.61, 3.35], patienceMult: 0.98, unlock: [], weather: "festival", tipMult: 1.5 },
     { day: 45, customers: 25, target: 1180, spawn: [2.6, 3.3], patienceMult: 0.98, unlock: ["xien_hen_ho"], weather: "sunset", tipMult: 1 },
+    { day: 46, customers: 20, target: 920, spawn: [3.0, 4.0], patienceMult: 1.0, unlock: [], weather: "sunny", tipMult: 1, hints: true },
+    { day: 47, customers: 20, target: 920, spawn: [2.97, 3.95], patienceMult: 1.0, unlock: [], weather: "windy", tipMult: 1 },
+    { day: 48, customers: 21, target: 980, spawn: [2.94, 3.9], patienceMult: 1.0, unlock: [], weather: "payday", tipMult: 2 },
+    { day: 49, customers: 21, target: 980, spawn: [2.91, 3.85], patienceMult: 1.0, unlock: [], weather: "hot", tipMult: 1, drinkWeight: 2 },
+    { day: 50, customers: 22, target: 1030, spawn: [2.89, 3.8], patienceMult: 1.0, unlock: [], weather: "sunny", tipMult: 1 },
+    { day: 51, customers: 22, target: 1040, spawn: [2.86, 3.75], patienceMult: 1.0, unlock: [], weather: "reviewer", tipMult: 1, ratingWeight: 3 },
+    { day: 52, customers: 23, target: 1090, spawn: [2.83, 3.7], patienceMult: 1.0, unlock: [], weather: "rain", tipMult: 1, grillWeight: 2 },
+    { day: 53, customers: 23, target: 1090, spawn: [2.8, 3.65], patienceMult: 1.0, unlock: [], weather: "windy", tipMult: 1 },
+    { day: 54, customers: 23, target: 1100, spawn: [2.77, 3.6], patienceMult: 0.98, unlock: [], weather: "school", tipMult: 1, groupOf: 3 },
+    { day: 55, customers: 24, target: 1150, spawn: [2.74, 3.55], patienceMult: 0.98, unlock: [], weather: "payday", tipMult: 2 },
+    { day: 56, customers: 24, target: 1160, spawn: [2.71, 3.5], patienceMult: 0.98, unlock: [], weather: "hot", tipMult: 1, drinkWeight: 2 },
+    { day: 57, customers: 25, target: 1210, spawn: [2.69, 3.45], patienceMult: 0.98, unlock: [], weather: "sunny", tipMult: 1 },
+    { day: 58, customers: 25, target: 1210, spawn: [2.66, 3.4], patienceMult: 0.98, unlock: [], weather: "rain", tipMult: 1, grillWeight: 2 },
+    { day: 59, customers: 26, target: 1270, spawn: [2.63, 3.35], patienceMult: 0.98, unlock: [], weather: "festival", tipMult: 1.5 },
+    { day: 60, customers: 26, target: 1270, spawn: [2.6, 3.3], patienceMult: 0.98, unlock: [], weather: "sunset", tipMult: 1 },
     { day: "secret", customers: 15, target: 0, spawn: [3, 4], patienceMult: 1.00, unlock: [], weather: "secret", tipMult: 1, cannotLose: true }
   ],
 
@@ -1676,6 +1693,15 @@ window.CONFIG = {
     memories3Title: "Kỷ niệm Mùa 3",
     bonusCard3: "Lời nhắn Mùa 3 💛",
     bonusLocked3: "Đủ 15 Tim vàng Mùa 3 để mở",
+    seasonCardTitle4: "Mùa 4 mở rồi! 🥣",
+    seasonCardSub4: "Gánh hàng món Bắc đang chờ bà chủ",
+    goldHearts4: "Mùa 4 · 💛 {a}/{b}",
+    cards4Title: "Sổ công thức Mùa 4",
+    cards4Count: "Sổ công thức Mùa 4 · {a}/{b}",
+    cards4Locked: "Qua mốc lớn Mùa 4 để mở",
+    memories4Title: "Kỷ niệm Mùa 4",
+    bonusCard4: "Lời nhắn Mùa 4 💛",
+    bonusLocked4: "Đủ 15 Tim vàng Mùa 4 để mở",
     tip_chien: "Xe cá viên chiên: chạm Rổ chiên, bỏ các loại viên vào, bấm Lắc rổ, rồi rưới tương lên. Xong thì giao cho khách!",
     seasonTab: "Mùa {s}",
     seasonDoneCard: "Mùa {s} · đã đi hết 🎉",

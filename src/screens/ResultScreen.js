@@ -153,7 +153,7 @@ window.BT = window.BT || { Screens: {} };
           if (c2) {
             const cb = UI.el("div", "card2-box");
             cb.appendChild(UI.el("div", "card2-head", UI.t("card2Get")));
-            cb.appendChild(UI.el("div", "card2-title", (cs === 3 ? "🍢 " : "🍧 ") + c2.title));
+            cb.appendChild(UI.el("div", "card2-title", ((BT.MS.season(cs).icon || "🍧") + " ") + c2.title));
             cb.appendChild(UI.el("div", "card2-text", UI.fmt(c2.text)));
             box.appendChild(cb);
           }
