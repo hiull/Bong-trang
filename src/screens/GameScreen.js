@@ -1433,7 +1433,8 @@ window.BT = window.BT || { Screens: {} };
         takeout: () => this.el.querySelector(".takeout-card"),
         bulk: () => this.lastBulk && this.lastBulk.el,
         chien: () => this.el.querySelector('.tab[data-zone="chien"]'),
-        trang: () => this.el.querySelector('.tray [data-action="spread"]')
+        trang: () => this.el.querySelector('.tray [data-action="spread"]'),
+        cha: () => (this.grills || []).find((x) => x.base === "cha_song") && (this.grills || []).find((x) => x.base === "cha_song").el
       };
       this.pauseReasons.add("tip");
       UI.coach.show({
@@ -2377,6 +2378,7 @@ window.BT = window.BT || { Screens: {} };
       this.select(tray);
       this.S.inventory[ingId] = BT.Save.stock(ingId) - 1;
       this.grid.refresh();
+      if (ingId === "cha_song") this.scope.timeout(() => this.firstTip("cha"), CONFIG.gameplay.flySec * 1000 + 50);   // lần đầu nướng chả
       if (ingId === "bot_gao" && tray.base === "noi_trang") this.scope.timeout(() => this.firstTip("trang"), CONFIG.gameplay.flySec * 1000 + 50);   // lần đầu tráng bánh cuốn
       // Lần đầu: nhắc chạm lại để bỏ cái vừa thêm
       if (!this.S.tutorialDone.tip_retap && !this.practice) {

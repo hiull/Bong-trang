@@ -357,7 +357,7 @@ window.CONFIG = {
   // Vai trò nguyên liệu theo khu: đế (cho đầu tiên) / kết thúc (cho sau cùng)
   zoneRoles: {
     tron: { base: ["bt_soi"], finish: ["tac"] },
-    nuong: { base: ["bt_tron"], finish: ["mayo", "tuong_ot"] },
+    nuong: { base: ["bt_tron", "cha_song"], finish: ["mayo", "tuong_ot", "mo_hanh"] },
     cuon: { base: ["bt_phoi_suong"], finish: ["nuoc_cham"] },
     nuoc: { base: ["ly"], finish: ["tra", "nuoc_mia", "da"] },
     che: { base: ["coc_che"], finish: ["da", "dua_nao"] },
@@ -437,7 +437,10 @@ window.CONFIG = {
     bot_gao:        { name: "Bột gạo",           short: "bột gạo",        emoji: "🍶", zones: ["bac"], openDay: 48, price: 4 },
     thit_bam:       { name: "Thịt băm",          short: "thịt băm",       emoji: "🍖", zones: ["bac"], openDay: 48, price: 10 },
     moc_nhi:        { name: "Mộc nhĩ",           short: "mộc nhĩ",        emoji: "🍄", zones: ["bac"], openDay: 48, price: 4 },
-    cha_lua:        { name: "Chả lụa",           short: "chả lụa",        emoji: "🍥", zones: ["bac"], openDay: 56, price: 12 }
+    cha_lua:        { name: "Chả lụa",           short: "chả lụa",        emoji: "🍥", zones: ["bac"], openDay: 56, price: 12 },
+    // Bún chả: chả sống đặt lên vỉ là tự nướng (không cần trứng) → canh lửa, chạm vỉ để lật → rưới mỡ hành
+    cha_song:       { name: "Chả sống",          short: "chả",            emoji: "🧆", zones: ["nuong"], openDay: 49, price: 12 },
+    mo_hanh:        { name: "Mỡ hành",           short: "mỡ hành",        emoji: "🫛", zones: ["nuong"], openDay: 49, price: 3 }
   },
 
   // Công thức 16 món (Mục 7.3).
@@ -558,7 +561,12 @@ window.CONFIG = {
     { id: "banh_cuon", name: "Bánh cuốn", short: "Bánh cuốn", emoji: "🌯", zone: "bac", base: "noi_trang",
       toppings: ["thit_bam", "moc_nhi"], finish: ["trang:bot_gao", "cuon", "hanh_phi", "nuoc_cham"], price: 28, openDay: 48 },
     { id: "banh_cuon_cha_lua", name: "Bánh cuốn chả lụa", short: "Cuốn chả lụa", emoji: "🌯", zone: "bac", base: "noi_trang",
-      toppings: ["thit_bam", "moc_nhi"], finish: ["trang:bot_gao", "cuon", "hanh_phi", "cha_lua", "nuoc_cham"], price: 36, openDay: 56 }
+      toppings: ["thit_bam", "moc_nhi"], finish: ["trang:bot_gao", "cuon", "hanh_phi", "cha_lua", "nuoc_cham"], price: 36, openDay: 56 },
+    // Bún chả: chả nướng ở quầy Nướng + bún bát ở Gánh Bắc
+    { id: "cha_nuong", name: "Chả nướng", short: "Chả nướng", emoji: "🧆", zone: "nuong", base: "cha_song",
+      toppings: [], finish: ["nuong", "gap", "mo_hanh"], price: 22, openDay: 49 },
+    { id: "combo_bun_cha", name: "Combo Bún chả", short: "Bún chả", emoji: "🍜", zone: "combo", base: null,
+      toppings: [], finish: [], combo: ["cha_nuong", "bun_bat"], price: 48, openDay: 51 }
   ],
 
   // Loại khách (Mục 8.1). patience = giây kiên nhẫn gốc. tip = [thấp nhất, cao nhất].
@@ -1044,9 +1052,9 @@ window.CONFIG = {
     { day: 46, customers: 20, target: 920, spawn: [3.0, 4.0], patienceMult: 1.0, unlock: ["tao_pho"], weather: "sunny", tipMult: 1, hints: true },
     { day: 47, customers: 20, target: 920, spawn: [2.97, 3.95], patienceMult: 1.0, unlock: ["sup_cua_bat"], weather: "windy", tipMult: 1 },
     { day: 48, customers: 21, target: 980, spawn: [2.94, 3.9], patienceMult: 1.0, unlock: ["banh_cuon"], weather: "payday", tipMult: 2 },
-    { day: 49, customers: 21, target: 980, spawn: [2.91, 3.85], patienceMult: 1.0, unlock: [], weather: "hot", tipMult: 1, drinkWeight: 2 },
+    { day: 49, customers: 21, target: 980, spawn: [2.91, 3.85], patienceMult: 1.0, unlock: ["cha_nuong"], weather: "hot", tipMult: 1, drinkWeight: 2 },
     { day: 50, customers: 22, target: 1030, spawn: [2.89, 3.8], patienceMult: 1.0, unlock: ["bun_bat"], weather: "sunny", tipMult: 1 },
-    { day: 51, customers: 22, target: 1040, spawn: [2.86, 3.75], patienceMult: 1.0, unlock: [], weather: "reviewer", tipMult: 1, ratingWeight: 3 },
+    { day: 51, customers: 22, target: 1040, spawn: [2.86, 3.75], patienceMult: 1.0, unlock: ["combo_bun_cha"], weather: "reviewer", tipMult: 1, ratingWeight: 3 },
     { day: 52, customers: 23, target: 1090, spawn: [2.83, 3.7], patienceMult: 1.0, unlock: ["tao_pho_tran_chau"], weather: "rain", tipMult: 1, grillWeight: 2 },
     { day: 53, customers: 23, target: 1090, spawn: [2.8, 3.65], patienceMult: 1.0, unlock: [], weather: "windy", tipMult: 1 },
     { day: 54, customers: 23, target: 1100, spawn: [2.77, 3.6], patienceMult: 0.98, unlock: ["sup_cua_bac_thao"], weather: "school", tipMult: 1, groupOf: 3 },
@@ -1413,6 +1421,8 @@ window.CONFIG = {
     needTrang: "Tráng bánh trước rồi mới cho nhân nha",
     needBatter: "Cho bột gạo vào nồi trước nha",
     alreadyTrang: "Bánh tráng rồi nè",
+    chaNoTopping: "Chả nướng chỉ cần lật rồi rưới mỡ hành thôi nha",
+    tip_cha: "Chả nướng: đặt Chả sống lên vỉ là tự nướng. Canh kim vào vùng xanh rồi chạm vỉ để lật chả, xong rưới Mỡ hành nha!",
     tip_trang: "Bánh cuốn: chạm Nồi tráng, cho Bột gạo, bấm ♨️ Tráng bánh rồi vẽ vòng tròn 2 vòng đều tay. Xong cho nhân, cuốn lại, rắc hành phi, chan nước chấm!",
     pourCancel: "Thả sớm quá, giữ lâu hơn chút nha",
     needCup: "Chạm Ly nhựa trước nha",

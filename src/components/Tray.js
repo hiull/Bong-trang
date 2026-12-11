@@ -147,6 +147,8 @@ window.BT = window.BT || { Screens: {} };
         }
         this.zone = z;
         this.base = ingId;
+        // Chả sống: đặt lên vỉ là bắt đầu nướng (không có bước trứng)
+        if (ingId === "cha_song") { this.cracked = true; this.cooking = true; this.cook = 0; }
         return { ok: true };
       }
       if (!ing.zones.includes(this.zone)) return fail("notThisZone");
@@ -251,6 +253,12 @@ window.BT = window.BT || { Screens: {} };
 
         case "nuong":
           if (this.burnt) return fail("burntTrash");
+          if (ingId === "mo_hanh") {
+            if (!this.folded) return fail("needFold");
+            if (this.finish.includes(ingId)) return fail("finishTwice", { ing: ing.short });
+            this.finish.push(ingId);
+            return { ok: true };
+          }
           if (ingId === "mayo" || ingId === "tuong_ot") {
             if (!this.folded) return fail("needFold");
             const n = this.sauces[ingId] || 0;
@@ -259,6 +267,7 @@ window.BT = window.BT || { Screens: {} };
             return { ok: true };
           }
           if (this.folded) return fail("alreadyFolded");
+          if (this.base === "cha_song") return fail("chaNoTopping");
           if (!this.cracked) {
             if (ingId !== "trung_cut") return fail("needEgg");
             if (this.items.trung_cut) return fail("needCrack");
@@ -361,7 +370,7 @@ window.BT = window.BT || { Screens: {} };
         } else if ((this.zone === "cuon" || this.zone === "bac") && this.rolled) {
           add("🌯", 1, "big");
         } else if (this.zone === "nuong" && this.folded) {
-          add("🌮", 1, "big");
+          add(this.base === "cha_song" ? "🧆" : "🌮", 1, "big");
         } else {
           add(UI.ing(this.base).emoji, 1, "", this.base);
         }
