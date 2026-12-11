@@ -774,13 +774,18 @@ window.CONFIG = {
 
   // Màn "Có gì mới": save cũ thấy một lần mỗi khi đổi version. go = nút "Thử ngay" mở đâu.
   whatsNew: {
-    version: "2.7",
+    version: "2.8",
     items: [
-      { icon: "✨", title: "Sự kiện theo số lần", text: "Cài đặt → Sự kiện giờ chọn đúng số lần mỗi ca: giờ cao điểm 0–2 đợt, mèo 0–2 con, khách xin bói 0–2 khách, đơn mang về 0–3 đơn… thay cho Tắt/Ít/Vừa/Nhiều.", go: "settings" },
-      { icon: "💕", title: "Sửa vài lỗi nhỏ", text: "Ngày anh Hiếu bận luôn có ghi chú ở màn Chuẩn bị; bấm Chia sẻ ảnh hai lần không bị trùng; vuốt trong Cài đặt mượt hơn.", go: null }
+      { icon: "🍚", title: "Mùa 4 · Góc phố Hà Nội", text: "Qua hết Mùa 3 là mở gánh hàng món Bắc: tào phớ, súp cua, bánh cuốn, bún chả. Giữ ô nồi để múc vừa vạch xanh, xoay vòng trên mặt nồi để tráng bánh thật mỏng.", go: "map" },
+      { icon: "👵", title: "Khách quen & đồ trang trí mới", text: "Bà Tư hàng nước và chú Thắng xe thồ, mỗi người 4 chương chuyện. Cửa hàng có thêm gánh hàng tre và đèn lồng phố cổ.", go: null },
+      { icon: "✨", title: "Rót một chạm", text: "Bật Cài đặt → Rót một chạm thì chạm ô trà sữa, nước mía hay nồi tào phớ là rót, múc ngay, không cần giữ. Bản trước nút này đôi khi không ăn, giờ đã sửa.", go: "settings" }
     ],
     // Các bản trước: gập lại, xem ở thẻ cuối → "Các bản trước"
     older: [
+      { version: "2.7", items: [
+        { icon: "✨", title: "Sự kiện theo số lần", text: "Cài đặt → Sự kiện giờ chọn đúng số lần mỗi ca: giờ cao điểm 0–2 đợt, mèo 0–2 con, khách xin bói 0–2 khách, đơn mang về 0–3 đơn… thay cho Tắt/Ít/Vừa/Nhiều.", go: "settings" },
+        { icon: "💕", title: "Sửa vài lỗi nhỏ", text: "Ngày anh Hiếu bận luôn có ghi chú ở màn Chuẩn bị; bấm Chia sẻ ảnh hai lần không bị trùng; vuốt trong Cài đặt mượt hơn.", go: null }
+      ] },
       { version: "2.6", items: [
         { icon: "🎵", title: "Chỉnh âm lượng", text: "Cài đặt → Chung giờ có hai thanh kéo: nhạc nền và tiếng hiệu ứng, từ 0 đến 100%.", go: "settings" },
         { icon: "⭐", title: "Chia sẻ ảnh tổng kết", text: "Hết ca bấm \"Chia sẻ ảnh\" để gửi một tấm ảnh nhỏ: doanh thu, sao, số khách và món bán chạy nhất.", go: null },

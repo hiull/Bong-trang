@@ -415,3 +415,26 @@ Chữ trong `personal.js` và `config.js` vẫn viết emoji bình thường (v�
 - Ca vô tận vẫn đổi biến cố định kỳ; mỗi lần đổi luôn ra một biến cố, trừ khi chọn "Không".
 - Bản lưu cũ tự chuyển (ví dụ: mức Nhiều của giờ cao điểm thành 2 đợt).
 - Các lựa chọn nằm ở `eventOptions` trong `config.js`.
+
+## 27. Mùa 4 · Góc phố Hà Nội
+- **Mở khi:** qua mốc cuối Mùa 3 (ngày 45). Mùa 4 có 15 mốc lớn, ngày 46–60, quầy mới **Gánh Bắc** (tab "Bắc").
+- **Món mới:**
+
+| Ngày | Món | Cách làm |
+|---|---|---|
+| 46 | Tào phớ nước đường | Bát sứ → giữ ô nồi tào phớ để múc → nước đường |
+| 47 | Súp cua | Bát sứ → trứng cút, thịt cua → múc súp → hành ngò |
+| 48 | Bánh cuốn | Nồi tráng → bột gạo → xoay 2 vòng để tráng → thịt băm, mộc nhĩ → cuộn → hành phi, nước chấm |
+| 49 | Chả nướng (quầy Nướng) | Chả sống tự chín trên vỉ → gập → mỡ hành |
+| 50 | Bún bát | Bát sứ → bún, rau sống, đồ chua → múc nước chấm |
+| 51 | Combo Bún chả | Một chả nướng + một bún bát |
+| 52–58 | Tào phớ trân châu, súp cua trứng bắc thảo, bánh cuốn chả lụa, tào phớ lá dứa | Như món gốc, thêm topping |
+
+- **Múc:** giữ ô nồi, buông tay đúng lúc. Vạch xanh trên bát (70–90%) là "Ngon tuyệt!"; 90–100% vẫn giao được; chưa tới vạch thì giữ múc thêm (giao luôn là khách chê thiếu); quá miệng bát là tràn, phải bỏ bát làm lại. Bật **Rót một chạm** thì chạm một lần là múc vừa.
+- **Tráng bánh:** xoay ngón tay thành vòng tròn trên mặt nồi đủ 2 vòng. Xoay chậm và đều thì "Ngon tuyệt!". Bật **Thao tác một chạm** thì bấm nút là xong.
+- **Khách quen mới:** bà Tư hàng nước (món ruột tào phớ, chương cuối tặng tách trà) và chú Thắng xe thồ (món ruột combo bún chả), mỗi người 4 chương.
+- **Trang trí:** gánh hàng tre, đèn lồng phố cổ bán trong cửa hàng từ Mùa 4.
+- **Âm thanh:** tiếng múc, tiếng hơi nồi khi tráng bánh, nhạc riêng cho ca Mùa 4.
+- **Thẻ công thức:** 15 thẻ món Bắc, mở dần theo từng mốc.
+- **Sửa lỗi:** "Rót một chạm" trước đây đôi khi không ăn khi chạm thật vào ô trà sữa, nước mía.
+- Nội dung (lời mở mùa, thư kết, thẻ công thức) nằm trong `personal.js` ở mục Mùa 4.
