@@ -55,7 +55,9 @@ window.CONFIG = {
     flirtRewardHearts: 1,     // … và +1 tim tiệm
     flirtGiveUpTip: 10,       // bấm "Chịu, anh nói đi": vẫn +10k
     rescueMinStock: 5,
-    rescueQty: 5
+    rescueQty: 5,
+    prepEqualDefault: 15,     // Nhập đều ở màn Chuẩn bị: mặc định mỗi món đủ 15 phần
+    prepEqualMax: 60          // … tối đa 60 phần mỗi món
   },
 
   // Thông số trong ca bán hàng
@@ -774,14 +776,18 @@ window.CONFIG = {
 
   // Màn "Có gì mới": save cũ thấy một lần mỗi khi đổi version. go = nút "Thử ngay" mở đâu.
   whatsNew: {
-    version: "2.8",
+    version: "2.9",
     items: [
-      { icon: "🍚", title: "Mùa 4 · Góc phố Hà Nội", text: "Qua hết Mùa 3 là mở gánh hàng món Bắc: tào phớ, súp cua, bánh cuốn, bún chả. Giữ ô nồi để múc vừa vạch xanh, xoay vòng trên mặt nồi để tráng bánh thật mỏng.", go: "map" },
-      { icon: "👵", title: "Khách quen & đồ trang trí mới", text: "Bà Tư hàng nước và chú Thắng xe thồ, mỗi người 4 chương chuyện. Cửa hàng có thêm gánh hàng tre và đèn lồng phố cổ.", go: null },
-      { icon: "✨", title: "Rót một chạm", text: "Bật Cài đặt → Rót một chạm thì chạm ô trà sữa, nước mía hay nồi tào phớ là rót, múc ngay, không cần giữ. Bản trước nút này đôi khi không ăn, giờ đã sửa.", go: "settings" }
+      { icon: "⚡", title: "Nhập đều một chạm", text: "Màn Chuẩn bị giờ chỉ cần một nút: chọn mỗi món đủ bao nhiêu phần rồi bấm Nhập đều, món nào cũng bằng nhau. Danh sách từng món gập lại, bấm \"Xem từng món\" nếu muốn nhập tay.", go: null },
+      { icon: "✨", title: "Gánh Bắc dễ chịu hơn", text: "Nồi vừa hết vẫn múc thêm được vào bát đang múc dở, kể cả khi bật Rót một chạm trong Cài đặt. Anh Hiếu làm nốt món Bắc cũng trừ đúng nguyên liệu.", go: "settings" }
     ],
     // Các bản trước: gập lại, xem ở thẻ cuối → "Các bản trước"
     older: [
+      { version: "2.8", items: [
+        { icon: "🍚", title: "Mùa 4 · Góc phố Hà Nội", text: "Qua hết Mùa 3 là mở gánh hàng món Bắc: tào phớ, súp cua, bánh cuốn, bún chả. Giữ ô nồi để múc vừa vạch xanh, xoay vòng trên mặt nồi để tráng bánh thật mỏng.", go: "map" },
+        { icon: "👵", title: "Khách quen & đồ trang trí mới", text: "Bà Tư hàng nước và chú Thắng xe thồ, mỗi người 4 chương chuyện. Cửa hàng có thêm gánh hàng tre và đèn lồng phố cổ.", go: null },
+        { icon: "✨", title: "Rót một chạm", text: "Bật Cài đặt → Rót một chạm thì chạm ô trà sữa, nước mía hay nồi tào phớ là rót, múc ngay, không cần giữ. Bản trước nút này đôi khi không ăn, giờ đã sửa.", go: "settings" }
+      ] },
       { version: "2.7", items: [
         { icon: "✨", title: "Sự kiện theo số lần", text: "Cài đặt → Sự kiện giờ chọn đúng số lần mỗi ca: giờ cao điểm 0–2 đợt, mèo 0–2 con, khách xin bói 0–2 khách, đơn mang về 0–3 đơn… thay cho Tắt/Ít/Vừa/Nhiều.", go: "settings" },
         { icon: "💕", title: "Sửa vài lỗi nhỏ", text: "Ngày anh Hiếu bận luôn có ghi chú ở màn Chuẩn bị; bấm Chia sẻ ảnh hai lần không bị trùng; vuốt trong Cài đặt mượt hơn.", go: null }
@@ -1336,6 +1342,16 @@ window.CONFIG = {
     prepStockTitle: "Kho nguyên liệu",
     prepStock: "Tồn: {n} phần",
     prepBuy: "+{q} phần · {x}",
+    prepEqualLabel: "Mỗi món đủ",
+    prepEqualLevel: "{n} phần",
+    prepEqualBtn: "⚡ Nhập đều {n} phần · {x}",
+    prepEqualBtnPartial: "⚡ Nhập đều {n} phần · {x} (ví chưa đủ)",
+    prepEqualDone: "✓ Kho đã đều",
+    prepEqualPartial: "Ví chưa đủ, đã nhập đều mọi món lên {n} phần",
+    prepEqualEven: "{m} món, món nào cũng {n} phần",
+    prepEqualRange: "{m} món, ít nhất {lo} phần, nhiều nhất {hi} phần",
+    prepListShow: "▸ Xem từng món ({n})",
+    prepListHide: "▾ Ẩn từng món",
     prepGift: "🎁 Quà khai trương: mỗi nguyên liệu được tặng sẵn {q} phần miễn phí",
     prepWallet: "🪙 Ví: {x}",
     prepRescue: "💌 Bà chủ hết vốn rồi! {nick} gửi tặng nguyên liệu để {her} mở tiệm nè, cố lên nha!",

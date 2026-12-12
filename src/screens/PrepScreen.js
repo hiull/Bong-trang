@@ -4,6 +4,22 @@ window.BT = window.BT || { Screens: {} };
 (function () {
   const UI = BT.UI;
 
+  // Nhập đều: tính số phần cần nhập để mọi nguyên liệu bằng `level` phần.
+  // Giá theo phần lẻ: giá gói (buyPackQty phần) chia đều, làm tròn lên từng món.
+  // Ví không đủ → hạ mức xuống mức cao nhất mua được: các món ít nhất được nâng lên cùng một mức.
+  BT.PrepPlan = {
+    costOf(id, n) { return n > 0 ? Math.ceil((UI.ing(id).price * n) / CONFIG.money.buyPackQty - 1e-9) : 0; },
+    cost(ids, level) { return ids.reduce((s, id) => s + this.costOf(id, level - BT.Save.stock(id)), 0); },
+    plan(ids, level, wallet) {
+      const low = Math.min(...ids.map((id) => BT.Save.stock(id)));
+      let L = level;
+      while (L > low && this.cost(ids, L) > wallet) L--;
+      const buy = {};
+      ids.forEach((id) => { const n = L - BT.Save.stock(id); if (n > 0) buy[id] = n; });
+      return { level: L, buy, cost: this.cost(ids, L) };
+    }
+  };
+
   BT.Screens.Prep = {
     mount(root, params, router) {
       const S = BT.Save.state;
@@ -117,6 +133,49 @@ window.BT = window.BT || { Screens: {} };
       body.appendChild(money);
 
       body.appendChild(UI.el("h3", "section-title", UI.t("prepStockTitle")));
+      // Nhập đều: chọn "mỗi món đủ N phần", bấm một lần là mọi nguyên liệu bằng nhau
+      const allIds = [].concat(...groups.map((g) => g.list));
+      const STEP = M.buyPackQty;
+      const maxStock = () => Math.max(0, ...allIds.map((id) => BT.Save.stock(id)));
+      const floorLv = () => Math.max(STEP, Math.ceil(maxStock() / STEP) * STEP);
+      let level = Math.max(S.settings.prepLevel || M.prepEqualDefault, floorLv());
+      const eq = UI.el("div", "card prep-equal");
+      const eqRow = UI.el("div", "prep-equal-row");
+      eqRow.appendChild(UI.el("span", "prep-equal-label", UI.t("prepEqualLabel")));
+      const minus = UI.button("−", "btn-white small prep-equal-minus", () => setLevel(level - STEP));
+      const lvEl = UI.el("b", "prep-equal-level");
+      const plus = UI.button("+", "btn-white small prep-equal-plus", () => setLevel(level + STEP));
+      eqRow.appendChild(minus);
+      eqRow.appendChild(lvEl);
+      eqRow.appendChild(plus);
+      eq.appendChild(eqRow);
+      const eqBtn = UI.button("", "btn-green prep-equal-btn", () => {
+        const plan = BT.PrepPlan.plan(allIds, level, S.wallet);
+        if (!plan.cost) { UI.toast(plan.level < level ? UI.t("lacking", { x: UI.money(BT.PrepPlan.cost(allIds, level) - S.wallet) }) : UI.t("prepEqualDone")); return; }
+        Object.keys(plan.buy).forEach((id) => { S.inventory[id] = BT.Save.stock(id) + plan.buy[id]; });
+        S.wallet -= plan.cost;
+        S.today.expense += plan.cost;
+        BT.Audio.play("coin");
+        if (plan.level < level) UI.toast(UI.t("prepEqualPartial", { n: plan.level }), 2600);
+        BT.Save.persist();
+        refresh();
+      });
+      eq.appendChild(eqBtn);
+      const eqNote = UI.el("div", "prep-equal-note");
+      eq.appendChild(eqNote);
+      body.appendChild(eq);
+      function setLevel(v) {
+        level = Math.min(M.prepEqualMax, Math.max(floorLv(), v));
+        S.settings.prepLevel = level;
+        BT.Save.persist();
+        BT.Audio.play("tap");
+        refresh();
+      }
+      const toggle = UI.button(UI.t("prepListShow", { n: allIds.length }), "btn-white small prep-list-toggle", () => {
+        const open = list.classList.toggle("open");
+        UI.setText(toggle, UI.t(open ? "prepListHide" : "prepListShow", { n: allIds.length }));
+      });
+      body.appendChild(toggle);
       const list = UI.el("div", "stock-list");
       const rows = [];
       groups.forEach((g) => {
@@ -126,6 +185,7 @@ window.BT = window.BT || { Screens: {} };
       function addRow(id) {
         const ing = UI.ing(id);
         const row = UI.el("div", "stock-row");
+        row.dataset.id = id;
         row.appendChild(UI.el("div", "stock-emoji", ing.emoji));
         const info = UI.el("div", "stock-info");
         info.appendChild(UI.el("div", "stock-name", ing.name));
@@ -166,6 +226,21 @@ window.BT = window.BT || { Screens: {} };
           UI.setText(r.btn, short ? UI.t("lacking", { x: UI.money(r.ing.price - S.wallet) }) : UI.t("prepBuy", { q: M.buyPackQty, x: UI.money(r.ing.price) }));
           r.btn.classList.toggle("is-short", short);
         });
+        // Nhập đều
+        level = Math.max(level, floorLv());
+        lvEl.dataset.level = String(level);
+        UI.setText(lvEl, UI.t("prepEqualLevel", { n: level }));
+        minus.disabled = level <= floorLv();
+        plus.disabled = level >= M.prepEqualMax;
+        const full = BT.PrepPlan.cost(allIds, level);
+        const plan = BT.PrepPlan.plan(allIds, level, S.wallet);
+        eqBtn.disabled = full === 0;
+        UI.setText(eqBtn, full === 0 ? UI.t("prepEqualDone") : plan.level < level ? UI.t("prepEqualBtnPartial", { n: plan.level, x: UI.money(plan.cost) }) : UI.t("prepEqualBtn", { n: level, x: UI.money(full) }));
+        eqBtn.classList.toggle("is-short", full > 0 && plan.level < level);
+        const stocks = allIds.map((id) => BT.Save.stock(id));
+        const lo = Math.min(...stocks);
+        const hi = Math.max(...stocks);
+        UI.setText(eqNote, lo === hi ? UI.t("prepEqualEven", { m: allIds.length, n: lo }) : UI.t("prepEqualRange", { m: allIds.length, lo, hi }));
       }
       refresh();
 

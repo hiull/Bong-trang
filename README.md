@@ -438,3 +438,11 @@ Chữ trong `personal.js` và `config.js` vẫn viết emoji bình thường (v�
 - **Thẻ công thức:** 15 thẻ món Bắc, mở dần theo từng mốc.
 - **Sửa lỗi:** "Rót một chạm" trước đây đôi khi không ăn khi chạm thật vào ô trà sữa, nước mía.
 - Nội dung (lời mở mùa, thư kết, thẻ công thức) nằm trong `personal.js` ở mục Mùa 4.
+
+## 28. Nhập đều một chạm (màn Chuẩn bị)
+- Màn Chuẩn bị chỉ còn một thẻ **Nhập đều**: chọn "Mỗi món đủ N phần" bằng nút − / + (bước 5 phần, mặc định 15, tối đa 60), rồi bấm **⚡ Nhập đều**. Mọi nguyên liệu của ca được nâng lên đúng N phần, món nào cũng bằng nhau.
+- Mức không thể chọn thấp hơn món đang nhiều nhất (làm tròn lên bội số 5), nên bấm một lần là kho luôn đều. Mức đã chọn được nhớ cho lần sau.
+- Giá tính theo phần lẻ: giá gói 5 phần chia đều, làm tròn lên từng món, nên không đắt hơn nhập tay.
+- Ví không đủ: nút ghi "(ví chưa đủ)" và nâng các món ít nhất lên cùng một mức cao nhất mua được.
+- Danh sách từng món gập dưới nút "Xem từng món", vẫn nhập tay từng món được như trước.
+- Chỉnh mặc định ở `money.prepEqualDefault`, `money.prepEqualMax` trong `config.js`.

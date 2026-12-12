@@ -479,7 +479,17 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 .prep-wallet { font-family: var(--font-title); font-weight: 800; font-size: max(18px, calc(var(--u) * 32)); }
 .prep-spent { font-size: var(--fs-s); opacity: 0.85; }
 .section-title { margin: 6px 2px 8px; font-family: var(--font-title); color: var(--pink-dark); font-size: max(18px, calc(var(--u) * 32)); }
-.stock-list { display: flex; flex-direction: column; gap: 8px; }
+.stock-list { display: none; flex-direction: column; gap: 8px; }
+.stock-list.open { display: flex; }
+/* Nhập đều: một nút cho mọi nguyên liệu bằng số phần */
+.prep-equal { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.prep-equal-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 800; }
+.prep-equal-row .btn { min-width: 44px; min-height: 44px; font-size: 22px; padding: 0 10px; }
+.prep-equal-level { min-width: 84px; text-align: center; font-family: var(--font-title); font-size: max(20px, calc(var(--u) * 34)); color: var(--pink-dark); }
+.prep-equal-btn { width: 100%; min-height: 52px; font-size: max(17px, calc(var(--u) * 28)); }
+.prep-equal-btn:disabled { opacity: 0.6; }
+.prep-equal-note { text-align: center; font-size: var(--fs-s); opacity: 0.85; }
+.prep-list-toggle { display: block; margin: 10px auto; }
 .stock-row {
   display: flex;
   align-items: center;
