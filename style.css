@@ -1024,7 +1024,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
   font-size: max(22px, calc(var(--u) * 42));
   color: var(--pink-dark);
   box-shadow: 0 10px 30px var(--shadow);
-  animation: pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: pop-in-c 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .end-banner.lose { color: var(--red); }
 
@@ -1903,12 +1903,15 @@ html.rm *, html.rm *::before, html.rm *::after { animation-duration: 0.01ms !imp
 
 /* Anh Hiếu sửa món */
 .hero-fix { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 8px; max-width: 88%;
-  background: #fff; border: 2px solid var(--brown); border-radius: 16px; padding: 6px 12px 6px 6px; box-shadow: 0 4px 0 rgba(0,0,0,0.12); animation: pop-in 0.25s ease-out; pointer-events: none; }
+  background: #fff; border: 2px solid var(--brown); border-radius: 16px; padding: 6px 12px 6px 6px; box-shadow: 0 4px 0 rgba(0,0,0,0.12); animation: pop-in-x 0.25s ease-out; pointer-events: none; }
 .hero-fix > :first-child { position: static; width: 44px; height: 44px; flex: none; transform: none; }
 .hero-fix-text { flex: 1; min-width: 0; }
 .hero-fix-text { font-weight: 800; font-size: 14px; line-height: 1.3; }
 .hero-fix-left { font-size: 11px; color: #7a6a70; font-weight: 700; }
-@keyframes pop-in { from { transform: translateX(-50%) scale(0.6); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+/* pop-in-x: cho phần tử căn giữa bằng left: 50% + translateX(-50%). Đặt tên riêng: trùng tên pop-in sẽ đè hiệu ứng của mọi popup (popup bị lệch trái rồi nhảy ra giữa) */
+@keyframes pop-in-x { from { transform: translateX(-50%) scale(0.6); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+/* pop-in-c: cho phần tử căn giữa cả hai chiều bằng translate(-50%, -50%) */
+@keyframes pop-in-c { from { transform: translate(-50%, -50%) scale(0.6); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
 /* Bếp tập */
 .practice-bar { position: absolute; left: 8px; right: 112px; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 25; display: flex; align-items: center; gap: 6px;
   background: #FFF4D6; border: 2px solid #F2C14E; border-radius: 14px; padding: 4px 6px 4px 10px; font-weight: 800; font-size: 13px; }
@@ -1953,7 +1956,7 @@ html.rm *, html.rm *::before, html.rm *::after { animation-duration: 0.01ms !imp
 @keyframes beat-close { from { transform: scale(1.7); opacity: 0.25; } to { transform: scale(1); opacity: 1; } }
 .shake-zone { position: relative; }
 .shake-zone.hit .big-bag { filter: drop-shadow(0 0 10px #FFD54F); }
-.perfect-pop { position: absolute; left: 50%; top: 8%; transform: translateX(-50%); font-family: var(--font-title); font-size: 26px; color: #FF5C8A; text-shadow: 0 2px 0 #fff; animation: pop-in 0.3s ease-out; white-space: nowrap; }
+.perfect-pop { position: absolute; left: 50%; top: 8%; transform: translateX(-50%); font-family: var(--font-title); font-size: 26px; color: #FF5C8A; text-shadow: 0 2px 0 #fff; animation: pop-in-x 0.3s ease-out; white-space: nowrap; }
 
 /* Đơn mang về */
 .takeout-box { position: absolute; right: 8px; top: 9%; z-index: 12; display: flex; flex-direction: column; gap: 6px; }
